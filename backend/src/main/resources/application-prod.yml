@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    database: mysql
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: true
+        default_batch_fetch_size: 100
+    defer-datasource-initialization: true
+
+    sql:
+      init:
+        mode: always
+
+jwt:
+  access:
+    secret: ${JWT_ACCESS_SECRET}
+    expiration: 1800000
+  refresh:
+    secret: ${JWT_REFRESH_SECRET}
+    expiration: 604800000
+  cookie:
+    secure: true
+    same-site: none
