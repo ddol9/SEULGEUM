@@ -1,0 +1,6 @@
+# IDE 설정
+.vscode/
+.idea/
+
+# Gradle (local wrapper cache)
+.gradle-user-home/
