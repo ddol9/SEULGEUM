@@ -4,3 +4,6 @@
 
 # Gradle (local wrapper cache)
 .gradle-user-home/
+
+### Claude Code ###
+.claude/
