@@ -1,0 +1,54 @@
+spring:
+  main:
+    allow-bean-definition-overriding: true
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+      - org.springframework.boot.autoconfigure.session.SessionAutoConfiguration
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;MODE=MySQL
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: false
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: true
+        default_batch_fetch_size: 100
+    defer-datasource-initialization: true
+
+  sql:
+    init:
+      mode: always
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+  frontend-url: http://localhost:5173
+
+jwt:
+  access:
+    secret: test-access-secret-key-for-testing-only-minimum-32-chars
+    expiration: 1800000
+  refresh:
+    secret: test-refresh-secret-key-for-testing-only-minimum-32-chars
+    expiration: 604800000
+  cookie:
+    secure: false
+    same-site: Lax
