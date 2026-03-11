@@ -1,7 +1,7 @@
 version: '3'
 services:
   jenkins:
-    image: jenkins/jenkins:lts
+    build: .
     container_name: jenkins
     restart: always
     ports:
@@ -9,9 +9,6 @@ services:
     volumes:
       - jenkins_home:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
-      - /usr/bin/node:/usr/bin/node
-      - /usr/bin/npm:/usr/bin/npm
-      - /usr/lib/node_modules:/usr/lib/node_modules
 
 volumes:
   jenkins_home:
