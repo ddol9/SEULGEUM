@@ -10,6 +10,10 @@ RUN apt-get update && \
     apt-get update && \
     apt-get install -y temurin-17-jdk
 
+# Java 17을 기본으로 설정
+ENV JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
+ENV PATH=$JAVA_HOME/bin:$PATH
+
 # Node.js 20 설치
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt install nodejs -y
