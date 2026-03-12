@@ -1,0 +1,112 @@
+package com.ssafy.fintech.domain.report.entity;
+
+import com.ssafy.fintech.common.entity.BaseEntity;
+import com.ssafy.fintech.domain.report.entity.enums.EndingGrade;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.util.Objects;
+import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.type.SqlTypes;
+
+@Getter
+@Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(
+    name = "diagnosis_reports",
+    uniqueConstraints = {
+        @UniqueConstraint(name = "uk_diagnosis_reports_session", columnNames = "session_id")
+    }
+)
+public class DiagnosisReport extends BaseEntity {
+
+    @Id
+    @GeneratedValue
+    @UuidGenerator
+    @JdbcTypeCode(SqlTypes.BINARY)
+    @Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
+    private UUID id;
+
+    @Column(
+        name = "session_id",
+        nullable = false,
+        columnDefinition = "BINARY(16) REFERENCES game_sessions(id) ON DELETE CASCADE"
+    )
+    @JdbcTypeCode(SqlTypes.BINARY)
+    private UUID gameSessionId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "ending_grade", nullable = false, length = 5)
+    private EndingGrade endingGrade;
+
+    @Column(name = "final_balance", nullable = false)
+    private int finalBalance;
+
+    @Column(name = "impulse_count", nullable = false)
+    private int impulseCount;
+
+    @Column(name = "fraud_count", nullable = false)
+    private int fraudCount;
+
+    @Column(name = "financial_behavior_count", nullable = false)
+    private int financialBehaviorCount;
+
+    @Column(name = "risk_detection_feedback", columnDefinition = "TEXT")
+    private String riskDetectionFeedback;
+
+    @Column(name = "overall_feedback", columnDefinition = "TEXT")
+    private String overallFeedback;
+
+    @Builder
+    private DiagnosisReport(
+        UUID gameSessionId,
+        EndingGrade endingGrade,
+        int finalBalance,
+        int impulseCount,
+        int fraudCount,
+        int financialBehaviorCount,
+        String riskDetectionFeedback,
+        String overallFeedback
+    ) {
+        this.gameSessionId =
+            Objects.requireNonNull(gameSessionId, "gameSessionId must not be null");
+        this.endingGrade = Objects.requireNonNull(endingGrade, "endingGrade must not be null");
+        this.finalBalance = finalBalance;
+        this.impulseCount = validateCount(impulseCount, "impulseCount");
+        this.fraudCount = validateCount(fraudCount, "fraudCount");
+        this.financialBehaviorCount = validateCount(financialBehaviorCount, "financialBehaviorCount");
+        this.riskDetectionFeedback = normalizeOptionalText(riskDetectionFeedback);
+        this.overallFeedback = normalizeOptionalText(overallFeedback);
+    }
+
+    public void changeFeedback(String riskDetectionFeedback, String overallFeedback) {
+        this.riskDetectionFeedback = normalizeOptionalText(riskDetectionFeedback);
+        this.overallFeedback = normalizeOptionalText(overallFeedback);
+    }
+
+    private static int validateCount(int value, String fieldName) {
+        if (value < 0) {
+            throw new IllegalArgumentException(fieldName + " must not be negative");
+        }
+        return value;
+    }
+
+    private static String normalizeOptionalText(String value) {
+        if (value == null) {
+            return null;
+        }
+        String normalized = value.trim();
+        return normalized.isEmpty() ? null : normalized;
+    }
+}
