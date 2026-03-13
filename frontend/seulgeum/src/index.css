@@ -1,20 +1,25 @@
-/* seulgeum 프로젝트 커스텀 테마 설정*/
 @import "tailwindcss";
+@plugin "tailwindcss-animate";
 
 @theme {
   --color-seulgeum-blue: #3B82F6;
   --color-seulgeum-bg: #F4F7FF;
   
   --font-pretendard: "Pretendard", sans-serif;
+
+  /* v4에서는 별도의 keyframes 정의 없이 기본 animate-fade-in 등을 활용하거나 
+     아래처럼 커스텀을 추가할 수 있다. */
 }
 
-/* 경계선 지능인 사용자를 위한 가독성 설정 */
-:root {
-  font-family: var(--font-pretendard);
+@layer base {
+  body {
+    @apply font-pretendard bg-white text-gray-900;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+  }
 }
 
-body {
-  word-break: keep-all; /* 단어 단위로 줄바꿈 방지 */
-  line-height: 1.6; /* 줄 간격 조정 */
-  background-color: white;
+/* test.html의 fade-in을 클래스로 유지하고 싶을 때 */
+.section-fade-in {
+  @apply animate-in fade-in slide-in-from-bottom-2 duration-500 ease-out;
 }
