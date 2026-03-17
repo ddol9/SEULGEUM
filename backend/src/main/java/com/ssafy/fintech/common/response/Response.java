@@ -1,13 +1,14 @@
 package com.ssafy.fintech.common.response;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import org.springframework.http.ResponseEntity;
+import static org.springframework.http.HttpStatus.*;
 
 import java.util.Map;
 
-import static org.springframework.http.HttpStatus.*;
+import org.springframework.http.ResponseEntity;
+
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -22,8 +23,7 @@ public class Response<T> {
 	}
 
 	public static ResponseEntity<Response<Map<String, Object>>> ok(String message) {
-		return ResponseEntity.
-			ok(new Response<>(OK.value(), message, Map.of()));
+		return ResponseEntity.ok(new Response<>(OK.value(), message, Map.of()));
 	}
 
 	public static <T> ResponseEntity<Response<T>> create(String message, T data) {

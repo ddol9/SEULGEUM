@@ -1,8 +1,8 @@
 package com.ssafy.fintech.common.exception;
 
-import com.ssafy.fintech.common.exception.value.ErrorCode;
-
 import java.util.List;
+
+import com.ssafy.fintech.common.exception.value.ErrorCode;
 
 public record ErrorResponse(
 	int status, String code, String message, List<ErrorDetailResponse> errors) {
