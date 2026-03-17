@@ -1,0 +1,76 @@
+/**
+ * DialogueViewer.tsx
+ * 대화 목록을 순서대로 한 줄씩 표시한다.
+ * 클릭 / Next 버튼으로 다음 대사로 넘어간다.
+ * 모든 대화가 끝나면 onComplete 콜백 호출.
+ */
+import { useState, useMemo } from 'react';
+import { ChevronRight } from 'lucide-react';
+import type { DialogueLine } from '@/types/game';
+import { DialogueBox } from './DialogueBox';
+
+interface DialogueViewerProps {
+  dialogues: DialogueLine[];
+  onComplete: () => void;
+  completeLabel?: string;
+  /** 마지막 대화의 버튼 스타일 */
+  completeVariant?: 'default' | 'choice' | 'complete';
+}
+
+const COMPLETE_BTN_CLASS: Record<string, string> = {
+  default: 'bg-seulgeum-blue text-white hover:bg-blue-600',
+  choice:  'bg-green-500 text-white hover:bg-green-600',
+  complete: 'bg-amber-500 text-white hover:bg-amber-600',
+};
+
+export const DialogueViewer = ({
+  dialogues,
+  onComplete,
+  completeLabel = '선택하기',
+  completeVariant = 'default',
+}: DialogueViewerProps) => {
+  const [visibleIndex, setVisibleIndex] = useState(0);
+  const isLast = visibleIndex >= dialogues.length - 1;
+
+  const handleAdvance = () => {
+    if (isLast) {
+      onComplete();
+    } else {
+      setVisibleIndex((i) => i + 1);
+    }
+  };
+
+  const currentLine = useMemo(() => dialogues[visibleIndex], [dialogues, visibleIndex]);
+
+  // 진행 표시 (현재 / 전체)
+  const progress = `${visibleIndex + 1} / ${dialogues.length}`;
+
+  return (
+    /* 전체 클릭 시 다음으로 */
+    <div
+      className="cursor-pointer select-none"
+      onClick={handleAdvance}
+    >
+      {/* 대화 내용 */}
+      <DialogueBox line={currentLine} />
+
+      {/* 하단 컨트롤 바 */}
+      <div
+        className="flex items-center justify-between px-5 py-2 bg-white border-t border-gray-100"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span className="text-xs text-gray-400">{progress}</span>
+        <button
+          onClick={handleAdvance}
+          className={`
+            flex items-center gap-1 px-4 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm
+            ${isLast ? COMPLETE_BTN_CLASS[completeVariant] : 'bg-seulgeum-blue text-white hover:bg-blue-600'}
+          `}
+        >
+          {isLast ? completeLabel : '다음'}
+          <ChevronRight size={14} />
+        </button>
+      </div>
+    </div>
+  );
+};
