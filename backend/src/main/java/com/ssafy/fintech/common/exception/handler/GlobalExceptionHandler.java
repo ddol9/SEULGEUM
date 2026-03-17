@@ -1,14 +1,14 @@
 package com.ssafy.fintech.common.exception.handler;
 
-import com.ssafy.fintech.common.exception.BusinessException;
-import com.ssafy.fintech.common.exception.ErrorResponse;
-import com.ssafy.fintech.common.exception.value.ErrorCode;
+import static com.ssafy.fintech.common.exception.value.ErrorCode.*;
+
+import java.util.List;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
-import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.AuthenticationException;
@@ -22,13 +22,14 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.util.List;
+import com.ssafy.fintech.common.exception.BusinessException;
+import com.ssafy.fintech.common.exception.ErrorResponse;
+import com.ssafy.fintech.common.exception.value.ErrorCode;
 
-import static com.ssafy.fintech.common.exception.value.ErrorCode.*;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestControllerAdvice
@@ -77,7 +78,8 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(AuthenticationException.class)
 	protected ResponseEntity<ErrorResponse> handleAuthenticationException(
 		AuthenticationException e, HttpServletRequest request) {
-		log.warn("인증 실패 - IP: {}, URI: {}, 예외: {}", request.getRemoteAddr(), request.getRequestURI(), e.getClass().getSimpleName());
+		log.warn("인증 실패 - IP: {}, URI: {}, 예외: {}", request.getRemoteAddr(), request.getRequestURI(),
+			e.getClass().getSimpleName());
 
 		return ResponseEntity
 			.status(ErrorCode.AUTHENTICATION_REQUIRED.getStatus())
@@ -149,7 +151,8 @@ public class GlobalExceptionHandler {
 		final MissingServletRequestParameterException e) {
 		log.info("요청 파라미터가 누락되었습니다.");
 
-		ErrorResponse.ErrorDetailResponse errorDetailResponse = ErrorResponse.ErrorDetailResponse.of(e.getParameterName(), null, e.getMessage());
+		ErrorResponse.ErrorDetailResponse errorDetailResponse = ErrorResponse.ErrorDetailResponse
+			.of(e.getParameterName(), null, e.getMessage());
 
 		return ErrorResponse.of(MISSING_PARAMETER, List.of(errorDetailResponse));
 	}
@@ -160,7 +163,8 @@ public class GlobalExceptionHandler {
 	protected ErrorResponse handleMissingRequestCookieException(MissingRequestCookieException e) {
 		log.info("필수 쿠키가 누락되었습니다.");
 
-		ErrorResponse.ErrorDetailResponse errorDetailResponse = ErrorResponse.ErrorDetailResponse.of(e.getCookieName(), null,
+		ErrorResponse.ErrorDetailResponse errorDetailResponse = ErrorResponse.ErrorDetailResponse.of(e.getCookieName(),
+			null,
 			"필수 쿠키가 누락되었습니다.");
 
 		return ErrorResponse.of(MISSING_COOKIE, List.of(errorDetailResponse));
