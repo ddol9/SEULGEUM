@@ -15,6 +15,7 @@ export const GameIntro = () => {
   const introStep = useGameStore((s) => s.introStep);
   const characterName = useGameStore((s) => s.characterName);
   const nextStep = useGameStore((s) => s.nextStep);
+  const startNewGame = useGameStore((s) => s.startNewGame);
 
   const kind = getIntroKind(introStep);
 
@@ -32,6 +33,7 @@ export const GameIntro = () => {
   const slideIndex = getSlideIndex(introStep);
   const slides = getSlides(characterName);
   const slide = slides[slideIndex];
+  const isLastSlide = slideIndex >= INTRO_SLIDE_COUNT - 1;
 
   return (
     <IntroSlide
@@ -39,7 +41,7 @@ export const GameIntro = () => {
       slide={slide}
       slideIndex={slideIndex}
       totalSlides={INTRO_SLIDE_COUNT}
-      onNext={nextStep}
+      onNext={isLastSlide ? startNewGame : nextStep}
     />
   );
 };
