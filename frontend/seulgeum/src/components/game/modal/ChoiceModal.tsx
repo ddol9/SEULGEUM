@@ -2,12 +2,12 @@
  * ChoiceModal.tsx
  * 선택지 모달: 에피소드 선택지를 중앙 모달로 표시한다.
  */
-import type { Choice } from '@/types/game';
+import type { ApiChoice } from '@/types/game';
 import { Modal } from './Modal';
 
 interface ChoiceModalProps {
-  choices: Choice[];
-  onSelect: (choiceId: number) => void;
+  choices: ApiChoice[];
+  onSelect: (choiceId: string) => void;
   disabled?: boolean;
 }
 
@@ -28,7 +28,7 @@ export const ChoiceModal = ({ choices, onSelect, disabled = false }: ChoiceModal
             "
           >
             <p className="text-gray-900 font-bold text-sm group-hover:text-blue-600 transition-colors">
-              {choice.label}
+              {choice.displayCost}
             </p>
             <p className="text-gray-500 text-xs mt-1 leading-relaxed">{choice.description}</p>
           </button>

@@ -18,7 +18,7 @@ const GENDER_OPTIONS: {
   checkBg: string;
 }[] = [
   {
-    value: 'male',
+    value: 'MAN',
     label: '남자',
     emoji: '🧔',
     selectedBorder: 'border-seulgeum-blue',
@@ -26,7 +26,7 @@ const GENDER_OPTIONS: {
     checkBg: 'bg-seulgeum-blue',
   },
   {
-    value: 'female',
+    value: 'WOMAN',
     label: '여자',
     emoji: '👱‍♀️',
     selectedBorder: 'border-pink-400',

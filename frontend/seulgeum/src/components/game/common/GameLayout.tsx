@@ -25,7 +25,7 @@ export const GameLayout = ({
   hideHeader = false,
   hideSideButtons = false,
 }: GameLayoutProps) => {
-  const { month, week, totalSavings, resetGame } = useGameStore();
+  const { month, week, balance, resetGame } = useGameStore();
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [counselingOpen, setCounselingOpen] = useState(false);
 
@@ -66,7 +66,7 @@ export const GameLayout = ({
               </button>
               <div className="flex items-center gap-2">
                 <MonthWeekBadge month={month} week={week} />
-                <SavingsBadge amount={totalSavings} />
+                <SavingsBadge amount={balance} />
               </div>
             </header>
           )}

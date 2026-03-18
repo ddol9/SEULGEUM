@@ -1,15 +1,29 @@
-export type SocialProvider = 'kakao' | 'google' | 'naver' | 'apple' | (string & {});
+export type SocialProvider = 'GOOGLE' | 'KAKAO' | 'NAVER';
 
+/** 로그인 후 저장되는 사용자 정보 */
 export interface User {
-    name: string;
-    provider: SocialProvider;
+  memberId: string;
+  name: string;
+  email: string;
+  provider: SocialProvider;
+}
+
+/** 진행 중인 게임 세션 요약 (로그인 응답 / 세션 조회 응답 공통) */
+export interface SessionInfo {
+  sessionId: string;
+  status: string;
+  currentMonth: number;
+  currentWeek: number;
+  nextMonth: number;
+  nextWeek: number;
 }
 
 export interface AuthState {
-    isLoggedIn: boolean;
-    user: User | null;
-    
-    savedProgress: boolean; // 이어서 하기 데이터 존재 여부 
-    month: number | null; // 이어서 하기 데이터의 월 정보
-    week: number | null; // 이어서 하기 데이터의 주 정보
+  isLoggedIn: boolean;
+  accessToken: string | null;
+  user: User | null;
+  /** 로그인한 사용자에게 이어서 할 게임이 있는지 여부 */
+  hasActiveSession: boolean;
+  /** 이어서 할 게임의 세션 정보 */
+  sessionInfo: SessionInfo | null;
 }

@@ -1,41 +1,43 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware'; // 상태를 localStorage에 저장하기 위한 미들웨어
-import type { AuthState, User } from '@/types/auth';
+import { persist } from 'zustand/middleware';
+import type { AuthState, User, SessionInfo } from '@/types/auth';
 
 interface AuthActions {
-    login: (user: User) => void;
-    logout: () => void;
-    setSavedProgress: (hasProgress: boolean) => void;
-    setMonth: (month: number | null) => void;
-    setWeek: (week: number | null) => void;
+  login: (
+    user: User,
+    accessToken: string,
+    hasActiveSession: boolean,
+    sessionInfo: SessionInfo | null,
+  ) => void;
+  logout: () => void;
+  /** 페이지 새로고침 등 세션 정보 재조회 후 갱신 */
+  setSessionInfo: (hasActive: boolean, info: SessionInfo | null) => void;
 }
 
 export const useAuthStore = create<AuthState & AuthActions>()(
-    persist(
-        (set) => ({
-            isLoggedIn: false,
-            user: null,
-            savedProgress: false,
-            month: null,
-            week: null,
+  persist(
+    (set) => ({
+      isLoggedIn: false,
+      accessToken: null,
+      user: null,
+      hasActiveSession: false,
+      sessionInfo: null,
 
-            // 로그인 상태와 사용자 정보가 저장
-            login: (user: User) => set({ isLoggedIn: true, user }),
-            setSavedProgress: (hasProgress: boolean) => set({ savedProgress: hasProgress }),
-            setMonth: (month: number | null) => set({ month }),
-            setWeek: (week: number | null) => set({ week }),
+      login: (user, accessToken, hasActiveSession, sessionInfo) =>
+        set({ isLoggedIn: true, user, accessToken, hasActiveSession, sessionInfo }),
 
-            // 로그아웃 시 로그인 상태와 사용자 정보를 초기화
-            logout: () => set({ 
-                isLoggedIn: false, 
-                user: null, 
-                savedProgress: false, 
-                month: null, 
-                week: null 
-            }),
+      logout: () =>
+        set({
+          isLoggedIn: false,
+          accessToken: null,
+          user: null,
+          hasActiveSession: false,
+          sessionInfo: null,
         }),
-        {
-            name: 'seulgeum-auth-storage', // 저장될 때 쓰일 이름 (Key)
-        }
-    )
+
+      setSessionInfo: (hasActive, info) =>
+        set({ hasActiveSession: hasActive, sessionInfo: info }),
+    }),
+    { name: 'seulgeum-auth-storage' },
+  ),
 );
