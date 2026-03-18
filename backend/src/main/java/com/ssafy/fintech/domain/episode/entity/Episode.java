@@ -15,6 +15,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.type.SqlTypes;
 
+import com.ssafy.fintech.common.entity.BaseEntity;
 import com.ssafy.fintech.domain.episode.entity.enums.EpisodeType;
 
 import lombok.AccessLevel;
@@ -26,9 +27,9 @@ import lombok.NoArgsConstructor;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "episodes", uniqueConstraints = {
-	@UniqueConstraint(name = "uk_episodes_episode_month_episode_week", columnNames = {"episode_month", "episode_week"})
+	@UniqueConstraint(name = "uq_episodes_month_week_type", columnNames = {"month", "week", "episode_type"})
 })
-public class Episode {
+public class Episode extends BaseEntity {
 
 	@Id
 	@GeneratedValue
@@ -37,10 +38,13 @@ public class Episode {
 	@Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
 	private UUID id;
 
-	@Column(name = "episode_month", nullable = false)
+	@Column(name = "episode_key", nullable = false, length = 100)
+	private String episodeKey;
+
+	@Column(name = "month", nullable = false, columnDefinition = "TINYINT")
 	private int month;
 
-	@Column(name = "episode_week", nullable = false)
+	@Column(name = "week", nullable = false, columnDefinition = "TINYINT")
 	private int week;
 
 	@Column(name = "title", nullable = false, length = 100)
@@ -51,11 +55,16 @@ public class Episode {
 	private EpisodeType episodeType;
 
 	@Builder
-	private Episode(int month, int week, String title, EpisodeType episodeType) {
+	private Episode(String episodeKey, int month, int week, String title, EpisodeType episodeType) {
+		this.episodeKey = requireText(episodeKey, "episodeKey");
 		this.month = validateMonth(month);
 		this.week = validateWeek(week);
 		this.title = requireText(title, "title");
 		this.episodeType = episodeType == null ? EpisodeType.STORY : episodeType;
+	}
+
+	public void changeEpisodeKey(String episodeKey) {
+		this.episodeKey = requireText(episodeKey, "episodeKey");
 	}
 
 	public void changeTitle(String title) {
@@ -77,8 +86,8 @@ public class Episode {
 	}
 
 	private static int validateWeek(int week) {
-		if (week < 0 || week > 4) {
-			throw new IllegalArgumentException("week must be between 0 and 4");
+		if (week < 1 || week > 3) {
+			throw new IllegalArgumentException("week must be between 1 and 3");
 		}
 		return week;
 	}
