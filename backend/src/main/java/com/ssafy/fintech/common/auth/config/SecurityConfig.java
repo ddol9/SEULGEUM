@@ -29,6 +29,7 @@ public class SecurityConfig {
 				.requestMatchers(
 					"/swagger-ui/**", // Swagger UI
 					"/v3/api-docs/**", // Swagger API Docs
+					"/h2-console/**", // H2 Console
 					"/error")
 				.permitAll()
 				.anyRequest().authenticated())
