@@ -1,45 +1,54 @@
-/**
+﻿/**
  * QuizPage.tsx
- * 2~6월 0주차 퀴즈 진행 페이지.
+ * 월간 퀴즈 진행 + 결과 표시.
+ * 각 문제별 isAnswer 필드로 즉시 피드백 (API 호출 없음).
+ * 모든 답변 완료 후 submitAllQuizAnswers()로 일괄 제출.
  */
 
-import { useEffect } from 'react';
+import { useState } from 'react';
 import { useGameStore } from '@/stores/useGameStore';
 import { GameLayout } from '@/components/game/common/GameLayout';
 import { QuizCard } from '@/components/game/quiz/QuizCard';
+import type { ApiQuizAnswerItem } from '@/types/game';
+import { ChevronRight } from 'lucide-react';
 
 export const QuizPage = () => {
   const {
-    quizList,
-    currentQuizIndex,
-    lastQuizResult,
+    currentQuiz,
+    quizSummary,
+    subPhase,
     isLoading,
     error,
     month,
-    loadQuiz,
-    submitQuizAnswer,
-    nextQuiz,
-    clearQuizResult,
+    week,
+    balance,
+    submitAllQuizAnswers,
+    advanceFromQuizResult,
+    loadEpisode,
   } = useGameStore();
 
-  useEffect(() => {
-    if (quizList.length === 0) {
-      loadQuiz();
+  // 현재 문제 인덱스 & 모든 답변 목록
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [answers, setAnswers] = useState<ApiQuizAnswerItem[]>([]);
+
+  const handleAnswer = (choiceId: string) => {
+    if (!currentQuiz) return;
+    const questionId = currentQuiz.questions[questionIndex].questionId;
+    setAnswers((prev) => [...prev, { questionId, choiceId }]);
+  };
+
+  const handleNext = async () => {
+    if (!currentQuiz) return;
+    const isLast = questionIndex >= currentQuiz.questions.length - 1;
+    if (isLast) {
+      // 마지막 문제 후 일괄 제출
+      await submitAllQuizAnswers(answers);
+    } else {
+      setQuestionIndex((i) => i + 1);
     }
-  }, []);
+  };
 
-  const currentQuiz = quizList[currentQuizIndex];
-
-  if (isLoading && quizList.length === 0) {
-    return (
-      <GameLayout>
-          <div className="absolute inset-0 flex flex-col pt-12 overflow-auto">
-          <div className="w-10 h-10 border-2 border-seulgeum-blue border-t-transparent rounded-full animate-spin" />
-        </div>
-      </GameLayout>
-    );
-  }
-
+  // ── 오류 화면 ────────────────────────────────────────────────────────────
   if (error) {
     return (
       <GameLayout>
@@ -47,7 +56,7 @@ export const QuizPage = () => {
           <div className="text-center space-y-4 bg-white rounded-2xl p-6 shadow-lg">
             <p className="text-red-500 text-sm">{error}</p>
             <button
-              onClick={loadQuiz}
+              onClick={() => loadEpisode(month, week)}
               className="bg-seulgeum-blue text-white px-6 py-2.5 rounded-xl font-bold text-sm"
             >
               다시 시도
@@ -58,37 +67,101 @@ export const QuizPage = () => {
     );
   }
 
+  // ── 퀴즈 결과 화면 (quiz-result) ─────────────────────────────────────────
+  if (subPhase === 'quiz-result' && quizSummary) {
+    const totalQuestions = currentQuiz?.questions.length ?? 5;
+    return (
+      <GameLayout hideHeader hideSideButtons>
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 gap-6">
+          <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 w-full max-w-sm space-y-6">
+            <div className="text-center">
+              <div className="text-5xl mb-3">🎊</div>
+              <h2 className="text-gray-900 text-xl font-black">{month}월 퀴즈 완료!</h2>
+              <p className="text-gray-500 text-sm mt-1">
+                {totalQuestions}문제 중{' '}
+                <span className="font-bold text-seulgeum-blue">{quizSummary.correctCount}개</span>{' '}
+                정답
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <div className="bg-blue-50 rounded-2xl px-5 py-4">
+                <p className="text-xs font-semibold text-gray-400 mb-1">정답 보너스</p>
+                <p className="text-2xl font-black text-seulgeum-blue">
+                  +{new Intl.NumberFormat('ko-KR').format(quizSummary.bonusAmount)}원
+                </p>
+              </div>
+              <div className="bg-gray-50 rounded-2xl px-5 py-4">
+                <p className="text-xs font-semibold text-gray-400 mb-1">현재 잔액</p>
+                <p className="text-2xl font-black text-gray-900">
+                  {new Intl.NumberFormat('ko-KR').format(balance)}원
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={advanceFromQuizResult}
+              disabled={isLoading}
+              className="w-full bg-seulgeum-blue text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-blue-600 transition-all disabled:opacity-50 shadow-lg"
+            >
+              {isLoading ? '로딩 중...' : `${month}월 에피소드 시작!`}
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
+      </GameLayout>
+    );
+  }
+
+  // ── 퀴즈 진행 화면 ───────────────────────────────────────────────────────
+  if (!currentQuiz) {
+    return (
+      <GameLayout>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-10 h-10 border-2 border-seulgeum-blue border-t-transparent rounded-full animate-spin" />
+        </div>
+      </GameLayout>
+    );
+  }
+
+  const currentQuestion = currentQuiz.questions[questionIndex];
+
   return (
     <GameLayout>
-      {/* GameLayout 헤더 아래 전체 영역: 스크롤 없이 꽉 채움 */}
       <div className="absolute inset-0 flex flex-col pt-12 overflow-hidden">
         {/* 퀴즈 헤더 */}
         <div className="shrink-0 px-6 pt-7 pb-5">
           <p className="text-seulgeum-blue/80 text-sm font-semibold uppercase tracking-widest">월간 퀴즈</p>
           <h2 className="text-seulgeum-blue text-xl font-black mt-0.5">{month}월 금융 상식 확인</h2>
-          <p className="text-gray-500 text-base mt-0.5">지난 달에 배운 내용을 확인해볼게요!</p>
+          <p className="text-gray-500 text-base mt-0.5">지금까지 배운 내용을 확인해보세요!</p>
         </div>
 
-        {/* 퀴즈 콘텐츠: 남은 공간 꽉 채우고 스크롤 없음 */}
         <div className="flex-1 overflow-hidden px-6 pb-3">
-          {currentQuiz ? (
+          {currentQuestion ? (
             <QuizCard
-              key={currentQuizIndex}
-              quiz={currentQuiz}
-              result={lastQuizResult}
-              isLoading={isLoading}
-              onAnswer={submitQuizAnswer}
-              onNext={nextQuiz}
-              onRetry={clearQuizResult}
-              quizNumber={currentQuizIndex + 1}
-              totalQuizzes={quizList.length}
+              key={questionIndex}
+              question={currentQuestion}
+              onAnswer={handleAnswer}
+              onNext={handleNext}
+              questionNumber={questionIndex + 1}
+              totalQuestions={currentQuiz.questions.length}
             />
           ) : (
             <div className="flex items-center justify-center h-full">
-              <p className="text-black/40 text-sm">퀴즈 데이터를 불러올 수 없습니다.</p>
+              <p className="text-black/40 text-sm">퀴즈 데이터를 불러오지 못했습니다.</p>
             </div>
           )}
         </div>
+
+        {/* 제출 로딩 오버레이 */}
+        {isLoading && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70">
+            <div className="text-center space-y-2">
+              <div className="w-10 h-10 border-2 border-seulgeum-blue border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="text-gray-600 text-sm font-medium">답안 제출 중...</p>
+            </div>
+          </div>
+        )}
       </div>
     </GameLayout>
   );

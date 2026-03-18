@@ -6,11 +6,11 @@
  */
 import { useState, useMemo } from 'react';
 import { ChevronRight } from 'lucide-react';
-import type { DialogueLine } from '@/types/game';
+import type { ApiDialogue } from '@/types/game';
 import { DialogueBox } from './DialogueBox';
 
 interface DialogueViewerProps {
-  dialogues: DialogueLine[];
+  dialogues: ApiDialogue[];
   onComplete: () => void;
   completeLabel?: string;
   /** 마지막 대화의 버튼 스타일 */

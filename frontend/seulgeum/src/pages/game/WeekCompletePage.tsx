@@ -1,6 +1,6 @@
 /**
  * WeekCompletePage.tsx
- * 주차 완료 후 다음 주차로 이동하는 중간 화면.
+ * 주차 완료 화면.  savePoint 결과로 받은 상태에서 goToNext()로 다음 흐름을 진행한다.
  */
 
 import { useState } from 'react';
@@ -9,40 +9,31 @@ import { useGameStore } from '@/stores/useGameStore';
 import { GameLayout } from '@/components/game/common/GameLayout';
 
 export const WeekCompletePage = () => {
-  const { month, week, totalSavings, completeWeekAndAdvance, isLoading } = useGameStore();
+  const { month, week, balance, nextMonth, nextWeek, goToNext, isLoading } = useGameStore();
 
-  // 버튼 클릭 시 store 값이 즉시 갱신되어 텍스트가 바뀌는 것을 방지
-  // 화면에는 고정된 값만 보여주고, 이동 후에만 갱신
-  const [displayMonth, setDisplayMonth] = useState(month);
-  const [displayWeek, setDisplayWeek] = useState(week);
-  const [displaySavings, setDisplaySavings] = useState(totalSavings);
+  // 버튼 클릭 시 store 값이 갱신되어 텍스트가 바뀌는 것을 방지
+  const [displayMonth] = useState(month);
+  const [displayWeek] = useState(week);
+  const [displayBalance] = useState(balance);
 
-  // 이동 완료 후 값 갱신
-  const handleCompleteWeek = async () => {
-    await completeWeekAndAdvance();
-    setDisplayMonth(month);
-    setDisplayWeek(week);
-    setDisplaySavings(totalSavings);
-  };
+  const isLastWeek = nextMonth === null || nextWeek === null;
 
-  const isIntroWeek = displayWeek === 0;
-  const nextWeek = displayWeek + 1;
-  const isLastWeekBeforeLearning = displayWeek === 3;
+  const nextLabel = isLastWeek
+    ? '결과 보고서 확인'
+    : nextMonth !== displayMonth
+    ? `${nextMonth}월 시작`
+    : nextWeek === 0
+    ? `${nextMonth}월 퀴즈 시작`
+    : nextWeek === 4
+    ? `${nextMonth}월 학습 자료 보기`
+    : `${nextMonth}월 ${nextWeek}주차 시작`;
 
-  const nextLabel = isIntroWeek
-    ? `${displayMonth}월 1주차 시작`
-    : isLastWeekBeforeLearning
-    ? `${displayMonth}월 학습 내용 보기`
-    : `${displayMonth}월 ${nextWeek}주차 시작`;
-
-  const savings = new Intl.NumberFormat('ko-KR').format(Math.abs(displaySavings));
-  const isPositive = displaySavings >= 0;
+  const formattedBalance = new Intl.NumberFormat('ko-KR').format(Math.abs(displayBalance));
+  const isPositive = displayBalance >= 0;
 
   return (
     <GameLayout hideHeader hideSideButtons>
-      {/* 전체 화면을 게임 배경 위에 올려서 중앙 정렬 */}
       <div className="absolute inset-0 flex flex-col items-center justify-center px-6 gap-6">
-        {/* 카드 */}
         <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 w-full max-w-sm space-y-6">
           {/* 완료 아이콘 */}
           <div className="text-center">
@@ -50,23 +41,25 @@ export const WeekCompletePage = () => {
               🎉
             </div>
             <h2 className="text-gray-900 text-xl font-black">
-              {isIntroWeek ? `${displayMonth}월 인트로 완료!` : `${displayMonth}월 ${displayWeek}주차 완료!`}
+              {displayWeek === 4
+                ? `${displayMonth}월 학습 완료!`
+                : `${displayMonth}월 ${displayWeek}주차 완료!`}
             </h2>
             <p className="text-gray-500 text-sm mt-1">
-              {isIntroWeek
-                ? '이번 달의 이야기가 시작됐어요.'
-                : isLastWeekBeforeLearning
+              {displayWeek === 3
                 ? '3주차 에피소드를 모두 마쳤어요.'
-                : '이번 주 에피소드를 모두 마쳤어요.'}
+                : displayWeek === 4
+                ? '이번 달 학습을 마쳤어요!'
+                : '이번 주 에피소드를 완료했어요.'}
             </p>
           </div>
 
-          {/* 저축 현황 */}
+          {/* 잔액 */}
           <div className="bg-gray-50 rounded-2xl px-5 py-4">
-            <p className="text-xs font-semibold text-gray-400 mb-2">현재 저축 현황</p>
+            <p className="text-xs font-semibold text-gray-400 mb-2">현재 잔액</p>
             <div className="flex items-baseline gap-1">
               <span className={`text-3xl font-black ${isPositive ? 'text-blue-600' : 'text-red-500'}`}>
-                {isPositive ? '+' : '−'}{savings}
+                {isPositive ? '+' : '-'}{formattedBalance}
               </span>
               <span className="text-gray-400 text-sm">원</span>
             </div>
@@ -74,11 +67,11 @@ export const WeekCompletePage = () => {
 
           {/* 다음 버튼 */}
           <button
-            onClick={handleCompleteWeek}
+            onClick={goToNext}
             disabled={isLoading}
             className="w-full bg-seulgeum-blue text-white py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-blue-600 transition-all disabled:opacity-50 shadow-lg"
           >
-            {nextLabel}
+            {isLoading ? '로딩 중...' : nextLabel}
             <ChevronRight size={16} />
           </button>
         </div>

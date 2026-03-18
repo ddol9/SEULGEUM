@@ -1,24 +1,26 @@
-import { create } from 'zustand';
+﻿import { create } from 'zustand';
 import type {
   GamePhase,
   GameSubPhase,
   Gender,
-  EpisodeContent,
-  ChoiceResult,
-  Quiz,
-  QuizAnswerResult,
-  LearningContent,
+  ApiDialogue,
+  ApiStoryResult,
+  ApiChoiceResult,
+  ApiQuizResult,
+  ApiQuizAnswerItem,
+  ApiQuizAnswerResponse,
+  ApiSeminarResult,
 } from '@/types/game';
-import * as gameService from '@/services/gameService.ts';
+import * as gameService from '@/services/gameService';
 
-// ──────────────────────────────────────────────────────────
-// Intro 헬퍼 (기존 유지)
-// ──────────────────────────────────────────────────────────
+// ??????????????????????????????????????????????????????????
+// Intro ?ы띁 (湲곗〈 ?좎?)
+// ??????????????????????????????????????????????????????????
 
-// introStep 구조:
-// 0 = 이름 설정
-// 1 = 성별 설정
-// 2~9 = 스토리 슬라이드 0~7 (총 8장)
+// introStep 援ъ“:
+// 0 = ?대쫫 ?ㅼ젙
+// 1 = ?깅퀎 ?ㅼ젙
+// 2~9 = ?ㅽ넗由??щ씪?대뱶 0~7 (珥?8??
 const TOTAL_STEPS = 10;
 
 export const INTRO_SLIDE_COUNT = 8;
@@ -33,75 +35,89 @@ export function getSlideIndex(introStep: number): number {
   return introStep - 2;
 }
 
-// ──────────────────────────────────────────────────────────
-// State / Actions 인터페이스
-// ──────────────────────────────────────────────────────────
+// ??????????????????????????????????????????????????????????
+// State / Actions ?명꽣?섏씠??
+// ??????????????????????????????????????????????????????????
 
 interface GameState {
-  // ── Intro 단계 ──
+  // ?? Intro ?④퀎 ??
   phase: GamePhase;
   introStep: number;
   characterName: string;
   gender: Gender | null;
 
-  // ── Playing 단계 ──
+  // ?? Playing ?④퀎 ??
   sessionId: string | null;
-  month: number;           // 1~6
-  week: number;            // 0~4
-  episodeIndex: number;    // 0~2 (한 주차 안에서 몇 번째 에피소드)
+  month: number;
+  week: number;
+  /** ?꾩옱 ?쒖젏???붿븸 */
+  balance: number;
+
+  // ?? ?꾨·濡쒓렇 (??寃뚯엫 ?쒖옉 ?쒕쭔) ??
+  prologueDialogues: ApiDialogue[];
+
+  // ?? ?ㅽ넗由??먰뵾?뚮뱶 ??
+  currentEpisode: ApiStoryResult | null;
+  choiceResult: ApiChoiceResult | null;
+  /**
+   * submitChoice ???쒕쾭?먯꽌 諛쏆? balanceAfter.
+   * 寃곌낵 ??щ? 紐⑤몢 蹂댁뿬以 ??completeChoiceResult() ?먯꽌 balance ??諛섏쁺.
+   */
+  pendingBalance: number | null;
+
+  // ?? ?댁쫰 ??
+  currentQuiz: ApiQuizResult | null;
+  quizSummary: ApiQuizAnswerResponse | null;
+
+  // ?? ?몃?????
+  currentSeminar: ApiSeminarResult | null;
+
+  // ?? ?ㅼ쓬 ?대룞 ?꾩튂 (savePoint ?묐떟?먯꽌 諛쏆븘 ??? ??
+  nextMonth: number | null;
+  nextWeek: number | null;
+
   subPhase: GameSubPhase;
-  totalSavings: number;    // 누적 저축액
-
-  // 에피소드
-  currentEpisode: EpisodeContent | null;
-  choiceResult: ChoiceResult | null;
-
-  // 퀴즈
-  quizList: Quiz[];
-  currentQuizIndex: number;
-  lastQuizResult: QuizAnswerResult | null;
-
-  // 4주차 학습
-  learningContent: LearningContent | null;
-
-  // 로딩/에러
   isLoading: boolean;
   error: string | null;
 }
 
 interface GameActions {
-  // ── Intro ──
+  // ?? Intro ??
   startIntro: () => void;
   nextStep: () => void;
   setCharacterName: (name: string) => void;
   setGender: (gender: Gender) => void;
   resetGame: () => void;
 
-  // ── 게임 시작 ──
+  // ?? 寃뚯엫 ?쒖옉 / ?댁뼱?섍린 ??
   startNewGame: () => Promise<void>;
   resumeGame: () => Promise<void>;
 
-  // ── 에피소드 ──
-  loadEpisode: () => Promise<void>;
-  submitChoice: (choiceId: number) => Promise<void>;
-  advanceAfterChoiceResult: () => void;
+  // ?? ?꾨·濡쒓렇 ??
+  completePrologue: () => Promise<void>;
 
-  // ── 퀴즈 ──
-  loadQuiz: () => Promise<void>;
-  submitQuizAnswer: (selectedIndex: number) => Promise<void>;
-  nextQuiz: () => void;
-  clearQuizResult: () => void;
+  // ?? ?먰뵾?뚮뱶 濡쒕뱶 ??
+  loadEpisode: (month: number, week: number) => Promise<void>;
 
-  // ── 학습 ──
-  loadLearning: () => Promise<void>;
+  // ?? ?ㅽ넗由???
+  advanceToChoice: () => void;
+  submitChoice: (choiceId: string) => Promise<void>;
+  completeChoiceResult: () => Promise<void>;
 
-  // ── 주차 완료 ──
-  completeWeekAndAdvance: () => Promise<void>;
+  // ?? ?댁쫰 ??
+  submitAllQuizAnswers: (answers: ApiQuizAnswerItem[]) => Promise<void>;
+  advanceFromQuizResult: () => Promise<void>;
+
+  // ?? ?몃?????
+  completeLearning: () => Promise<void>;
+
+  // ?? 二쇱감 ?꾨즺 ??
+  goToNext: () => Promise<void>;
 }
 
-// ──────────────────────────────────────────────────────────
-// 초기 상태
-// ──────────────────────────────────────────────────────────
+// ??????????????????????????????????????????????????????????
+// 珥덇린 ?곹깭
+// ??????????????????????????????????????????????????????????
 
 const initialState: GameState = {
   phase: 'idle',
@@ -111,40 +127,43 @@ const initialState: GameState = {
 
   sessionId: null,
   month: 1,
-  week: 0,  // 1월은 0주차 인트로부터 시작
-  episodeIndex: 0,
-  subPhase: 'episode',
-  totalSavings: 0,
+  week: 1,
+  balance: 0,
+
+  prologueDialogues: [],
 
   currentEpisode: null,
   choiceResult: null,
+  pendingBalance: null,
 
-  quizList: [],
-  currentQuizIndex: 0,
-  lastQuizResult: null,
+  currentQuiz: null,
+  quizSummary: null,
 
-  learningContent: null,
+  currentSeminar: null,
+
+  nextMonth: null,
+  nextWeek: null,
+
+  subPhase: 'episode',
 
   isLoading: false,
   error: null,
 };
 
-// ──────────────────────────────────────────────────────────
+// ??????????????????????????????????????????????????????????
 // Store
-// ──────────────────────────────────────────────────────────
+// ??????????????????????????????????????????????????????????
 
 export const useGameStore = create<GameState & GameActions>()((set, get) => ({
   ...initialState,
 
-  // ── Intro 액션 ──────────────────────────────────────────
+  // ?? Intro ?≪뀡 ??????????????????????????????????????????
 
   startIntro: () => set({ phase: 'intro', introStep: 0 }),
 
   nextStep: () => {
     const { introStep } = get();
-    if (introStep + 1 >= TOTAL_STEPS) {
-      // 인트로 슬라이드 다 봤으면 새 게임 시작
-    } else {
+    if (introStep + 1 < TOTAL_STEPS) {
       set({ introStep: introStep + 1 });
     }
   },
@@ -154,95 +173,116 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
 
   resetGame: () => set({ ...initialState }),
 
-  // ── 게임 시작 ────────────────────────────────────────────
+  // ?? 寃뚯엫 ?쒖옉 ????????????????????????????????????????????
 
   startNewGame: async () => {
     const { characterName, gender } = get();
     set({ isLoading: true, error: null });
     try {
-      const session = await gameService.createSession({
-        nickname: characterName,
-        gender: gender ?? 'female',
-      });
+      const session = await gameService.createSession(
+        characterName,
+        gender ?? 'WOMAN',
+      );
       set({
         sessionId: session.sessionId,
-        month: session.month,
-        week: session.week,
-        episodeIndex: session.episodeIndex,
-        totalSavings: session.totalSavings,
+        month: 1,
+        week: 1,
+        balance: 0,
+        prologueDialogues: session.prologue,
         phase: 'playing',
-        subPhase: 'episode',
+        subPhase: 'prologue',
+        currentEpisode: null,
+        choiceResult: null,
+        pendingBalance: null,
+        currentQuiz: null,
+        quizSummary: null,
+        currentSeminar: null,
+        nextMonth: null,
+        nextWeek: null,
         isLoading: false,
       });
-      // 첫 에피소드 바로 로드
-      await get().loadEpisode();
     } catch (e) {
       set({ isLoading: false, error: String(e) });
     }
   },
 
   resumeGame: async () => {
-    set({ isLoading: true, error: null });
+    const { useAuthStore } = await import('@/stores/useAuthStore');
+    const { sessionInfo } = useAuthStore.getState();
+    if (!sessionInfo) return;
+    const { sessionId, nextMonth, nextWeek } = sessionInfo;
+    set({
+      sessionId,
+      month: nextMonth,
+      week: nextWeek,
+      phase: 'playing',
+      prologueDialogues: [],
+      currentEpisode: null,
+      choiceResult: null,
+      pendingBalance: null,
+      currentQuiz: null,
+      quizSummary: null,
+      currentSeminar: null,
+      nextMonth: null,
+      nextWeek: null,
+    });
+    await get().loadEpisode(nextMonth, nextWeek);
+  },
+
+  // ?? ?꾨·濡쒓렇 ?????????????????????????????????????????????
+
+  completePrologue: async () => {
+    await get().loadEpisode(1, 1);
+  },
+
+  // ?? ?먰뵾?뚮뱶 濡쒕뱶 ????????????????????????????????????????
+
+  loadEpisode: async (month: number, week: number) => {
+    const { sessionId } = get();
+    if (!sessionId) return;
+    set({
+      isLoading: true,
+      error: null,
+      month,
+      week,
+      currentEpisode: null,
+      choiceResult: null,
+      pendingBalance: null,
+      currentQuiz: null,
+      quizSummary: null,
+      currentSeminar: null,
+    });
     try {
-      const session = await gameService.resumeSession();
-      const { month, week, isWeekCompleted, episodeIndex, totalSavings } = session;
-
-      let subPhase: GameSubPhase = 'episode';
-
-      if (isWeekCompleted && week === 3) {
-        subPhase = 'learning'; // 3주차 완료 → 4주차 학습
-      } else if (isWeekCompleted) {
-        subPhase = 'week-complete';
-      } else if (week === 0 && month > 1) {
-        subPhase = 'quiz'; // 2~6월 0주차 → 퀴즈
+      const resp = await gameService.getEpisode(sessionId, month, week);
+      if (resp.type === 'STORY') {
+        set({ currentEpisode: resp.result, subPhase: 'episode', isLoading: false });
+      } else if (resp.type === 'QUIZ') {
+        set({ currentQuiz: resp.result, subPhase: 'quiz', isLoading: false });
       } else {
-        subPhase = 'episode';
+        set({ currentSeminar: resp.result, subPhase: 'learning', isLoading: false });
       }
-
-      set({
-        sessionId: session.sessionId,
-        month,
-        week,
-        episodeIndex,
-        totalSavings,
-        phase: 'playing',
-        subPhase,
-        isLoading: false,
-      });
-
-      if (subPhase === 'quiz') await get().loadQuiz();
-      else if (subPhase === 'learning') await get().loadLearning();
-      else if (subPhase === 'episode') await get().loadEpisode();
     } catch (e) {
       set({ isLoading: false, error: String(e) });
     }
   },
 
-  // ── 에피소드 ─────────────────────────────────────────────
+  // ?? ?ㅽ넗由????????????????????????????????????????????????
 
-  loadEpisode: async () => {
-    const { month, week, episodeIndex } = get();
-    set({ isLoading: true, error: null, currentEpisode: null });
-    try {
-      const episode = await gameService.getEpisode({ month, week, episodeIndex });
-      set({ currentEpisode: episode, subPhase: 'episode', isLoading: false });
-    } catch (e) {
-      set({ isLoading: false, error: String(e) });
-    }
-  },
+  advanceToChoice: () => set({ subPhase: 'choice' }),
 
-  submitChoice: async (choiceId: number) => {
-    const { currentEpisode } = get();
-    if (!currentEpisode) return;
+  submitChoice: async (choiceId: string) => {
+    const { sessionId, currentEpisode } = get();
+    if (!sessionId || !currentEpisode) return;
     set({ isLoading: true, error: null });
     try {
-      const result = await gameService.postChoice({
-        episodeId: currentEpisode.episodeId,
+      const result = await gameService.submitChoice(
+        sessionId,
+        currentEpisode.episodeId,
         choiceId,
-      });
+      );
       set({
         choiceResult: result,
-        totalSavings: get().totalSavings + result.cost,
+        pendingBalance: result.balanceAfter,
         subPhase: 'choice-result',
         isLoading: false,
       });
@@ -251,118 +291,100 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     }
   },
 
-  advanceAfterChoiceResult: () => {
-    const { episodeIndex } = get();
-    // 현재 mock 데이터는 주차당 에피소드 1개 (index 0)
-    const EPISODES_PER_WEEK = 1;
-    const isLastEpisodeOfWeek = episodeIndex >= EPISODES_PER_WEEK - 1;
-
-    if (isLastEpisodeOfWeek) {
-      // 마지막 에피소드였으면 주차 완료 처리
-      set({ subPhase: 'week-complete' });
-    } else {
-      // 다음 에피소드로 이동
-      set((state) => ({
-        episodeIndex: state.episodeIndex + 1,
-        choiceResult: null,
-        subPhase: 'episode',
-      }));
-      get().loadEpisode();
+  completeChoiceResult: async () => {
+    const { sessionId, month, week, pendingBalance } = get();
+    if (!sessionId) return;
+    // 寃곌낵 ????꾨즺 ???붿븸 諛섏쁺
+    if (pendingBalance !== null) {
+      set({ balance: pendingBalance, pendingBalance: null });
     }
-  },
-
-  // ── 퀴즈 ────────────────────────────────────────────────
-
-  loadQuiz: async () => {
-    const { month } = get();
-    set({ isLoading: true, error: null, quizList: [], currentQuizIndex: 0, lastQuizResult: null });
-    try {
-      const quizList = await gameService.getQuizList(month);
-      set({ quizList, subPhase: 'quiz', isLoading: false });
-    } catch (e) {
-      set({ isLoading: false, error: String(e) });
-    }
-  },
-
-  submitQuizAnswer: async (selectedIndex: number) => {
-    const { quizList, currentQuizIndex } = get();
-    const quiz = quizList[currentQuizIndex];
-    if (!quiz) return;
     set({ isLoading: true, error: null });
     try {
-      const result = await gameService.postQuizAnswer({
-        quizId: quiz.quizId,
-        selectedIndex,
+      const sp = await gameService.savePoint(sessionId, month, week);
+      set({
+        balance: sp.balance,
+        nextMonth: sp.nextMonth,
+        nextWeek: sp.nextWeek,
+        subPhase: 'week-complete',
+        isLoading: false,
       });
-      set({ lastQuizResult: result, isLoading: false });
     } catch (e) {
       set({ isLoading: false, error: String(e) });
     }
   },
 
-  clearQuizResult: () => {
-    set({ lastQuizResult: null });
-  },
+  // ?? ?댁쫰 ????????????????????????????????????????????????
 
-  nextQuiz: () => {
-    const { currentQuizIndex, quizList } = get();
-    if (currentQuizIndex + 1 >= quizList.length) {
-      // 퀴즈 전부 완료 → 1주차 에피소드로
-      set({ subPhase: 'episode', week: 1, episodeIndex: 0, lastQuizResult: null });
-      get().loadEpisode();
-    } else {
-      set({ currentQuizIndex: currentQuizIndex + 1, lastQuizResult: null });
-    }
-  },
-
-  // ── 4주차 학습 ───────────────────────────────────────────
-
-  loadLearning: async () => {
-    const { month } = get();
-    set({ isLoading: true, error: null, learningContent: null });
-    try {
-      const content = await gameService.getLearningContent(month);
-      set({ learningContent: content, subPhase: 'learning', isLoading: false });
-    } catch (e) {
-      set({ isLoading: false, error: String(e) });
-    }
-  },
-
-  // ── 주차 완료 + 다음 흐름 결정 ──────────────────────────
-
-  completeWeekAndAdvance: async () => {
-    const { month, week } = get();
+  submitAllQuizAnswers: async (answers: ApiQuizAnswerItem[]) => {
+    const { sessionId, currentQuiz } = get();
+    if (!sessionId || !currentQuiz) return;
     set({ isLoading: true, error: null });
     try {
-      await gameService.completeWeek({ month, week });
+      const summary = await gameService.submitQuizAnswers(
+        sessionId,
+        currentQuiz.episodeId,
+        answers,
+      );
+      set({
+        quizSummary: summary,
+        balance: summary.balanceAfter,
+        subPhase: 'quiz-result',
+        isLoading: false,
+      });
+    } catch (e) {
+      set({ isLoading: false, error: String(e) });
+    }
+  },
 
-      if (week === 3) {
-        // 3주차 완료 → 4주차 학습
-        set({ week: 4, episodeIndex: 0, choiceResult: null, isLoading: false });
-        await get().loadLearning();
-      } else if (week === 4) {
-        // 4주차 학습 완료 → 다음 달
-        const nextMonth = month + 1;
-        if (nextMonth > 6) {
-          set({ phase: 'ended', isLoading: false });
-        } else {
-          set({ month: nextMonth, week: 0, episodeIndex: 0, choiceResult: null, isLoading: false });
-          if (nextMonth > 1) {
-            // 2~6월은 0주차 퀴즈
-            await get().loadQuiz();
-          } else {
-            // 1월은 바로 1주차 에피소드
-            set({ week: 1 });
-            await get().loadEpisode();
-          }
-        }
+  advanceFromQuizResult: async () => {
+    const { sessionId, month } = get();
+    if (!sessionId) return;
+    set({ isLoading: true, error: null });
+    try {
+      const sp = await gameService.savePoint(sessionId, month, 0);
+      set({ balance: sp.balance, isLoading: false });
+      if (sp.nextMonth === null || sp.nextWeek === null) {
+        try { await gameService.createReport(sessionId); } catch { /* no-op */ }
+        set({ phase: 'ended' });
       } else {
-        // 0~2주차 완료 → 다음 주차 에피소드로 바로 이동
-        set({ week: week + 1, episodeIndex: 0, choiceResult: null, isLoading: false });
-        await get().loadEpisode();
+        await get().loadEpisode(sp.nextMonth, sp.nextWeek);
       }
     } catch (e) {
       set({ isLoading: false, error: String(e) });
     }
+  },
+
+  // ?? ?몃??????????????????????????????????????????????????
+
+  completeLearning: async () => {
+    const { sessionId, month } = get();
+    if (!sessionId) return;
+    set({ isLoading: true, error: null });
+    try {
+      const sp = await gameService.savePoint(sessionId, month, 4);
+      set({
+        balance: sp.balance,
+        nextMonth: sp.nextMonth,
+        nextWeek: sp.nextWeek,
+        subPhase: 'week-complete',
+        isLoading: false,
+      });
+    } catch (e) {
+      set({ isLoading: false, error: String(e) });
+    }
+  },
+
+  // ?? 二쇱감 ?꾨즺 ????????????????????????????????????????????
+
+  goToNext: async () => {
+    const { sessionId, nextMonth, nextWeek } = get();
+    if (!sessionId) return;
+    if (nextMonth === null || nextWeek === null) {
+      try { await gameService.createReport(sessionId); } catch { /* no-op */ }
+      set({ phase: 'ended' });
+      return;
+    }
+    set({ nextMonth: null, nextWeek: null });
+    await get().loadEpisode(nextMonth, nextWeek);
   },
 }));
