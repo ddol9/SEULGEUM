@@ -39,7 +39,7 @@ public class ChoiceResultDialogue extends BaseEntity {
 	@Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
 	private UUID id;
 
-	@Column(name = "story_choice_option_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES story_choice_options(id)")
+	@Column(name = "story_choice_option_id", nullable = false, columnDefinition = "BINARY(16)")
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID storyChoiceOptionId;
 

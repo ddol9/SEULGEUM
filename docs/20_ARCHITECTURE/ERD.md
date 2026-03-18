@@ -46,8 +46,8 @@
 |------|------|------|
 | `id` | BINARY(16) PK | UUID |
 | `episode_key` | VARCHAR(100) | 예: `episode-1w-earphone` |
-| `month` | TINYINT | 1~6 |
-| `week` | TINYINT | 1~3 |
+| `episode_month` | TINYINT | 1~6 |
+| `episode_week` | TINYINT | 1~3 |
 | `title` | VARCHAR(100) | |
 | `episode_type` | ENUM | `QUIZ`, `STORY`, `SEMINAR` |
 | `created_at` | DATETIME | |

@@ -33,16 +33,16 @@ import lombok.NoArgsConstructor;
 public class SessionQuizAnswer {
 
 	@Id
-	@Column(name = "session_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES game_sessions(id)")
+	@Column(name = "session_id", nullable = false, columnDefinition = "BINARY(16)")
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID sessionId;
 
 	@Id
-	@Column(name = "question_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES quiz_questions(id)")
+	@Column(name = "question_id", nullable = false, columnDefinition = "BINARY(16)")
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID questionId;
 
-	@Column(name = "choice_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES quiz_choices(id)")
+	@Column(name = "choice_id", nullable = false, columnDefinition = "BINARY(16)")
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID choiceId;
 

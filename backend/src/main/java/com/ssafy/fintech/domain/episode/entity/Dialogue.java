@@ -39,7 +39,7 @@ public class Dialogue extends BaseEntity {
 	@Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
 	private UUID id;
 
-	@Column(name = "episode_asset_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES episode_assets(id)")
+	@Column(name = "episode_asset_id", nullable = false, columnDefinition = "BINARY(16)")
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID episodeAssetId;
 

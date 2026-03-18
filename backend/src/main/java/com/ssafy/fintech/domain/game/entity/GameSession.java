@@ -44,7 +44,7 @@ public class GameSession extends BaseEntity {
 	@Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
 	private UUID id;
 
-	@Column(name = "member_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES members(id)")
+	@Column(name = "member_id", nullable = false, columnDefinition = "BINARY(16)")
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID memberId;
 

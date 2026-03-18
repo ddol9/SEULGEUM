@@ -26,7 +26,7 @@ public class Seminar extends BaseEntity {
 
 	@Id
 	@JdbcTypeCode(SqlTypes.BINARY)
-	@Column(name = "episode_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES episodes(id)")
+	@Column(name = "episode_id", nullable = false, columnDefinition = "BINARY(16)")
 	private UUID episodeId;
 
 	@Column(name = "seminar_title", nullable = false, length = 100)

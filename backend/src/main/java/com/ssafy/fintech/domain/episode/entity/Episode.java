@@ -27,7 +27,8 @@ import lombok.NoArgsConstructor;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "episodes", uniqueConstraints = {
-	@UniqueConstraint(name = "uq_episodes_month_week_type", columnNames = {"month", "week", "episode_type"})
+	@UniqueConstraint(name = "uq_episodes_month_week_type", columnNames = {"episode_month", "episode_week",
+		"episode_type"})
 })
 public class Episode extends BaseEntity {
 
@@ -41,10 +42,10 @@ public class Episode extends BaseEntity {
 	@Column(name = "episode_key", nullable = false, length = 100)
 	private String episodeKey;
 
-	@Column(name = "month", nullable = false, columnDefinition = "TINYINT")
+	@Column(name = "episode_month", nullable = false, columnDefinition = "TINYINT")
 	private int month;
 
-	@Column(name = "week", nullable = false, columnDefinition = "TINYINT")
+	@Column(name = "episode_week", nullable = false, columnDefinition = "TINYINT")
 	private int week;
 
 	@Column(name = "title", nullable = false, length = 100)

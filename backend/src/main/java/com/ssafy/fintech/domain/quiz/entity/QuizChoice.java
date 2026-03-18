@@ -36,7 +36,7 @@ public class QuizChoice extends BaseEntity {
 	@Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
 	private UUID id;
 
-	@Column(name = "question_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES quiz_questions(id)")
+	@Column(name = "question_id", nullable = false, columnDefinition = "BINARY(16)")
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID questionId;
 
