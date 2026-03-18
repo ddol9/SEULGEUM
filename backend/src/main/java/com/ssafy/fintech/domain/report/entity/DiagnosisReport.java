@@ -39,9 +39,9 @@ public class DiagnosisReport extends BaseEntity {
 	@Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
 	private UUID id;
 
-	@Column(name = "session_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES game_sessions(id) ON DELETE CASCADE")
+	@Column(name = "session_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES game_sessions(id)")
 	@JdbcTypeCode(SqlTypes.BINARY)
-	private UUID gameSessionId;
+	private UUID sessionId;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "ending_grade", nullable = false, length = 5)
@@ -75,7 +75,7 @@ public class DiagnosisReport extends BaseEntity {
 		int financialBehaviorCount,
 		String riskDetectionFeedback,
 		String overallFeedback) {
-		this.gameSessionId = Objects.requireNonNull(gameSessionId, "gameSessionId must not be null");
+		this.sessionId = Objects.requireNonNull(gameSessionId, "gameSessionId must not be null");
 		this.endingGrade = Objects.requireNonNull(endingGrade, "endingGrade must not be null");
 		this.finalBalance = finalBalance;
 		this.impulseCount = validateCount(impulseCount, "impulseCount");

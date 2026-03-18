@@ -1,721 +1,496 @@
-# 슬금 프론트엔드 — API 연동 가이드
+﻿# 슬금슬금 프론트엔드  API 연동 구현 가이드
 
-> **목적**: 백엔드 API 스펙이 확정되는 즉시 기존 Mock을 실제 API 호출로 교체할 수 있도록,  
-> 현재 상태 관리 구조·서비스 레이어·타입 정의를 총정리한 문서입니다.
+> 이 문서는 백엔드 API 스펙에 기반한 프론트엔드 전 레이어의 설계 결정, 구현 방법, 코드 흐름을 설명합니다.
 
 ---
 
 ## 목차
 
-1. [프로젝트 구조 요약](#1-프로젝트-구조-요약)
-2. [상태 관리 구조 (Zustand)](#2-상태-관리-구조-zustand)
-3. [서비스 레이어 구조](#3-서비스-레이어-구조)
-4. [기대 API 엔드포인트 & 타입 스펙](#4-기대-api-엔드포인트--타입-스펙)
-5. [게임 흐름 (SubPhase) 상세](#5-게임-흐름-subphase-상세)
-6. [인증 구조](#6-인증-구조)
-7. [API 연동 작업 체크리스트](#7-api-연동-작업-체크리스트)
-8. [환경 변수 설정](#8-환경-변수-설정)
-9. [자주 묻는 것 / 주의 사항](#9-자주-묻는-것--주의-사항)
+1. [설계 결정  로그인 응답에 세션 정보 포함 여부](#1-설계-결정)
+2. [아키텍처 개요](#2-아키텍처-개요)
+3. [환경 설정](#3-환경-설정)
+4. [API 계층: apiClient + gameService](#4-api-계층)
+5. [타입 시스템 (types/)](#5-타입-시스템)
+6. [상태 관리 (stores/)](#6-상태-관리)
+7. [게임 흐름 상태 머신](#7-게임-흐름-상태-머신)
+8. [컴포넌트 변경 사항](#8-컴포넌트-변경-사항)
+9. [페이지 구조 및 플로우](#9-페이지-구조-및-플로우)
+10. [Google OAuth 설정](#10-google-oauth-설정)
+11. [에러 처리 전략](#11-에러-처리-전략)
+12. [주요 설계 패턴](#12-주요-설계-패턴)
 
 ---
 
-## 1. 프로젝트 구조 요약
+## 1. 설계 결정
 
-```
-src/
-├── stores/
-│   ├── useGameStore.ts      ← 게임 전체 상태 + 액션 (Zustand)
-│   └── useAuthStore.ts      ← 로그인 상태 (Zustand + localStorage persist)
-├── services/
-│   ├── gameService.ts       ← API 인터페이스 정의 (실제 호출 함수 여기에 작성)
-│   └── gameService.mock.ts  ← Mock 구현체 (API 연동 후에도 보존)
-├── types/
-│   ├── game.ts              ← 게임 관련 모든 타입
-│   └── auth.ts              ← 인증 관련 타입
-└── pages/game/
-    ├── EpisodePage.tsx      ← 에피소드 대화 + 선택지
-    ├── QuizPage.tsx         ← 월간 퀴즈
-    ├── LearningPage.tsx     ← 4주차 학습
-    └── WeekCompletePage.tsx ← 주차 완료 화면
-```
+### 로그인 응답에 세션 정보를 포함할지 여부
 
-### 핵심 원칙
+**문제**: 로그인 후 "이어하기" 버튼을 즉시 보여주려면 활성 세션 여부를 알아야 한다.
+두 가지 방법이 가능하다:
 
-- **`gameService.ts`만 수정하면 된다.**  
-  함수 시그니처는 그대로 두고, 내부 구현을 `mockXxx()` → `axios / fetch` 호출로 교체한다.
-- Store(`useGameStore`)와 Page 컴포넌트는 건드리지 않아도 된다.
-
----
-
-## 2. 상태 관리 구조 (Zustand)
-
-### 2-1. `useGameStore` 전체 상태
-
-| 필드 | 타입 | 설명 |
+| 방법 | 장점 | 단점 |
 |------|------|------|
-| `phase` | `'idle' \| 'intro' \| 'playing' \| 'ended'` | 최상위 게임 단계 |
-| `introStep` | `number` | 0=이름, 1=성별, 2~9=슬라이드 |
-| `characterName` | `string` | 캐릭터 이름 |
-| `gender` | `'male' \| 'female' \| null` | 캐릭터 성별 |
-| `sessionId` | `string \| null` | 백엔드 세션 ID |
-| `month` | `number` | 현재 월 (1~6) |
-| `week` | `number` | 현재 주차 (0~4) |
-| `episodeIndex` | `number` | 주차 내 에피소드 순서 (0~2) |
-| `subPhase` | `GameSubPhase` | 현재 세부 단계 (아래 참고) |
-| `totalSavings` | `number` | 누적 저축액 (원 단위) |
-| `currentEpisode` | `EpisodeContent \| null` | 현재 에피소드 데이터 |
-| `choiceResult` | `ChoiceResult \| null` | 선택 결과 대화 데이터 |
-| `quizList` | `Quiz[]` | 이번 달 퀴즈 목록 |
-| `currentQuizIndex` | `number` | 현재 퀴즈 인덱스 |
-| `lastQuizResult` | `QuizAnswerResult \| null` | 마지막 퀴즈 정답 결과 |
-| `learningContent` | `LearningContent \| null` | 4주차 학습 데이터 |
-| `isLoading` | `boolean` | API 호출 중 여부 |
-| `error` | `string \| null` | 에러 메시지 |
+| A. 로그인 후 별도 `GET /sessions/active` 호출 | API 단순 분리 | 로그인세션 조회 **waterfall** 발생 (UX 지연) |
+| **B. 로그인 응답에 `hasActiveSession` + `session` 포함**  | 로그인 1번으로 모든 정보 취득 | 로그인 응답이 약간 무거워짐 |
 
-### 2-2. 주요 액션 흐름
+ **B를 채택**: `ApiLoginResponse`에 `hasActiveSession?: boolean`, `session?: ApiSessionInfo | null` 필드 추가.
+단, 페이지 새로고침 후 토큰만 복원된 상태에서는 세션 정보가 없으므로, `App.tsx`의 `useEffect`에서 `GET /sessions/active`를 별도 호출한다.
 
 ```
-[새 게임]
-startNewGame()
-  → POST /sessions { nickname, gender }
-  → set { sessionId, month, week, episodeIndex, phase: 'playing' }
-  → loadEpisode()
+[로그인 클릭]
+   POST /auth/social-login
+        응답에 hasActiveSession + session 포함
+            hasActiveSession === true  "이어하기" 버튼 즉시 표시
 
-[이어서 하기]
-resumeGame()
-  → GET /sessions/current
-  → subPhase를 서버 응답 기반으로 결정
-  → 적절한 load 액션 호출
-
-[에피소드 진행]
-loadEpisode()  → GET /episodes/{month}/{week}/{episodeIndex}
-submitChoice() → POST /choices { episodeId, choiceId }
-advanceAfterChoiceResult() → subPhase를 'week-complete'로 전환
-
-[퀴즈 진행]
-loadQuiz()        → GET /quizzes/{month}
-submitQuizAnswer()→ POST /quizzes/answer { quizId, selectedIndex }
-nextQuiz()        → currentQuizIndex++ (또는 subPhase를 'episode'로)
-clearQuizResult() → lastQuizResult = null
-
-[4주차 학습]
-loadLearning()         → GET /learning/{month}
-completeWeekAndAdvance()→ POST /weeks/complete { month, week }
-                         → month/week 갱신, 다음 subPhase로 전환
-```
-
-### 2-3. `useAuthStore` 상태
-
-```ts
-{
-  isLoggedIn: boolean;
-  user: { name: string; provider: 'kakao' | 'google' | 'naver' | 'apple' } | null;
-  savedProgress: boolean;   // 이어서 하기 가능 여부
-  month: number | null;     // 저장된 진행 월
-  week: number | null;      // 저장된 진행 주차
-}
-```
-
-> **persist**: `localStorage` `'seulgeum-auth-storage'` 키에 자동 저장됨.  
-> 로그인 API 응답을 받으면 `login(user)` + `setSavedProgress(true/false)` 를 호출한다.
-
----
-
-## 3. 서비스 레이어 구조
-
-### 3-1. 현재 구조 (Mock)
-
-```ts
-// gameService.ts
-export async function getEpisode(params) {
-  return mockGetEpisode(params);  // ← 이 줄만 교체
-}
-```
-
-### 3-2. API 연동 후 교체 방법
-
-```ts
-// gameService.ts — API 연동 후 예시
-import axios from 'axios';
-
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
-  withCredentials: true, // JWT 쿠키 방식이라면
-});
-
-export async function getEpisode(params: {
-  month: number;
-  week: number;
-  episodeIndex: number;
-}): Promise<EpisodeContent> {
-  const { data } = await api.get(
-    `/episodes/${params.month}/${params.week}/${params.episodeIndex}`
-  );
-  return data;  // 응답 형태가 EpisodeContent와 일치해야 함
-}
-```
-
-> **gameService.mock.ts는 삭제하지 않는다.**  
-> 개발/테스트 환경에서 재활용 가능하고, E2E 테스트 시에도 유용하다.
-
----
-
-## 4. 기대 API 엔드포인트 & 타입 스펙
-
-> 아래는 프론트엔드가 기대하는 **최소 스펙**이다.  
-> 백엔드에서 필드명이나 구조가 다르면, `gameService.ts`에서 **매핑 변환** 레이어를 추가한다.
-
----
-
-### 4-1. 세션 API
-
-#### `POST /sessions` — 새 게임 시작
-
-**Request Body**
-```json
-{
-  "nickname": "string",
-  "gender": "male" | "female"
-}
-```
-
-**Response** (`GameSession`)
-```json
-{
-  "sessionId": "string (UUID)",
-  "month": 1,
-  "week": 0,
-  "episodeIndex": 0,
-  "isWeekCompleted": false,
-  "totalSavings": 0
-}
+[새로고침 (accessToken 복원)]
+   App.tsx useEffect
+        GET /sessions/active
+            setSessionInfo(hasActive, session)
 ```
 
 ---
 
-#### `GET /sessions/current` — 이어서 하기
+## 2. 아키텍처 개요
 
-**Headers**: Authorization (JWT) 또는 쿠키 세션  
-**Response** (`GameSession`)
-```json
-{
-  "sessionId": "string",
-  "month": 2,
-  "week": 1,
-  "episodeIndex": 0,
-  "isWeekCompleted": false,
-  "totalSavings": 200000
-}
+```
+Google GIS (OAuth)
+       
+       
+LoginModal.tsx
+    socialLogin()
+  
+gameService.ts  apiFetch()  백엔드 API
+                          
+                     useAuthStore  (isLoggedIn, accessToken, sessionInfo)
+                     useGameStore  (phase, subPhase, balance, currentEpisode, ...)
+                          
+               
+                                   
+          App.tsx     Home.tsx    GamePlay.tsx
+                                    
+                        
+                                              
+                  EpisodePage  QuizPage  WeekCompletePage
+                  LearningPage
 ```
 
-> `isWeekCompleted: true` + `week: 3` → `subPhase = 'learning'`  
-> `isWeekCompleted: true` + `week < 3` → `subPhase = 'week-complete'`  
-> `isWeekCompleted: false` + `week === 0` + `month > 1` → `subPhase = 'quiz'`  
-> 그 외 → `subPhase = 'episode'`
+### 레이어별 역할
+
+| 레이어 | 파일 | 역할 |
+|--------|------|------|
+| HTTP 클라이언트 | `services/apiClient.ts` | 인증 헤더 자동 주입, 공통 응답 언래핑, 에러 변환 |
+| API 서비스 | `services/gameService.ts` | 엔드포인트별 타입 지정 함수 |
+| 인증 상태 | `stores/useAuthStore.ts` | 로그인/로그아웃, accessToken, sessionInfo |
+| 게임 상태 | `stores/useGameStore.ts` | 게임 단계, 잔액, 에피소드 데이터, 액션 |
+| 페이지 | `pages/game/*.tsx` | 상태에 따른 화면 렌더링 |
+| 공통 컴포넌트 | `components/game/**` | 재사용 UI (대사창, 퀴즈카드 등) |
 
 ---
 
-### 4-2. 에피소드 API
+## 3. 환경 설정
 
-#### `GET /episodes/{month}/{week}/{episodeIndex}`
-
-**Path Params**
-- `month`: 1~6
-- `week`: 0~3 (0=인트로, 1~3=에피소드)
-- `episodeIndex`: 0~2
-
-**Response** (`EpisodeContent`)
-```json
-{
-  "episodeId": 110,
-  "week": 1,
-  "title": "이어폰 분실",
-  "dialogues": [
-    { "speaker": "내레이터", "text": "아침. 출근 준비를 하며 가방을 뒤진다." },
-    { "speaker": "나", "text": "어… 버즈가 안 보이네." }
-  ],
-  "choices": [
-    {
-      "choiceId": 1101,
-      "label": "20만원 소비",
-      "description": "새로 나온 버즈 기능도 좋다는데 그냥 살까?",
-      "cost": -200000
-    },
-    {
-      "choiceId": 1102,
-      "label": "0원 소비",
-      "description": "줄 이어폰도 있으니까 당분간 이걸로 버텨 보자.",
-      "cost": 0
-    }
-  ]
-}
-```
-
-> `choices`가 없거나 빈 배열이면 인트로 에피소드 (선택지 없음, 바로 `week-complete`).  
-> `week === 0`인 에피소드는 항상 선택지 없음.
-
----
-
-### 4-3. 선택지 API
-
-#### `POST /choices`
-
-**Request Body**
-```json
-{
-  "episodeId": 110,
-  "choiceId": 1101
-}
-```
-
-**Response** (`ChoiceResult`)
-```json
-{
-  "choiceId": 1101,
-  "dialogues": [
-    { "speaker": "나", "text": "새 버즈를 샀다." }
-  ],
-  "cost": -200000
-}
-```
-
-> `cost`는 음수 = 지출, 0 = 무지출.  
-> Store에서 `totalSavings += cost` 처리는 Store 내부에서 하거나, 서버가 새 `totalSavings`를 응답에 포함할 수 있음.  
-> 만약 서버가 `totalSavings`를 응답에 포함한다면 `gameService.ts`에서 Store를 직접 갱신하거나, Store의 `submitChoice` 액션에서 응답값을 `set()`에 반영한다.
-
----
-
-### 4-4. 퀴즈 API
-
-#### `GET /quizzes/{month}`
-
-**Path Params**
-- `month`: 2~6 (1월은 퀴즈 없음)
-
-**Response** (`Quiz[]`)
-```json
-[
-  {
-    "quizId": 201,
-    "question": "보이스피싱을 예방하는 올바른 방법은?",
-    "options": [
-      "모르는 번호는 무조건 받지 않는다",
-      "발신번호가 공공기관이면 믿을 수 있다",
-      "링크 클릭 전 URL을 꼼꼼히 확인한다",
-      "개인정보를 묻는 전화는 바로 끊는다"
-    ]
-  }
-]
-```
-
-> `options` 배열의 **인덱스**가 곧 정답 선택 인덱스이다.  
-> 프론트는 `selectedIndex: 0~3`을 서버에 전송한다.
-
----
-
-#### `POST /quizzes/answer`
-
-**Request Body**
-```json
-{
-  "quizId": 201,
-  "selectedIndex": 2
-}
-```
-
-**Response** (`QuizAnswerResult`)
-```json
-{
-  "quizId": 201,
-  "correct": true,
-  "explanation": "URL을 확인하는 것은 피싱 사이트를 구별하는 핵심 방법입니다."
-}
-```
-
-> `correct: false` 일 때만 `explanation`이 유의미하다.  
-> `correct: true` 일 때도 `explanation`을 내려줘도 무방 (프론트는 항상 표시).
-
----
-
-### 4-5. 4주차 학습 API
-
-#### `GET /learning/{month}`
-
-**Path Params**
-- `month`: 1~6
-
-**Response** (`LearningContent`)
-```json
-{
-  "month": 1,
-  "title": "보이스피싱이란 무엇인가",
-  "sections": [
-    {
-      "heading": "정의",
-      "body": "보이스피싱은 전화를 이용해 개인정보나 금전을 편취하는 사기 수법입니다."
-    },
-    {
-      "heading": "예방법",
-      "body": "모르는 번호는 받지 않고, 공공기관은 절대 개인정보를 전화로 요구하지 않습니다."
-    }
-  ]
-}
-```
-
----
-
-### 4-6. 주차 완료 API
-
-#### `POST /weeks/complete`
-
-**Request Body**
-```json
-{
-  "month": 1,
-  "week": 1
-}
-```
-
-**Response**
-```json
-{
-  "nextMonth": 1,
-  "nextWeek": 2,
-  "totalSavings": 200000,
-  "isMonthComplete": false
-}
-```
-
-> `isMonthComplete: true`이면 `month++`, `week: 0` (퀴즈 단계).  
-> 현재 Store 내부 로직과 맞추려면 아래 `gameService.ts` 구현 시 확인 필요:
->
-> ```ts
-> // completeWeekAndAdvance 액션 내 분기 (useGameStore.ts)
-> if (nextWeek === 4 && nextMonth <= 6) {
->   set({ subPhase: 'learning', week: 4 });
-> } else if (isMonthComplete) {
->   set({ month: nextMonth, week: 0, subPhase: 'quiz' });
-> } else {
->   set({ week: nextWeek, subPhase: 'week-complete' });
-> }
-> ```
-
----
-
-### 4-7. 인증 API
-
-#### `POST /auth/{provider}` — 소셜 로그인
-
-| Provider | 값 |
-|----------|-----|
-| 카카오 | `kakao` |
-| 구글 | `google` |
-| 네이버 | `naver` |
-
-**Request Body** (OAuth 콜백 코드)
-```json
-{
-  "code": "string (OAuth authorization code)"
-}
-```
-
-**Response**
-```json
-{
-  "accessToken": "string (JWT)",
-  "user": {
-    "name": "홍길동",
-    "provider": "kakao"
-  },
-  "savedProgress": true,
-  "month": 2,
-  "week": 1
-}
-```
-
-> 응답 수신 후 `useAuthStore`에서 아래 액션을 순서대로 호출한다:
->
-> ```ts
-> login({ name: res.user.name, provider: res.user.provider });
-> setSavedProgress(res.savedProgress);
-> if (res.savedProgress) {
->   setMonth(res.month);
->   setWeek(res.week);
-> }
-> ```
-
----
-
-### 4-8. 리포트 API (ReportList 페이지 — 현재 Mock)
-
-#### `GET /reports`
-
-**Response** (`Report[]`)
-```json
-[
-  {
-    "id": 1,
-    "title": "1개월 차: 금융의 기초",
-    "date": "2024-03-01",
-    "score": 85,
-    "status": "완료"
-  }
-]
-```
-
-> `ReportList.tsx`의 하드코딩된 `reports` 배열을 이 API로 교체하면 된다.
-
----
-
-## 5. 게임 흐름 (SubPhase) 상세
-
-```
-phase: 'idle'
-  └─→ startIntro() → phase: 'intro'
-        └─→ introStep 0: NameStep
-        └─→ introStep 1: GenderStep
-        └─→ introStep 2~9: IntroSlide (8장)
-              └─→ startNewGame() → phase: 'playing'
-
-phase: 'playing'
-  subPhase: 'quiz'  (2~6월 0주차)
-    └─→ loadQuiz()
-    └─→ submitQuizAnswer() × N
-    └─→ nextQuiz() → 마지막 퀴즈 후 subPhase: 'episode'
-
-  subPhase: 'episode'  (1~3주차 또는 0주차)
-    └─→ loadEpisode()
-    └─→ 대화 완료 → choices 있음 → subPhase: 'choice'
-                  → choices 없음 → subPhase: 'week-complete'
-
-  subPhase: 'choice'
-    └─→ submitChoice(choiceId)
-        └─→ 응답 수신 → subPhase: 'choice-result'
-
-  subPhase: 'choice-result'
-    └─→ advanceAfterChoiceResult()
-        └─→ subPhase: 'week-complete'
-
-  subPhase: 'week-complete'
-    └─→ completeWeekAndAdvance()
-        └─→ week < 3:  week+1, subPhase: 'episode'  (다음 에피소드)
-        └─→ week === 3: subPhase: 'learning'
-        └─→ month 완료: month+1, week: 0, subPhase: 'quiz'
-
-  subPhase: 'learning'  (4주차)
-    └─→ loadLearning()
-    └─→ completeWeekAndAdvance()
-        └─→ month < 6: subPhase: 'quiz' (다음 달 0주차)
-        └─→ month === 6: phase: 'ended'
-
-phase: 'ended'
-  └─→ 완주 화면 표시
-  └─→ resetGame() → phase: 'idle'
-```
-
-### week 값 정의
-
-| week | 의미 |
-|------|------|
-| 0 | 인트로 에피소드 (선택지 없음) |
-| 1~3 | 일반 에피소드 (선택지 있음) |
-| 4 | 4주차 학습 (LearningPage) |
-
----
-
-## 6. 인증 구조
-
-### 현재 (Mock)
-- `LoginModal.tsx`에서 provider 선택 → `login({ name: '테스트', provider })` 직접 호출
-- 실제 OAuth redirect 없음
-
-### API 연동 후
-
-1. `LoginModal`에서 소셜 버튼 클릭
-2. `window.location.href = '/auth/{provider}'` (백엔드 OAuth 시작)  
-   또는 팝업 방식으로 OAuth flow 처리
-3. 콜백 URL에서 `code` 파라미터 수신
-4. `POST /auth/{provider} { code }` 호출
-5. 응답으로 `accessToken` + 유저 정보 수신
-6. `useAuthStore.login()` 호출
-
-### JWT 토큰 관리 (예시)
-
-```ts
-// services/authService.ts
-import axios from 'axios';
-
-let accessToken: string | null = null;
-
-export function setAccessToken(token: string) {
-  accessToken = token;
-}
-
-export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
-});
-
-apiClient.interceptors.request.use((config) => {
-  if (accessToken) {
-    config.headers.Authorization = `Bearer ${accessToken}`;
-  }
-  return config;
-});
-```
-
----
-
-## 7. API 연동 작업 체크리스트
-
-연동 시 아래 순서로 진행하면 안전하다.
-
-### Phase 1 — 환경 설정
-
-- [ ] `.env.local` 파일 생성 (`VITE_API_BASE_URL=https://...`)
-- [ ] axios 설치: `npm install axios`
-- [ ] `apiClient` (인터셉터 포함) 공통 모듈 작성
-
-### Phase 2 — 인증 연동
-
-- [ ] `POST /auth/{provider}` 연동
-- [ ] `useAuthStore.login()` 호출 확인
-- [ ] localStorage persist 정상 동작 확인
-- [ ] 로그아웃 시 토큰 삭제 확인
-
-### Phase 3 — 게임 세션 연동
-
-- [ ] `POST /sessions` 연동 (`startNewGame`)
-- [ ] `GET /sessions/current` 연동 (`resumeGame`)
-- [ ] `subPhase` 결정 로직 서버 응답과 일치 여부 확인
-
-### Phase 4 — 에피소드 연동
-
-- [ ] `GET /episodes/{month}/{week}/{episodeIndex}` 연동
-- [ ] `POST /choices` 연동
-- [ ] `totalSavings` 갱신 방식 확인 (프론트 계산 vs 서버 응답)
-- [ ] `POST /weeks/complete` 연동
-
-### Phase 5 — 퀴즈 연동
-
-- [ ] `GET /quizzes/{month}` 연동
-- [ ] `POST /quizzes/answer` 연동
-- [ ] 퀴즈 완료 후 `subPhase` 전환 로직 확인
-
-### Phase 6 — 학습 & 리포트 연동
-
-- [ ] `GET /learning/{month}` 연동
-- [ ] `GET /reports` 연동 → `ReportList.tsx` 하드코딩 제거
-
-### Phase 7 — 검증
-
-- [ ] 새 게임 full flow 테스트 (인트로 → 6개월 완주)
-- [ ] 이어서 하기 동작 확인 (새로고침 후 재진입)
-- [ ] 네트워크 오류 시 에러 화면 표시 확인
-- [ ] `isLoading` 상태로 버튼 중복 클릭 방지 확인
-
----
-
-## 8. 환경 변수 설정
+### 환경 변수 (.env.local)
 
 ```bash
-# .env.local (git에 커밋하지 않음)
-VITE_API_BASE_URL=https://api.seulgeum.example.com
+# 구글 소셜 로그인 클라이언트 ID (GIS)
+VITE_GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
 
-# .env.development (개발 서버용)
-VITE_API_BASE_URL=http://localhost:8080
+# 백엔드 API 베이스 URL (프로덕션)
+VITE_API_BASE_URL=https://api.example.com
+
+# 로컬 개발 시: 아래 변수 생략  Vite proxy가 /api  localhost:8080 처리
 ```
+
+### Vite 개발 프록시 (vite.config.ts)
 
 ```ts
-// vite에서 환경 변수 사용법
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+server: {
+  proxy: {
+    '/api': {
+      target: 'http://localhost:8080',
+      changeOrigin: true,
+    },
+  },
+},
 ```
+
+> `VITE_API_BASE_URL`을 설정하지 않으면 `apiClient.ts`는 `/api` 경로를 사용하므로
+> 로컬 개발 환경에서 Vite 프록시를 통해 백엔드와 통신된다.
 
 ---
 
-## 9. 자주 묻는 것 / 주의 사항
+## 4. API 계층
 
-### Q. 서버 응답 필드명이 camelCase가 아닌 snake_case이면?
-
-`gameService.ts`에서 매핑 레이어를 추가한다:
+### 4-1. apiClient.ts
 
 ```ts
-// 예: 서버가 { session_id, total_savings } 로 응답할 때
-export async function createSession(params): Promise<GameSession> {
-  const { data } = await api.post('/sessions', params);
-  return {
-    sessionId: data.session_id,
-    month: data.month,
-    week: data.week,
-    episodeIndex: data.episode_index,
-    isWeekCompleted: data.is_week_completed,
-    totalSavings: data.total_savings,
-  };
+// 공통 응답 래퍼 언래핑: { status, message, data }  data 반환
+export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T>
+```
+
+- `useAuthStore`를 **동적 import**로 읽어 circular dependency 방지
+- Bearer 토큰 자동 주입
+- HTTP 에러 시 `ApiException` throw (code, message, status 포함)
+- 202 Accepted 등 `data === null`인 경우도 안전하게 처리
+
+### 4-2. gameService.ts  API 함수 목록
+
+| 함수 | HTTP | 엔드포인트 | 설명 |
+|------|------|-----------|------|
+| `socialLogin(provider, token)` | POST | `/auth/social-login` | 소셜 로그인 |
+| `getActiveSession()` | GET | `/sessions/active` | 세션 상태 재조회 |
+| `createSession(nickname, gender)` | POST | `/sessions` | 새 게임 세션 생성 |
+| `getEpisode(sessionId, month, week)` | GET | `/sessions/{id}/episodes` | 에피소드 조회 |
+| `submitChoice(sessionId, episodeId, choiceId)` | POST | `.../choices` | 선택지 제출 |
+| `submitQuizAnswers(sessionId, episodeId, answers[])` | POST | `.../quiz-answers` | 퀴즈 전체 답안 배치 제출 |
+| `savePoint(sessionId, month, week)` | POST | `.../save-point` | 주차 완료 저장 |
+| `createReport(sessionId)` | POST | `.../reports` | 최종 보고서 생성 |
+
+---
+
+## 5. 타입 시스템
+
+### 5-1. types/auth.ts
+
+```ts
+export type SocialProvider = 'GOOGLE' | 'KAKAO' | 'NAVER';
+
+export interface User {
+  memberId: string;
+  name: string;
+  email: string;
+  provider: SocialProvider;
+}
+
+export interface SessionInfo {
+  sessionId: string;
+  status: string;
+  currentMonth: number;
+  currentWeek: number;
+  nextMonth: number;
+  nextWeek: number;
+}
+
+export interface AuthState {
+  isLoggedIn: boolean;
+  accessToken: string | null;
+  user: User | null;
+  hasActiveSession: boolean;
+  sessionInfo: SessionInfo | null;
 }
 ```
 
+### 5-2. types/game.ts  서버 응답 타입
+
+```
+ApiDialogue           대사 한 줄 (speaker, talk, characterKey, emotion, sfxKey)
+ApiScene              씬 (backgroundKey, bgmKey, dialogues[])
+ApiStoryResult        STORY 에피소드 (scenes[], choices[])
+ApiQuizQuestion       퀴즈 문항 (choices[isAnswer], description)
+ApiQuizResult         QUIZ 에피소드 (questions[])
+ApiSeminarResult      SEMINAR 에피소드 (seminarTitle, content, summary)
+ApiEpisodeResponse    위 세 가지의 유니온: { type: 'STORY'|'QUIZ'|'SEMINAR', result }
+ApiChoiceResult       선택 결과 (balanceDelta, balanceAfter, resultDialogues[])
+ApiQuizAnswerItem     배치 제출 단위 (questionId, choiceId)
+ApiQuizAnswerResponse 퀴즈 결과 요약 (correctCount, bonusAmount, balanceAfter)
+ApiSavePointResponse  세이브 포인트 결과 (nextMonth, nextWeek, balance)
+ApiCreateSessionResponse  세션 생성 결과 (sessionId, prologue[])
+ApiLoginResponse      로그인 결과 (accessToken, + hasActiveSession, session?)
+```
+
 ---
 
-### Q. `totalSavings`를 서버에서 계산해서 내려주면?
+## 6. 상태 관리
 
-`useGameStore.ts`의 `submitChoice` 액션을 수정한다:
+### 6-1. useAuthStore
 
 ```ts
-// 현재: 프론트에서 cost를 직접 더함
-// 변경 후:
+// 상태
+isLoggedIn: boolean
+accessToken: string | null
+user: User | null
+hasActiveSession: boolean
+sessionInfo: SessionInfo | null
+
+// 액션
+login(user, accessToken, hasActiveSession, sessionInfo)
+logout()
+setSessionInfo(hasActiveSession, sessionInfo)
+```
+
+`persist` 미들웨어로 `localStorage`에 저장  새로고침 후에도 로그인 유지.
+
+### 6-2. useGameStore
+
+```ts
+// Phase & SubPhase
+phase: 'idle' | 'intro' | 'playing' | 'ended'
+subPhase: 'prologue' | 'quiz' | 'quiz-result' | 'episode' | 'choice'
+          | 'choice-result' | 'learning' | 'week-complete'
+
+// 게임 데이터
+sessionId: string | null
+month, week: number
+balance: number
+prologueDialogues: ApiDialogue[]
+currentEpisode: ApiStoryResult | null
+choiceResult: ApiChoiceResult | null
+pendingBalance: number | null   // 결과 대사 완료 후 반영 예정 잔액
+currentQuiz: ApiQuizResult | null
+quizSummary: ApiQuizAnswerResponse | null
+currentSeminar: ApiSeminarResult | null
+nextMonth, nextWeek: number | null  // savePoint 응답에서 받은 다음 이동 위치
+
+// 주요 액션
+startNewGame()          POST /sessions  subPhase = 'prologue'
+resumeGame()            AuthStore에서 세션 정보 읽어 loadEpisode
+completePrologue()      loadEpisode(1, 1)
+loadEpisode(m, w)       GET /episodes  subPhase = 'episode'|'quiz'|'learning'
+advanceToChoice()       subPhase = 'choice'
+submitChoice(id)        POST /choices  subPhase = 'choice-result'
+completeChoiceResult()  POST /save-point  subPhase = 'week-complete'
+submitAllQuizAnswers()  POST /quiz-answers  subPhase = 'quiz-result'
+advanceFromQuizResult() POST /save-point  loadEpisode or ended
+completeLearning()      POST /save-point  subPhase = 'week-complete'
+goToNext()              loadEpisode(nextMonth, nextWeek) or ended
+```
+
+---
+
+## 7. 게임 흐름 상태 머신
+
+```
+idle
+ [startIntro] intro (name  gender  slides)
+                   [startNewGame] prologue
+                            
+                   [completePrologue]
+                            
+                      loadEpisode(1,1)
+                            
+              
+                                        
+           episode         quiz         learning
+                                        
+    [advanceToChoice]  [submitAll    [completeLearning]
+                      QuizAnswers]       
+           choice                    week-complete
+                       quiz-result       
+    [submitChoice]                   [goToNext]
+                 [advanceFromQuizResult]  
+       choice-result                     
+                           
+  [completeChoiceResult]                  
+                                         
+         week-complete 
+              
+           [goToNext]
+              
+    
+                       
+loadEpisode          nextMonth===null
+                       
+                 createReport()
+                 phase='ended'
+     (위 분기 반복)
+```
+
+---
+
+## 8. 컴포넌트 변경 사항
+
+### DialogueBox / DialogueViewer
+
+- `text`  `talk` 필드 사용
+- `speaker` 값 `ME / MOM / FRIEND / PARTNER / NPC / SYSTEM`  한국어 레이블 매핑
+
+### ChoiceModal
+
+- `choiceId: number`  `choiceId: string`
+- `label`  `displayCost` (예: "50만원 대출 선택")
+- `onSelect: (choiceId: string) => void`
+
+### QuizCard (대폭 변경)
+
+| 구분 | 이전 | 변경 후 |
+|------|------|--------|
+| 정답 확인 | API 호출 (`POST /quiz/{id}/answer`) | `choice.isAnswer` 클라이언트 즉시 판별 |
+| 제출 시점 | 문제마다 즉시 | 마지막 문제 후 `submitAllQuizAnswers()` 1회 |
+| Props | `quiz`, `result`, `isLoading`, `onAnswer(number)` | `question: ApiQuizQuestion`, `onAnswer(choiceId: string)`, `onNext()` |
+
+### GenderStep
+
+- `'male'/'female'`  `'MAN'/'WOMAN'` (서버 enum 일치)
+
+### LoginModal
+
+- Google Identity Services (GIS) `initTokenClient` 방식으로 OAuth 구현
+- `VITE_GOOGLE_CLIENT_ID` 환경변수 필요
+- 로그인 성공  `socialLogin('GOOGLE', access_token)`  `useAuthStore.login()` 호출
+
+---
+
+## 9. 페이지 구조 및 플로우
+
+### EpisodePage (subPhase: prologue / episode / choice / choice-result)
+
+```
+prologue:
+  prologueDialogues  DialogueViewer  마지막 줄  completePrologue()
+
+episode:
+  scenes[sceneIndex]  DialogueViewer
+   마지막 씬 마지막 대사  advanceToChoice()
+
+choice:
+  ChoiceModal (currentEpisode.choices)  submitChoice(choiceId)
+
+choice-result:
+  choiceResult.resultDialogues  DialogueViewer  completeChoiceResult()
+```
+
+### QuizPage (subPhase: quiz / quiz-result)
+
+```
+quiz:
+  currentQuiz.questions[questionIndex]  QuizCard
+   handleAnswer(choiceId)  로컬 answers[] 추가
+   handleNext():
+     - 마지막 문제 아님  questionIndex++
+     - 마지막 문제  submitAllQuizAnswers(answers)
+
+quiz-result:
+  quizSummary (correctCount, bonusAmount, balanceAfter)
+   advanceFromQuizResult()  savePoint  loadEpisode or ended
+```
+
+### WeekCompletePage (subPhase: week-complete)
+
+```
+nextMonth/nextWeek에 따라 자동으로 버튼 레이블 결정:
+  null        "결과 보고서 확인"
+  다음 달     "X월 시작"
+  동월 week 0  "X월 퀴즈 시작"
+  동월 week 4  "X월 학습 자료 보기"
+  그 외       "X월 Y주차 시작"
+
+goToNext() 호출 시:
+  nextMonth === null  createReport()  phase = 'ended'
+  그 외  loadEpisode(nextMonth, nextWeek)
+```
+
+### LearningPage (subPhase: learning)
+
+```
+currentSeminar (ApiSeminarResult) 표시
+   completeLearning()  savePoint(month, 4)
+     week-complete 화면으로 전환
+```
+
+---
+
+## 10. Google OAuth 설정
+
+`index.html`에 GIS 스크립트 포함 (이미 적용됨):
+
+```html
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+```
+
+`LoginModal.tsx`에서 초기화:
+
+```ts
+const tokenClient = window.google.accounts.oauth2.initTokenClient({
+  client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+  scope: 'openid email profile',
+  callback: async (response) => {
+    const result = await socialLogin('GOOGLE', response.access_token);
+    authStore.login(
+      { memberId: result.memberId, name: result.name, email: result.email, provider: 'GOOGLE' },
+      result.accessToken,
+      result.hasActiveSession ?? false,
+      result.session ?? null,
+    );
+  },
+});
+tokenClient.requestAccessToken();
+```
+
+---
+
+## 11. 에러 처리 전략
+
+| 상황 | 처리 방식 |
+|------|---------|
+| API HTTP 에러 | `ApiException` throw  gameStore의 `error` 상태  화면에 에러 메시지 + 재시도 버튼 |
+| 401 (토큰 만료) | `App.tsx useEffect`에서 `logout()` 호출 |
+| 게임 세션 없음 | `hasActiveSession === false`  "이어하기" 버튼 미표시 |
+| 퀴즈 미로드 | 로딩 스피너 표시 (currentQuiz가 null인 상태) |
+| 보고서 생성 실패 | `createReport`는 `try/catch`에서 실패 무시하고 `phase = 'ended'` 처리 |
+
+---
+
+## 12. 주요 설계 패턴
+
+### pendingBalance 패턴
+
+선택 결과 대사(choice-result)를 플레이하는 동안 잔액을 즉시 변경하면 대사 내용과 UI 불일치가 발생한다.
+
+ `submitChoice()` 결과에서 받은 `balanceAfter`를 `pendingBalance`에 임시 저장
+ 결과 대사를 모두 표시한 후 `completeChoiceResult()` 호출 시점에 `balance = pendingBalance` 반영
+
+```ts
+// useGameStore.ts
 submitChoice: async (choiceId) => {
-  // ...
-  const result = await gameService.postChoice({ episodeId, choiceId });
-  set({
-    choiceResult: result,
-    totalSavings: result.totalSavings, // ← 서버 응답값 사용
-    subPhase: 'choice-result',
-  });
+  const result = await gameService.submitChoice(sessionId, episodeId, choiceId);
+  set({ choiceResult: result, pendingBalance: result.balanceAfter, subPhase: 'choice-result' });
 },
-```
-
----
-
-### Q. 퀴즈 전체 완료 시 어떤 처리가 필요한가?
-
-`useGameStore.ts`의 `nextQuiz` 액션에서 마지막 퀴즈 완료 후 `subPhase: 'episode'`로 전환.  
-이 시점에 서버에 "퀴즈 완료" 이벤트를 전송해야 한다면 `loadEpisode()` 전에 API 호출을 추가한다.
-
-```ts
-nextQuiz: () => {
-  const { currentQuizIndex, quizList } = get();
-  if (currentQuizIndex + 1 >= quizList.length) {
-    // 퀴즈 전체 완료
-    set({ subPhase: 'episode', currentQuizIndex: 0, quizList: [] });
-    get().loadEpisode();
-  } else {
-    set({ currentQuizIndex: currentQuizIndex + 1, lastQuizResult: null });
+completeChoiceResult: async () => {
+  if (pendingBalance !== null) {
+    set({ balance: pendingBalance, pendingBalance: null });
   }
+  // savePoint 호출...
 },
 ```
 
----
+### 배치 퀴즈 제출 패턴
 
-### Q. `WeekCompletePage`에서 월 숫자가 버튼 클릭 즉시 바뀌는 이유는?
+퀴즈는 즉시 피드백이 필요하지만 한 문제씩 API를 호출하면 네트워크 비용이 크다.
 
-`completeWeekAndAdvance()`가 Store의 `month`를 갱신하고, 이 컴포넌트가 `month`를 직접 구독하기 때문.  
-이미 `useState(month)`로 **마운트 시점 스냅샷**을 저장하도록 구현되어 있으며, JSX에서는 반드시 `displayMonth`를 사용해야 한다. (`month` store 값을 직접 참조하면 안 됨)
-
----
-
-### Q. 상담 모달의 자동 응답을 실제 AI API로 교체하려면?
-
-`CounselingModal.tsx`의 `ChatScreen` 컴포넌트 내 `sendMessage` 함수에서  
-`counselor.autoReplies[...]` 대신 AI API 호출로 교체한다:
+ `choice.isAnswer` 필드를 통해 클라이언트에서 즉시 정답 여부 표시
+ 모든 문제를 풀고 나서 `submitAllQuizAnswers(answers)` 한 번 호출
 
 ```ts
-const sendMessage = async () => {
-  // ...
-  const reply = await aiService.chat({ message: trimmed, counselorId: counselor.id });
-  setMessages(prev => [...prev, { id: Date.now(), from: 'counselor', text: reply.text }]);
+// QuizPage.tsx
+const handleAnswer = (choiceId: string) => {
+  setAnswers(prev => [...prev, { questionId: currentQuestion.questionId, choiceId }]);
+};
+const handleNext = async () => {
+  if (isLast) await submitAllQuizAnswers(answers);
+  else setQuestionIndex(i => i + 1);
 };
 ```
 
+### savePoint 호출 시점
+
+| 주차 완료 상황 | savePoint 호출 위치 |
+|--------------|-------------------|
+| 에피소드 선택 완료 (choice-result 종료) | `completeChoiceResult()` |
+| 퀴즈 전체 완료 (quiz-result 종료) | `advanceFromQuizResult()` |
+| 학습 자료 확인 (learning 종료) | `completeLearning()` |
+
+savePoint 응답의 `nextMonth: null`은 게임 종료 신호  `createReport()` 호출 후 `phase = 'ended'`
+
+### 세션 복원 (새로고침)
+
+```
+localStorage (persist)  accessToken 복원
+   App.tsx useEffect (isLoggedIn 감지)
+        getActiveSession()
+             setSessionInfo(hasActiveSession, session)
+                   Home.tsx에서 "이어하기" 버튼 조건부 표시
+```
+
 ---
 
-*작성일: 2026-03-16*  
-*기준 커밋: 현재 구현 상태 (Mock 기반 full game flow 동작 완료)*
+*최종 업데이트: 2025년 API 연동 스프린트 완료*

@@ -14,13 +14,15 @@ export const GamePlay = () => {
   const subPhase = useGameStore((s) => s.subPhase);
 
   switch (subPhase) {
-    case 'quiz':
-      return <QuizPage />;
-
+    case 'prologue':
     case 'episode':
     case 'choice':
     case 'choice-result':
       return <EpisodePage />;
+
+    case 'quiz':
+    case 'quiz-result':
+      return <QuizPage />;
 
     case 'learning':
       return <LearningPage />;

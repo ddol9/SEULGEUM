@@ -9,6 +9,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
@@ -16,6 +17,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.type.SqlTypes;
 
+import com.ssafy.fintech.common.entity.BaseEntity;
 import com.ssafy.fintech.domain.episode.entity.enums.ChoiceLabel;
 import com.ssafy.fintech.domain.episode.entity.enums.ReportCategory;
 
@@ -27,10 +29,12 @@ import lombok.NoArgsConstructor;
 @Getter
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "episode_choices", uniqueConstraints = {
-	@UniqueConstraint(name = "uk_episode_choices_episode_label", columnNames = {"episode_id", "choice_label"})
+@Table(name = "story_choice_options", indexes = {
+	@Index(name = "idx_story_choice_options_episode", columnList = "episode_id")
+}, uniqueConstraints = {
+	@UniqueConstraint(name = "uq_story_choice_options_episode_label", columnNames = {"episode_id", "option_label"})
 })
-public class EpisodeChoice {
+public class StoryChoiceOption extends BaseEntity {
 
 	@Id
 	@GeneratedValue
@@ -39,19 +43,19 @@ public class EpisodeChoice {
 	@Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
 	private UUID id;
 
-	@Column(name = "episode_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES episodes(id) ON DELETE CASCADE")
+	@Column(name = "episode_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES episodes(id)")
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID episodeId;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "choice_label", nullable = false, length = 5)
-	private ChoiceLabel choiceLabel;
+	@Column(name = "option_label", nullable = false, length = 5)
+	private ChoiceLabel optionLabel;
+
+	@Column(name = "display_cost", nullable = false, length = 50)
+	private String displayCost;
 
 	@Column(name = "description", nullable = false, length = 300)
 	private String description;
-
-	@Column(name = "result_dialogue", length = 300)
-	private String resultDialogue;
 
 	@Column(name = "balance_delta", nullable = false)
 	private int balanceDelta;
@@ -60,41 +64,20 @@ public class EpisodeChoice {
 	@Column(name = "report_category", nullable = false, length = 20)
 	private ReportCategory reportCategory;
 
-	@Column(name = "is_counted", nullable = false)
-	private boolean counted;
-
 	@Builder
-	private EpisodeChoice(
+	private StoryChoiceOption(
 		UUID episodeId,
-		ChoiceLabel choiceLabel,
+		ChoiceLabel optionLabel,
+		String displayCost,
 		String description,
-		String resultDialogue,
 		int balanceDelta,
-		ReportCategory reportCategory,
-		boolean counted) {
+		ReportCategory reportCategory) {
 		this.episodeId = Objects.requireNonNull(episodeId, "episodeId must not be null");
-		this.choiceLabel = Objects.requireNonNull(choiceLabel, "choiceLabel must not be null");
+		this.optionLabel = Objects.requireNonNull(optionLabel, "optionLabel must not be null");
+		this.displayCost = requireText(displayCost, "displayCost");
 		this.description = requireText(description, "description");
-		this.resultDialogue = normalizeOptionalText(resultDialogue);
 		this.balanceDelta = balanceDelta;
 		this.reportCategory = reportCategory == null ? ReportCategory.NONE : reportCategory;
-		this.counted = counted;
-	}
-
-	public void changeDescription(String description) {
-		this.description = requireText(description, "description");
-	}
-
-	public void changeResultDialogue(String resultDialogue) {
-		this.resultDialogue = normalizeOptionalText(resultDialogue);
-	}
-
-	public void changeReportCategory(ReportCategory reportCategory) {
-		this.reportCategory = reportCategory == null ? ReportCategory.NONE : reportCategory;
-	}
-
-	public void markCounted(boolean counted) {
-		this.counted = counted;
 	}
 
 	private static String requireText(String value, String fieldName) {
@@ -106,13 +89,5 @@ public class EpisodeChoice {
 			throw new IllegalArgumentException(fieldName + " must not be blank");
 		}
 		return normalized;
-	}
-
-	private static String normalizeOptionalText(String value) {
-		if (value == null) {
-			return null;
-		}
-		String normalized = value.trim();
-		return normalized.isEmpty() ? null : normalized;
 	}
 }

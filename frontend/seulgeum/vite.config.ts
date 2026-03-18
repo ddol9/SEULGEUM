@@ -11,4 +11,15 @@ export default defineConfig({
       '@': path.resolve(__dirname, 'src'),
     },
   },
+  server: {
+    proxy: {
+      // 개발 서버 프록시: /api/* 요청을 백엔드 서버로 전달
+      // VITE_API_BASE_URL 이 설정되어 있으면 프록시 사용 안 함
+      '/api': {
+        target: process.env.VITE_BACKEND_URL ?? 'http://localhost:8080',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api/, '/api'),
+      },
+    },
+  },
 })
