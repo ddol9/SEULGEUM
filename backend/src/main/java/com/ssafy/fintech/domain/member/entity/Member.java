@@ -27,7 +27,7 @@ import lombok.NoArgsConstructor;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "members", uniqueConstraints = {
-	@UniqueConstraint(name = "uk_members_provider_provider_id", columnNames = {"provider", "provider_id"})
+	@UniqueConstraint(name = "uq_members_provider", columnNames = {"provider", "provider_id"})
 })
 public class Member extends BaseEntity {
 
@@ -42,13 +42,13 @@ public class Member extends BaseEntity {
 	@Column(name = "provider", nullable = false, length = 20)
 	private Provider provider;
 
-	@Column(name = "provider_id", nullable = false)
+	@Column(name = "provider_id", nullable = false, length = 255)
 	private String providerId;
 
-	@Column(name = "email")
+	@Column(name = "email", length = 255)
 	private String email;
 
-	@Column(name = "name")
+	@Column(name = "name", length = 100)
 	private String name;
 
 	@Builder

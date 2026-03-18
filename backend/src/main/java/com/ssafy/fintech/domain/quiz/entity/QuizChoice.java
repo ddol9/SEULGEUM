@@ -5,18 +5,16 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.type.SqlTypes;
 
-import com.ssafy.fintech.domain.quiz.entity.enums.ChoiceLabel;
+import com.ssafy.fintech.common.entity.BaseEntity;
 
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -26,10 +24,10 @@ import lombok.NoArgsConstructor;
 @Getter
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "quiz_choices", uniqueConstraints = {
-	@UniqueConstraint(name = "uk_quiz_choices_question_label", columnNames = {"question_id", "choice_label"})
+@Table(name = "quiz_choices", indexes = {
+	@Index(name = "idx_quiz_choices_question", columnList = "question_id")
 })
-public class QuizChoice {
+public class QuizChoice extends BaseEntity {
 
 	@Id
 	@GeneratedValue
@@ -38,13 +36,9 @@ public class QuizChoice {
 	@Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
 	private UUID id;
 
-	@Column(name = "question_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES quiz_questions(id) ON DELETE CASCADE")
+	@Column(name = "question_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES quiz_questions(id)")
 	@JdbcTypeCode(SqlTypes.BINARY)
-	private UUID quizQuestionId;
-
-	@Enumerated(EnumType.STRING)
-	@Column(name = "choice_label", nullable = false, length = 5)
-	private ChoiceLabel choiceLabel;
+	private UUID questionId;
 
 	@Column(name = "choice_text", nullable = false, length = 300)
 	private String choiceText;
@@ -53,15 +47,8 @@ public class QuizChoice {
 	private boolean isCorrect;
 
 	@Builder
-	private QuizChoice(
-		UUID quizQuestionId,
-		ChoiceLabel choiceLabel,
-		String choiceText,
-		boolean isCorrect) {
-		this.quizQuestionId = Objects.requireNonNull(
-			quizQuestionId,
-			"quizQuestionId must not be null");
-		this.choiceLabel = Objects.requireNonNull(choiceLabel, "choiceLabel must not be null");
+	private QuizChoice(UUID questionId, String choiceText, boolean isCorrect) {
+		this.questionId = Objects.requireNonNull(questionId, "questionId must not be null");
 		this.choiceText = requireText(choiceText, "choiceText");
 		this.isCorrect = isCorrect;
 	}

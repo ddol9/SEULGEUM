@@ -9,6 +9,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.JdbcTypeCode;
@@ -27,11 +28,13 @@ import lombok.NoArgsConstructor;
 @Getter
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "game_sessions")
+@Table(name = "game_sessions", indexes = {
+	@Index(name = "idx_game_sessions_member", columnList = "member_id")
+})
 public class GameSession extends BaseEntity {
 
 	private static final int INITIAL_MONTH = 1;
-	private static final int INITIAL_WEEK = 0;
+	private static final int INITIAL_WEEK = 1;
 	private static final int INITIAL_BALANCE = 500000;
 
 	@Id
@@ -41,11 +44,11 @@ public class GameSession extends BaseEntity {
 	@Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
 	private UUID id;
 
-	@Column(name = "member_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES members(id) ON DELETE CASCADE")
+	@Column(name = "member_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES members(id)")
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID memberId;
 
-	@Column(name = "nickname")
+	@Column(name = "nickname", length = 100)
 	private String nickname;
 
 	@Enumerated(EnumType.STRING)
@@ -56,13 +59,10 @@ public class GameSession extends BaseEntity {
 	@Column(name = "status", nullable = false, length = 20)
 	private GameSessionStatus status;
 
-	@Column(name = "is_active", nullable = false)
-	private boolean isActive;
-
-	@Column(name = "current_month", nullable = false)
+	@Column(name = "current_month", nullable = false, columnDefinition = "TINYINT")
 	private int currentMonth;
 
-	@Column(name = "current_week", nullable = false)
+	@Column(name = "current_week", nullable = false, columnDefinition = "TINYINT")
 	private int currentWeek;
 
 	@Column(name = "balance", nullable = false)
@@ -74,7 +74,6 @@ public class GameSession extends BaseEntity {
 		this.nickname = normalizeOptionalText(nickname);
 		this.gender = Objects.requireNonNull(gender, "gender must not be null");
 		this.status = GameSessionStatus.IN_PROGRESS;
-		this.isActive = true;
 		this.currentMonth = INITIAL_MONTH;
 		this.currentWeek = INITIAL_WEEK;
 		this.balance = INITIAL_BALANCE;
@@ -100,18 +99,13 @@ public class GameSession extends BaseEntity {
 			throw new IllegalStateException("game session is already completed");
 		}
 		this.status = GameSessionStatus.COMPLETED;
-		this.isActive = false;
 	}
 
-	public void markActive() {
-		if (this.status == GameSessionStatus.COMPLETED) {
-			throw new IllegalStateException("completed session cannot be active");
+	public void abandon() {
+		if (this.status == GameSessionStatus.ABANDONED) {
+			throw new IllegalStateException("game session is already abandoned");
 		}
-		this.isActive = true;
-	}
-
-	public void markInactive() {
-		this.isActive = false;
+		this.status = GameSessionStatus.ABANDONED;
 	}
 
 	private static String normalizeOptionalText(String value) {
@@ -129,8 +123,8 @@ public class GameSession extends BaseEntity {
 	}
 
 	private static void validateWeek(int week) {
-		if (week < 0 || week > 4) {
-			throw new IllegalArgumentException("week must be between 0 and 4");
+		if (week < 1 || week > 3) {
+			throw new IllegalArgumentException("week must be between 1 and 3");
 		}
 	}
 }
