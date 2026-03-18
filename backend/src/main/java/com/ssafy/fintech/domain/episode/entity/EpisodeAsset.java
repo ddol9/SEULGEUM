@@ -39,7 +39,7 @@ public class EpisodeAsset extends BaseEntity {
 	@Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
 	private UUID id;
 
-	@Column(name = "episode_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES episodes(id)")
+	@Column(name = "episode_id", nullable = false, columnDefinition = "BINARY(16)")
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID episodeId;
 

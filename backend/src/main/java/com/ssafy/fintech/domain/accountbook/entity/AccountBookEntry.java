@@ -43,7 +43,7 @@ public class AccountBookEntry {
 	@Column(name = "id", nullable = false, updatable = false, columnDefinition = "BINARY(16)")
 	private UUID id;
 
-	@Column(name = "session_id", nullable = false, columnDefinition = "BINARY(16) REFERENCES game_sessions(id)")
+	@Column(name = "session_id", nullable = false, columnDefinition = "BINARY(16)")
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID sessionId;
 
