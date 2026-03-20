@@ -62,29 +62,67 @@
 
 ---
 
-## 1. 회원
+# 1. 회원
 
-### 1-1. 로그인
+## 1-1. 로그인
 
-소셜 로그인 후 회원 정보를 등록하고 Access Token을 발급합니다. 최초 로그인 시 회원이 자동 생성됩니다.
+소셜 로그인 후 회원 정보를 등록합니다. 최초 로그인 시 회원이 자동 생성됩니다.
+
+> 백엔드가 구글과 직접 통신하는 방식으로 구현됩니다. 프론트엔드는 아래 URL로 사용자를 이동시키기만 하면 됩니다.
+
+### 로그인 진입
 
 ```
-POST /api/auth/login
+GET /api/v1/oauth2/authorization/google
 ```
+
+- Request Body 없음
+- 프론트엔드가 이 URL로 사용자를 이동시키면 끝
+- 이후 구글 로그인 → 백엔드 처리 → 프론트엔드로 리다이렉트까지 백엔드가 자동 처리
+
+### 로그인 완료 후 프론트엔드 수신
+
+백엔드가 1회용 임시코드 발급 후 아래 주소로 리다이렉트합니다.
+
+```
+GET http://localhost:5173/auth/callback/google?code={임시코드}
+```
+
+| 항목 | 전달 방식 | 설명 |
+|------|----------|------|
+| `code` | Query String | 30초짜리 1회용 임시코드 (UUID). 실제 JWT 발급에 사용 |
+
+> 프론트엔드는 code를 받은 즉시 1-2 API를 호출해야 합니다. 30초 초과 시 만료됩니다.
+
+**에러**
+
+| HTTP 상태 | 코드 | 설명 |
+|-----------|------|------|
+| 401 | `INVALID_PROVIDER_TOKEN` | 구글 인증 실패 |
+
+---
+
+## 1-2. Access Token 발급 (임시코드 교환)
+
+1회용 임시코드를 실제 Access Token으로 교환합니다.
+
+```
+POST /api/v1/auth/token
+```
+
+- 응답 시 `refreshToken`이 HttpOnly Cookie로 자동 세팅됩니다.
 
 **Request Body**
 
-| 이름 | 유형 | 필수/선택 | 설명 |
-| --- | --- | --- | --- |
-| `provider` | String | 필수 | 소셜 로그인 제공사 (`GOOGLE`, `NAVER`, `KAKAO`) |
-| `providerToken` | String | 필수 | 소셜 로그인 제공사 Access Token |
+| 이름 | 유형 | 필수 | 설명 |
+|------|------|------|------|
+| `code` | String | 필수 | 로그인 콜백에서 받은 1회용 임시코드 |
 
 **요청 예시**
 
 ```json
 {
-  "provider": "GOOGLE",
-  "providerToken": "ya29.a0AfH6SM..."
+  "code": "550e8400-e29b-41d4-a716-446655440000"
 }
 ```
 
@@ -96,10 +134,10 @@ POST /api/auth/login
   "message": "로그인 성공",
   "data": {
     "accessToken": "eyJhbGciOiJIUzI1NiIs...",
-    "memberId": "550e8400-e29b-41d4-a716-446655440000",
+    "memberId": "2bda4962-1e23-43e5-ada0-1857a7aeecc6",
     "name": "홍길동",
     "email": "hong@example.com",
-    "hasActiveSession": true
+    "hasActiveSession": false
   }
 }
 ```
@@ -107,27 +145,99 @@ POST /api/auth/login
 **응답 필드 설명**
 
 | 필드 | 설명 |
-| --- | --- |
+|------|------|
 | `accessToken` | 이후 모든 API 요청의 Authorization 헤더에 담아야 하는 인증 토큰 |
 | `memberId` | 서버에서 발급한 회원 고유 ID |
-| `name` | 소셜 로그인 제공사에서 가져온 이름. 제공사에 따라 `null`일 수 있음 |
-| `email` | 소셜 로그인 제공사에서 가져온 이메일. 제공사에 따라 `null`일 수 있음 |
+| `name` | 소셜 로그인 제공사에서 가져온 이름. `null`일 수 있음 |
+| `email` | 소셜 로그인 제공사에서 가져온 이메일. `null`일 수 있음 |
 | `hasActiveSession` | 해당 계정에 진행 중인 게임 세션이 있는지 여부 |
+
+**응답 헤더**
+
+| 헤더 | 설명 |
+|------|------|
+| `Set-Cookie: refreshToken=...; HttpOnly` | Refresh Token 쿠키 자동 세팅. JS에서 직접 접근 불가 |
 
 **에러**
 
 | HTTP 상태 | 코드 | 설명 |
-| --- | --- | --- |
-| 401 | `INVALID_PROVIDER_TOKEN` | 소셜 로그인 토큰이 유효하지 않음 |
+|-----------|------|------|
+| 401 | `INVALID_AUTH_CODE` | 코드가 존재하지 않거나 만료됨 (30초 초과) |
 
 ---
 
-### 1-2. 회원 정보 조회
+## 1-3. Access Token 재발급
+
+Access Token 만료 시 Refresh Token을 이용해 새로운 Access Token을 발급합니다.
+
+```
+POST /api/v1/auth/reissue
+```
+
+- Request Body 없음
+- Refresh Token은 HttpOnly Cookie로 자동 전송됨
+
+**응답 예시**
+
+```json
+{
+  "status": 200,
+  "message": "토큰 재발급 성공",
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIs..."
+  }
+}
+```
+
+**에러**
+
+| HTTP 상태 | 코드 | 설명 |
+|-----------|------|------|
+| 401 | `INVALID_TOKEN` | Refresh Token 서명이 유효하지 않음 |
+| 401 | `TOKEN_EXPIRED` | Refresh Token JWT 자체가 만료됨 |
+| 401 | `REFRESH_TOKEN_EXPIRED` | Redis에 저장된 Refresh Token 없음. 재로그인 필요 |
+| 401 | `TOKEN_MISMATCH` | 쿠키의 Refresh Token이 Redis에 저장된 값과 불일치 |
+| 400 | `MISSING_COOKIE` | `refreshToken` 쿠키 누락 |
+
+---
+
+## 1-4. 로그아웃
+
+로그아웃 처리 후 Refresh Token을 무효화합니다.
+
+```
+POST /api/v1/auth/logout
+```
+
+- Request Body 없음
+- Authorization 헤더에 Access Token 필요
+- 서버에서 Redis의 Refresh Token 즉시 삭제
+- HttpOnly Cookie 만료 처리
+
+**응답 예시**
+
+```json
+{
+  "status": 200,
+  "message": "로그아웃 성공",
+  "data": {}
+}
+```
+
+**에러**
+
+| HTTP 상태 | 코드 | 설명 |
+|-----------|------|------|
+| 401 | `INVALID_TOKEN` | 유효하지 않은 토큰 |
+
+---
+
+## 1-5. 회원 정보 조회
 
 현재 로그인한 회원의 정보를 조회합니다.
 
 ```
-GET /api/members/me
+GET /api/v1/members/me
 ```
 
 **응답 예시**
@@ -149,13 +259,18 @@ GET /api/members/me
 **응답 필드 설명**
 
 | 필드 | 설명 |
-| --- | --- |
+|------|------|
 | `memberId` | 서버에서 발급한 회원 고유 ID |
 | `provider` | 가입에 사용한 소셜 로그인 제공사. `GOOGLE`, `NAVER`, `KAKAO` 중 하나 |
 | `name` | 소셜 로그인 제공사에서 가져온 이름. `null`일 수 있음 |
 | `email` | 소셜 로그인 제공사에서 가져온 이메일. `null`일 수 있음 |
 | `createdAt` | 회원 가입 일시 (ISO 8601) |
 
+**에러**
+
+| HTTP 상태 | 코드 | 설명 |
+|-----------|------|------|
+| 401 | `INVALID_TOKEN` | 유효하지 않은 토큰 |
 ---
 
 ## 2. 게임 세션
