@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum ErrorCode {
 	// auth
+	INVALID_AUTH_CODE(HttpStatus.UNAUTHORIZED.value(), "INVALID_AUTH_CODE", "유효하지 않거나 만료된 인증 코드입니다."),
 	AUTHENTICATION_REQUIRED(HttpStatus.UNAUTHORIZED.value(), "AUTHENTICATION_REQUIRED", "로그인이 필요한 서비스입니다."),
 	AUTHENTICATION_FAILED(HttpStatus.UNAUTHORIZED.value(), "AUTHENTICATION_FAILED", "인증에 실패했습니다."),
 	OAUTH2_LOGIN_FAILED(HttpStatus.UNAUTHORIZED.value(), "OAUTH2_LOGIN_FAILED", "소셜 로그인에 실패했습니다."),
@@ -17,6 +18,7 @@ public enum ErrorCode {
 	REFRESH_TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED.value(), "REFRESH_TOKEN_EXPIRED", "인증 정보가 만료되었습니다. 다시 로그인해주세요."),
 	INVALID_TOKEN(HttpStatus.UNAUTHORIZED.value(), "INVALID_TOKEN", "유효하지 않은 토큰입니다."),
 	TOKEN_MISMATCH(HttpStatus.UNAUTHORIZED.value(), "TOKEN_MISMATCH", "저장된 토큰 정보와 일치하지 않습니다."),
+	TOKEN_BLACKLISTED(HttpStatus.UNAUTHORIZED.value(), "TOKEN_BLACKLISTED", "로그아웃된 토큰입니다."),
 
 	// member
 	MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND.value(), "MEMBER_NOT_FOUND", "존재하지 않는 회원입니다."),
