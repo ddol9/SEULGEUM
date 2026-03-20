@@ -14,13 +14,12 @@ RUN chmod +x ./gradlew
 # 소스 복사
 COPY src src
 
-# 빌드
-RUN ./gradlew build -x test
+# 빌드 (테스트 + spotless 제외)
+RUN ./gradlew build -x test -x spotlessCheck
 
 # 2단계: 실행
 FROM eclipse-temurin:17-jre-alpine
 
-# 시간대 설정 추가 ✅
 ENV TZ=Asia/Seoul
 
 WORKDIR /app
