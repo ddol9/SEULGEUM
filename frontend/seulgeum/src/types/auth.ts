@@ -24,6 +24,4 @@ export interface AuthState {
   user: User | null;
   /** 로그인한 사용자에게 이어서 할 게임이 있는지 여부 */
   hasActiveSession: boolean;
-  /** 이어서 할 게임의 세션 정보 */
-  sessionInfo: SessionInfo | null;
 }

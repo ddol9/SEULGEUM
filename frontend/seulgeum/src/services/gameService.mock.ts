@@ -4,14 +4,15 @@
  * API 스펙 확정 후 gameService.ts 내부만 실제 호출로 교체하고 이 파일은 그대로 유지한다.
  */
 
-import type {
-  EpisodeContent,
-  ChoiceResult,
-  Quiz,
-  QuizAnswerResult,
-  LearningContent,
-  GameSession,
-} from '@/types/game';
+// Mock 전용 내부 타입 (API 스펙과 별개, 시나리오 데이터 표현용)
+interface MockDialogue { speaker: string; text: string; }
+interface MockChoice { choiceId: number; label: string; description: string; cost: number; }
+interface EpisodeContent { episodeId: number; week: number; title: string; dialogues: MockDialogue[]; choices?: MockChoice[]; }
+interface ChoiceResult { choiceId: number; cost: number; dialogues: MockDialogue[]; }
+interface Quiz { quizId: number; question: string; options: string[]; }
+interface QuizAnswerResult { quizId: number; correct: boolean; explanation?: string; }
+interface LearningContent { month: number; title: string; sections: { heading: string; body: string }[]; }
+interface GameSession { sessionId: string; month: number; week: number; episodeIndex: number; isWeekCompleted: boolean; totalSavings: number; }
 
 // ─── 응답 지연 시뮬레이션 ────────────────────────────────────
 const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));

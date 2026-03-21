@@ -23,17 +23,15 @@ import type {
 // ──────────────────────────────────────────────────────────
 
 /**
- * 1-1. 소셜 로그인
- * POST /auth/social-login
+ * 1-1. OAuth2 콜백 인증 코드 교환
+ * POST /auth/token
+ * 백엔드가 리다이렉트로 전달한 1회용 UUID 코드를 실제 Access Token으로 교환
  * Authorization 헤더 불필요 (토큰 없는 상태에서 호출)
  */
-export async function socialLogin(
-  provider: string,
-  providerToken: string,
-): Promise<ApiLoginResponse> {
-  return apiFetch<ApiLoginResponse>('/auth/social-login', {
+export async function exchangeAuthCode(code: string): Promise<ApiLoginResponse> {
+  return apiFetch<ApiLoginResponse>('/auth/token', {
     method: 'POST',
-    body: JSON.stringify({ provider: provider.toUpperCase(), providerToken }),
+    body: JSON.stringify({ code }),
   });
 }
 
@@ -43,11 +41,11 @@ export async function socialLogin(
 
 /**
  * 2-1. 메인 페이지 세션 정보 조회
- * GET /sessions/active
- * 로그인 유지 중 새로고침 등으로 세션 상태를 재조회할 때 사용
+ * GET /sessions
+ * 새로고침 또는 이어하기 버튼 클릭 시 최신 세션 상태를 조회할 때 사용
  */
 export async function getActiveSession(): Promise<ApiActiveSessionResponse> {
-  return apiFetch<ApiActiveSessionResponse>('/sessions/active');
+  return apiFetch<ApiActiveSessionResponse>('/sessions');
 }
 
 /**
