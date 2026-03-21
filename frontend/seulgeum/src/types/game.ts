@@ -25,9 +25,7 @@ export interface ApiLoginResponse {
   memberId: string;
   name: string;
   email: string;
-  /** 권장 방식: 로그인 응답에 이어하기 여부를 포함 */
-  hasActiveSession?: boolean;
-  session?: ApiSessionInfo | null;
+  hasActiveSession: boolean;
 }
 
 /** 메인 페이지 세션 정보 조회 응답 */

@@ -4,7 +4,7 @@
  * useAuthStore에서 액세스 토큰을 읽어 Authorization 헤더에 자동 주입.
  */
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
 
 export class ApiException extends Error {
   readonly code: string;

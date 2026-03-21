@@ -5,6 +5,7 @@ import { ReportList } from '@/pages/ReportList.tsx';
 import { LoginModal } from '@/components/modal/LoginModal.tsx';
 import { GameIntro } from '@/pages/GameIntro.tsx';
 import { GamePlay } from '@/pages/GamePlay.tsx';
+import { AuthCallback } from '@/pages/AuthCallback.tsx';
 import { useGameStore } from '@/stores/useGameStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { getActiveSession } from '@/services/gameService';
@@ -17,19 +18,24 @@ function App() {
   const startIntro = useGameStore((s) => s.startIntro);
   const resumeGame = useGameStore((s) => s.resumeGame);
   const resetGame = useGameStore((s) => s.resetGame);
-  const { isLoggedIn, setSessionInfo, logout } = useAuthStore();
+  const { isLoggedIn, setHasActiveSession, logout } = useAuthStore();
 
-  // 페이지 새로고침 후 로그인 상태 복원 시 세션 정보 재조회
+  // 페이지 새로고침 후 로그인 상태 복원 시 이어하기 여부만 재조회
   useEffect(() => {
     if (!isLoggedIn) return;
     getActiveSession()
-      .then((resp) => setSessionInfo(resp.hasActiveSession, resp.session))
+      .then((resp) => setHasActiveSession(resp.hasActiveSession))
       .catch((err) => {
         // 401/만료된 토큰 → 로그아웃 처리
         if (err?.status === 401) logout();
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn]);
+
+  // OAuth2 콜백 라우트: /auth/callback/google?code=UUID
+  if (window.location.pathname === '/auth/callback/google') {
+    return <AuthCallback />;
+  }
 
   if (gamePhase === 'intro') {
     return <GameIntro />;
