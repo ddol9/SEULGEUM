@@ -1,20 +1,22 @@
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { logoutUser } from '@/services/gameService';
 
 interface NavbarProps {
-  currentTab: 'home' | 'report';
-  onTabChange: (tab: 'home' | 'report') => void;
   onOpenLogin: () => void;
 }
 
-export const Navbar = ({ currentTab, onTabChange, onOpenLogin }: NavbarProps) => {
+export const Navbar = ({ onOpenLogin }: NavbarProps) => {
   const { isLoggedIn, user, logout } = useAuthStore();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const currentTab = location.pathname === '/report' ? 'report' : 'home';
 
   return (
     <nav className="bg-white/90 backdrop-blur-md sticky top-0 z-40">
       <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-        <h1 
-          onClick={() => onTabChange('home')} 
+        <h1
+          onClick={() => navigate('/')}
           className="text-2xl font-extrabold text-seulgeum-blue tracking-tighter cursor-pointer flex items-center gap-2"
         >
           슬기로운 금융생활
@@ -30,16 +32,16 @@ export const Navbar = ({ currentTab, onTabChange, onOpenLogin }: NavbarProps) =>
             </button>
           ) : (
             <div className="flex gap-8 items-center h-full">
-              <button 
-                onClick={() => onTabChange('home')}
+              <button
+                onClick={() => navigate('/')}
                 className={`px-2 h-full flex items-center font-semibold transition-all ${
                   currentTab === 'home' ? 'text-seulgeum-blue border-b-3 border-seulgeum-blue font-extrabold' : 'text-gray-500 hover:text-seulgeum-blue'
                 }`}
               >
                 홈
               </button>
-              <button 
-                onClick={() => onTabChange('report')}
+              <button
+                onClick={() => navigate('/report')}
                 className={`px-2 h-full flex items-center font-semibold transition-all ${
                   currentTab === 'report' ? 'text-seulgeum-blue border-b-3 border-seulgeum-blue font-extrabold' : 'text-gray-500 hover:text-seulgeum-blue'
                 }`}

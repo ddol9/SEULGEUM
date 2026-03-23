@@ -1,13 +1,18 @@
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useGameStore } from '@/stores/useGameStore';
 
-interface HomeProps {
-  onLoginClick: () => void;
-  onNewGame: () => void;
-  onResumeGame: () => void;
-}
+type OutletCtx = { openLogin: () => void };
 
-export const Home = ({ onLoginClick, onNewGame, onResumeGame }: HomeProps) => {
+export const Home = () => {
   const { isLoggedIn, hasActiveSession } = useAuthStore();
+  const startIntro = useGameStore((s) => s.startIntro);
+  const resumeGame = useGameStore((s) => s.resumeGame);
+  const navigate = useNavigate();
+  const { openLogin } = useOutletContext<OutletCtx>();
+
+  const handleNewGame = () => { startIntro(); navigate('/intro'); };
+  const handleResumeGame = async () => { await resumeGame(); navigate('/game'); };
 
   return (
     <main className="section-fade-in">
@@ -32,7 +37,7 @@ export const Home = ({ onLoginClick, onNewGame, onResumeGame }: HomeProps) => {
             {!isLoggedIn ? (
               <>
                 <button
-                  onClick={onLoginClick}
+                  onClick={openLogin}
                   className="bg-seulgeum-blue text-white text-xl font-bold px-10 py-4 rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 hover:-translate-y-1 transition-all"
                 >
                   지금 시작하기
@@ -42,14 +47,14 @@ export const Home = ({ onLoginClick, onNewGame, onResumeGame }: HomeProps) => {
               <>
                 {hasActiveSession && (
                   <button
-                    onClick={onResumeGame}
+                    onClick={handleResumeGame}
                     className="bg-seulgeum-blue text-white text-xl font-bold px-10 py-4 rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 hover:-translate-y-1 transition-all flex items-center justify-center gap-2"
                   >
                     <span>▶</span> 이어하기
                   </button>
                 )}
                 <button
-                  onClick={onNewGame}
+                  onClick={handleNewGame}
                   className="bg-white text-seulgeum-blue border-2 border-seulgeum-blue text-xl font-bold px-10 py-4 rounded-2xl hover:bg-blue-50 transition-all shadow-sm"
                 >
                   새로 시작하기

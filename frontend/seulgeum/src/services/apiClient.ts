@@ -45,7 +45,18 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     headers['Authorization'] = `Bearer ${token}`;
   }
 
+
   const response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+
+  // --- DEBUG: 응답 전체 출력 (404 등 원인 파악용) ---
+  let debugText = '';
+  try {
+    debugText = await response.clone().text();
+  } catch (e) {
+    debugText = '[body 파싱 실패]';
+  }
+  // eslint-disable-next-line no-console
+  console.log('[apiFetch]', `${BASE_URL}${path}`, response.status, debugText);
 
   let json: unknown;
   try {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { exchangeAuthCode } from '@/services/gameService';
 import type { SocialProvider } from '@/types/auth';
@@ -13,6 +14,7 @@ import type { SocialProvider } from '@/types/auth';
 export const AuthCallback = () => {
   const { login } = useAuthStore();
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -41,8 +43,7 @@ export const AuthCallback = () => {
           data.accessToken,
           data.hasActiveSession,
         );
-        // URL에서 code 파라미터 제거 후 홈으로 이동
-        window.location.replace('/');
+        navigate('/', { replace: true });
       })
       .catch((e) => {
         setError(e instanceof Error ? e.message : '로그인에 실패했습니다. 다시 시도해주세요.');
@@ -57,7 +58,7 @@ export const AuthCallback = () => {
         <p className="text-white text-lg font-bold">로그인 오류</p>
         <p className="text-white/60 text-sm text-center">{error}</p>
         <button
-          onClick={() => window.location.replace('/')}
+          onClick={() => navigate('/', { replace: true })}
           className="mt-2 bg-seulgeum-blue text-white font-bold px-6 py-3 rounded-xl hover:bg-blue-600 transition-all"
         >
           홈으로 돌아가기

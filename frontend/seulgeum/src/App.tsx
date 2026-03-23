@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { Navbar } from '@/components/common/Navbar.tsx';
 import { Home } from '@/pages/Home.tsx';
 import { ReportList } from '@/pages/ReportList.tsx';
@@ -10,42 +11,42 @@ import { useGameStore } from '@/stores/useGameStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { getActiveSession } from '@/services/gameService';
 
-function App() {
-  const [currentTab, setCurrentTab] = useState<'home' | 'report'>('home');
+/** Navbar + LoginModal을 포함하는 메인 레이아웃 (홈, 리포트 탭용) */
+const MainLayout = () => {
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
+  const openLogin = () => setLoginModalOpen(true);
 
-  const gamePhase = useGameStore((s) => s.phase);
-  const startIntro = useGameStore((s) => s.startIntro);
-  const resumeGame = useGameStore((s) => s.resumeGame);
-  const resetGame = useGameStore((s) => s.resetGame);
-  const { isLoggedIn, setHasActiveSession, logout } = useAuthStore();
+  return (
+    <div className="min-h-screen bg-white">
+      <Navbar onOpenLogin={openLogin} />
+      <Outlet context={{ openLogin }} />
+      <LoginModal isOpen={isLoginModalOpen} onClose={() => setLoginModalOpen(false)} />
+    </div>
+  );
+};
 
-  // 페이지 새로고침 후 로그인 상태 복원 시 이어하기 여부만 재조회
+/** /intro 라우트: intro 단계 → game 이동 감지 */
+const IntroRoute = () => {
+  const phase = useGameStore((s) => s.phase);
+  const navigate = useNavigate();
+
   useEffect(() => {
-    if (!isLoggedIn) return;
-    getActiveSession()
-      .then((resp) => setHasActiveSession(resp.hasActiveSession))
-      .catch((err) => {
-        // 401/만료된 토큰 → 로그아웃 처리
-        if (err?.status === 401) logout();
-      });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoggedIn]);
+    if (phase === 'playing') {
+      navigate('/game', { replace: true });
+    }
+  }, [phase, navigate]);
 
-  // OAuth2 콜백 라우트: /auth/callback/google?code=UUID
-  if (window.location.pathname === '/auth/callback/google') {
-    return <AuthCallback />;
-  }
+  if (phase !== 'intro') return <Navigate to="/" replace />;
+  return <GameIntro />;
+};
 
-  if (gamePhase === 'intro') {
-    return <GameIntro />;
-  }
+/** /game 라우트: playing/ended 상태 처리 */
+const GameRoute = () => {
+  const phase = useGameStore((s) => s.phase);
+  const resetGame = useGameStore((s) => s.resetGame);
+  const navigate = useNavigate();
 
-  if (gamePhase === 'playing') {
-    return <GamePlay />;
-  }
-
-  if (gamePhase === 'ended') {
+  if (phase === 'ended') {
     return (
       <div className="min-h-screen bg-[#1B2847] flex flex-col items-center justify-center gap-6 px-6">
         <div className="text-center space-y-4">
@@ -54,7 +55,7 @@ function App() {
           <p className="text-white/60 text-sm">모든 에피소드를 완료했어요. 보고서를 확인해 보세요.</p>
         </div>
         <button
-          onClick={resetGame}
+          onClick={() => { resetGame(); navigate('/'); }}
           className="bg-seulgeum-blue text-white font-bold px-8 py-3 rounded-2xl hover:bg-blue-600 transition-all"
         >
           홈으로 돌아가기
@@ -63,29 +64,42 @@ function App() {
     );
   }
 
+  if (phase !== 'playing') return <Navigate to="/" replace />;
+  return <GamePlay />;
+};
+
+/** 앱 전역 초기화 (세션 복원 등) */
+function AppInitializer() {
+  const { isLoggedIn, setHasActiveSession, logout } = useAuthStore();
+
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    getActiveSession()
+      .then((resp) => setHasActiveSession(resp.hasActiveSession))
+      .catch((err) => {
+        if (err?.status === 401) logout();
+      });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoggedIn]);
+
+  return null;
+}
+
+function App() {
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar
-        currentTab={currentTab}
-        onTabChange={setCurrentTab}
-        onOpenLogin={() => setLoginModalOpen(true)}
-      />
-
-      {currentTab === 'home' ? (
-        <Home
-          onLoginClick={() => setLoginModalOpen(true)}
-          onNewGame={startIntro}
-          onResumeGame={resumeGame}
-        />
-      ) : (
-        <ReportList />
-      )}
-
-      <LoginModal
-        isOpen={isLoginModalOpen}
-        onClose={() => setLoginModalOpen(false)}
-      />
-    </div>
+    <BrowserRouter>
+      <AppInitializer />
+      <Routes>
+        <Route path="/" element={<MainLayout />}>
+          <Route index element={<Home />} />
+          <Route path="report" element={<ReportList />} />
+        </Route>
+        <Route path="/intro" element={<IntroRoute />} />
+        <Route path="/game" element={<GameRoute />} />
+        <Route path="/auth/callback/google" element={<AuthCallback />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
