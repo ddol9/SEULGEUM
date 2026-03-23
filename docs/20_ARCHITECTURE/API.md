@@ -277,7 +277,7 @@ GET /api/v1/members/me
 
 ### 2-1. 메인 페이지 세션 정보 조회
 
-메인 페이지 로딩 시 호출합니다. `IN_PROGRESS` 상태의 세션이 있으면 이어하기를 활성화합니다.
+메인 페이지 로딩 시 호출합니다. `IN_PROGRESS` 상태의 세션이 있으면 이어하기를 활성화합니다. 새로고침을 고려하여 별도 API로 분리합니다.
 
 ```
 GET /api/v1/sessions
@@ -314,13 +314,15 @@ GET /api/v1/sessions
 | `session.sessionId` | 게임 세션 고유 ID |
 | `session.status` | 세션 상태. `IN_PROGRESS`, `COMPLETED`, `ABANDONED` |
 | `session.currentMonth` | 현재 진행 중인 월 (1~6) |
-| `session.currentWeek` | 현재 진행 중인 주차 (1~3) |
+| `session.currentWeek` | 현재 진행 중인 주차 (0~4). 이어하기 진입 시 에피소드 조회 API의 `week` 파라미터로 사용 |
+| `session.nextMonth` | 현재 세션 진행 위치 이후 다음으로 이동할 월 |
+| `session.nextWeek` | 현재 세션 진행 위치 이후 다음으로 이동할 주차 |
 
 ---
 
 ### 2-2. 새 게임 세션 생성 (새로하기)
 
-새 게임을 시작합니다. 닉네임과 성별을 입력받아 세션을 생성하고, 프롤로그 대사를 함께 반환합니다.
+새 게임을 시작합니다. 닉네임과 성별을 입력받아 세션을 생성하고, 프롤로그 대사를 함께 반환합니다. 기존에 진행 중인 세션이 있다면 해당 세션은 `ABANDONED`로 전환한 뒤 새 세션을 생성합니다.
 
 ```
 POST /api/v1/sessions
@@ -415,7 +417,7 @@ GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
 | 이름 | 유형 | 필수/선택 | 설명 |
 | --- | --- | --- | --- |
 | `month` | Integer | 필수 | 월 (1~6) |
-| `week` | Integer | 필수 | 주차 (1~3) |
+| `week` | Integer | 필수 | 주차 (0~4) |
 
 **응답 예시 — STORY**
 
@@ -629,7 +631,7 @@ POST /api/sessions/{sessionId}/save-point
 | 이름 | 유형 | 필수/선택 | 설명 |
 | --- | --- | --- | --- |
 | `month` | Integer | 필수 | 완료한 월 (1~6) |
-| `week` | Integer | 필수 | 완료한 주차 (1~3) |
+| `week` | Integer | 필수 | 완료한 주차 (0~4) |
 
 **응답 예시**
 

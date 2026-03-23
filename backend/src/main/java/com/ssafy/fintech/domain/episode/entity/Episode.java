@@ -1,5 +1,7 @@
 package com.ssafy.fintech.domain.episode.entity;
 
+import static com.ssafy.fintech.common.exception.value.ErrorCode.*;
+
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -16,6 +18,7 @@ import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.type.SqlTypes;
 
 import com.ssafy.fintech.common.entity.BaseEntity;
+import com.ssafy.fintech.common.exception.BusinessException;
 import com.ssafy.fintech.domain.episode.entity.enums.EpisodeType;
 
 import lombok.AccessLevel;
@@ -61,7 +64,7 @@ public class Episode extends BaseEntity {
 		this.month = validateMonth(month);
 		this.week = validateWeek(week);
 		this.title = requireText(title, "title");
-		this.episodeType = episodeType == null ? EpisodeType.STORY : episodeType;
+		this.episodeType = requireEpisodeType(episodeType);
 	}
 
 	public void changeEpisodeKey(String episodeKey) {
@@ -73,22 +76,19 @@ public class Episode extends BaseEntity {
 	}
 
 	public void changeEpisodeType(EpisodeType episodeType) {
-		if (episodeType == null) {
-			throw new IllegalArgumentException("episodeType must not be null");
-		}
-		this.episodeType = episodeType;
+		this.episodeType = requireEpisodeType(episodeType);
 	}
 
 	private static int validateMonth(int month) {
 		if (month < 1 || month > 6) {
-			throw new IllegalArgumentException("month must be between 1 and 6");
+			throw new BusinessException(INVALID_EPISODE_MONTH);
 		}
 		return month;
 	}
 
 	private static int validateWeek(int week) {
-		if (week < 1 || week > 3) {
-			throw new IllegalArgumentException("week must be between 1 and 3");
+		if (week < 0 || week > 4) {
+			throw new BusinessException(INVALID_EPISODE_WEEK);
 		}
 		return week;
 	}
@@ -102,5 +102,12 @@ public class Episode extends BaseEntity {
 			throw new IllegalArgumentException(fieldName + " must not be blank");
 		}
 		return normalized;
+	}
+
+	private static EpisodeType requireEpisodeType(EpisodeType episodeType) {
+		if (episodeType == null) {
+			throw new BusinessException(INVALID_EPISODE_TYPE);
+		}
+		return episodeType;
 	}
 }

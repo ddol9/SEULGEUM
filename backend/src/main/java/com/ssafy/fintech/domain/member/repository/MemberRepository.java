@@ -12,5 +12,7 @@ public interface MemberRepository {
 
 	Optional<Member> findById(UUID id);
 
+	Optional<Member> findByIdForUpdate(UUID id);
+
 	Optional<Member> findByProviderAndProviderId(Provider provider, String providerId);
 }

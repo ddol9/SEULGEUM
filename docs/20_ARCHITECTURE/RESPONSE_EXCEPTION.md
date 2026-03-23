@@ -99,6 +99,19 @@ throw new BusinessException(SESSION_NOT_ACTIVE);
 | `MEMBER_NOT_FOUND` | 404 | 존재하지 않는 회원 |
 | `EMAIL_ALREADY_EXISTS` | 409 | 이미 사용 중인 이메일 |
 
+**게임 세션 관련**:
+| 코드 | HTTP | 설명 |
+|------|------|------|
+| `INVALID_GENDER` | 400 | 유효하지 않은 성별 값 |
+| `INVALID_SESSION_NICKNAME` | 400 | 유효하지 않은 닉네임 값 |
+| `INVALID_SESSION_MONTH` | 400 | 유효하지 않은 월 값 |
+| `INVALID_SESSION_WEEK` | 400 | 유효하지 않은 주차 값 |
+| `SESSION_ALREADY_COMPLETED` | 409 | 이미 완료된 게임 세션 |
+| `SESSION_ALREADY_ABANDONED` | 409 | 이미 포기된 게임 세션 |
+| `INVALID_EPISODE_MONTH` | 400 | 유효하지 않은 에피소드 월 값 |
+| `INVALID_EPISODE_WEEK` | 400 | 유효하지 않은 에피소드 주차 값 |
+| `INVALID_EPISODE_TYPE` | 400 | 유효하지 않은 에피소드 타입 |
+
 **시스템 관련**:
 | 코드 | HTTP | 설명 |
 |------|------|------|

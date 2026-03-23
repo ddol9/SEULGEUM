@@ -204,7 +204,7 @@ common      (no dependency on domain)
 | 도메인 | entity | enums | dto | service | controller | repository |
 |--------|--------|-------|-----|---------|------------|------------|
 | `member` | ✅ Member | ✅ Provider | ⏳ | ⏳ | ⏳ | ⏳ |
-| `game` | ✅ GameSession | ✅ GameSessionStatus, Gender | ⏳ | ⏳ | ⏳ | ⏳ |
+| `game` | ✅ GameSession | ✅ GameSessionStatus, Gender | ✅ | ✅ | ✅ | ✅ |
 | `episode` | ✅ Episode, Dialogue, EpisodeChoice, PlayerChoice | ✅ EpisodeType, SpeakerType, ReportCategory, ChoiceLabel | ⏳ | ⏳ | ⏳ | ⏳ |
 | `quiz` | ✅ QuizQuestion, QuizChoice, QuizAnswer | ✅ ChoiceLabel | ⏳ | ⏳ | ⏳ | ⏳ |
 | `report` | ✅ DiagnosisReport | ✅ EndingGrade | ⏳ | ⏳ | ⏳ | ⏳ |

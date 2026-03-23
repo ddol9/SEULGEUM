@@ -28,6 +28,11 @@ public class MemberRepositoryImpl implements MemberRepository {
 	}
 
 	@Override
+	public Optional<Member> findByIdForUpdate(UUID id) {
+		return memberJpaRepository.findByIdForUpdate(id);
+	}
+
+	@Override
 	public Optional<Member> findByProviderAndProviderId(Provider provider, String providerId) {
 		return memberJpaRepository.findByProviderAndProviderId(provider, providerId);
 	}
