@@ -24,6 +24,17 @@ public enum ErrorCode {
 	MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND.value(), "MEMBER_NOT_FOUND", "존재하지 않는 회원입니다."),
 	EMAIL_ALREADY_EXISTS(HttpStatus.CONFLICT.value(), "EMAIL_ALREADY_EXISTS", "이미 사용 중인 이메일입니다."),
 
+	// game session
+	INVALID_GENDER(HttpStatus.BAD_REQUEST.value(), "INVALID_GENDER", "유효하지 않은 성별 값입니다."),
+	INVALID_SESSION_NICKNAME(HttpStatus.BAD_REQUEST.value(), "INVALID_SESSION_NICKNAME", "유효하지 않은 닉네임 값입니다."),
+	INVALID_SESSION_MONTH(HttpStatus.BAD_REQUEST.value(), "INVALID_SESSION_MONTH", "유효하지 않은 월 값입니다."),
+	INVALID_SESSION_WEEK(HttpStatus.BAD_REQUEST.value(), "INVALID_SESSION_WEEK", "유효하지 않은 주차 값입니다."),
+	SESSION_ALREADY_COMPLETED(HttpStatus.CONFLICT.value(), "SESSION_ALREADY_COMPLETED", "이미 완료된 게임 세션입니다."),
+	SESSION_ALREADY_ABANDONED(HttpStatus.CONFLICT.value(), "SESSION_ALREADY_ABANDONED", "이미 포기된 게임 세션입니다."),
+	INVALID_EPISODE_MONTH(HttpStatus.BAD_REQUEST.value(), "INVALID_EPISODE_MONTH", "유효하지 않은 에피소드 월 값입니다."),
+	INVALID_EPISODE_WEEK(HttpStatus.BAD_REQUEST.value(), "INVALID_EPISODE_WEEK", "유효하지 않은 에피소드 주차 값입니다."),
+	INVALID_EPISODE_TYPE(HttpStatus.BAD_REQUEST.value(), "INVALID_EPISODE_TYPE", "유효하지 않은 에피소드 타입입니다."),
+
 	// system
 	INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST.value(), "INVALID_INPUT_VALUE", "잘못된 값의 파라미터입니다."),
 	INVALID_TYPE_VALUE(HttpStatus.BAD_REQUEST.value(), "INVALID_TYPE_VALUE", "잘못된 타입의 파라미터 값이 전달되었습니다."),

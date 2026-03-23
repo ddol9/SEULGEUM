@@ -29,10 +29,10 @@
 | `id` | BINARY(16) PK | UUID |
 | `member_id` | BINARY(16) FK | members.id |
 | `nickname` | VARCHAR(100) NULL | 게임 내 닉네임 |
-| `gender` | ENUM | `MAN`, `WOMAN`, `UNKNOWN` |
+| `gender` | ENUM | `MAN`, `WOMAN` |
 | `status` | ENUM | `IN_PROGRESS`, `COMPLETED`, `ABANDONED` |
 | `current_month` | TINYINT | 현재 월 (1~6), default 1 |
-| `current_week` | TINYINT | 현재 주차 (1~3), default 1 |
+| `current_week` | TINYINT | 현재 주차 (0~4), default 1 |
 | `balance` | INT | 잔액 단일 진실 공급원, default 500000 |
 | `created_at` | DATETIME | |
 | `updated_at` | DATETIME | |
@@ -47,7 +47,7 @@
 | `id` | BINARY(16) PK | UUID |
 | `episode_key` | VARCHAR(100) | 예: `episode-1w-earphone` |
 | `episode_month` | TINYINT | 1~6 |
-| `episode_week` | TINYINT | 1~3 |
+| `episode_week` | TINYINT | 0~4 |
 | `title` | VARCHAR(100) | |
 | `episode_type` | ENUM | `QUIZ`, `STORY`, `SEMINAR` |
 | `created_at` | DATETIME | |

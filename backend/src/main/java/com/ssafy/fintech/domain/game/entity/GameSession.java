@@ -1,5 +1,7 @@
 package com.ssafy.fintech.domain.game.entity;
 
+import static com.ssafy.fintech.common.exception.value.ErrorCode.*;
+
 import java.util.Objects;
 import java.util.UUID;
 
@@ -17,6 +19,7 @@ import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.type.SqlTypes;
 
 import com.ssafy.fintech.common.entity.BaseEntity;
+import com.ssafy.fintech.common.exception.BusinessException;
 import com.ssafy.fintech.domain.game.entity.enums.GameSessionStatus;
 import com.ssafy.fintech.domain.game.entity.enums.Gender;
 
@@ -48,7 +51,7 @@ public class GameSession extends BaseEntity {
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID memberId;
 
-	@Column(name = "nickname", length = 100)
+	@Column(name = "nickname", nullable = false, length = 100)
 	private String nickname;
 
 	@Enumerated(EnumType.STRING)
@@ -71,16 +74,12 @@ public class GameSession extends BaseEntity {
 	@Builder
 	private GameSession(UUID memberId, String nickname, Gender gender) {
 		this.memberId = Objects.requireNonNull(memberId, "memberId must not be null");
-		this.nickname = normalizeOptionalText(nickname);
+		this.nickname = requireText(nickname, "nickname");
 		this.gender = Objects.requireNonNull(gender, "gender must not be null");
 		this.status = GameSessionStatus.IN_PROGRESS;
 		this.currentMonth = INITIAL_MONTH;
 		this.currentWeek = INITIAL_WEEK;
 		this.balance = INITIAL_BALANCE;
-	}
-
-	public static GameSession start(UUID memberId, String nickname, Gender gender) {
-		return new GameSession(memberId, nickname, gender);
 	}
 
 	public void advanceTo(int month, int week) {
@@ -96,14 +95,14 @@ public class GameSession extends BaseEntity {
 
 	public void complete() {
 		if (this.status == GameSessionStatus.COMPLETED) {
-			throw new IllegalStateException("game session is already completed");
+			throw new BusinessException(SESSION_ALREADY_COMPLETED);
 		}
 		this.status = GameSessionStatus.COMPLETED;
 	}
 
 	public void abandon() {
 		if (this.status == GameSessionStatus.ABANDONED) {
-			throw new IllegalStateException("game session is already abandoned");
+			throw new BusinessException(SESSION_ALREADY_ABANDONED);
 		}
 		this.status = GameSessionStatus.ABANDONED;
 	}
@@ -116,15 +115,33 @@ public class GameSession extends BaseEntity {
 		return normalized.isEmpty() ? null : normalized;
 	}
 
+	private static String requireText(String value, String fieldName) {
+		if (value == null) {
+			throw invalidText(fieldName);
+		}
+		String normalized = value.trim();
+		if (normalized.isEmpty()) {
+			throw invalidText(fieldName);
+		}
+		return normalized;
+	}
+
 	private static void validateMonth(int month) {
 		if (month < 1 || month > 6) {
-			throw new IllegalArgumentException("month must be between 1 and 6");
+			throw new BusinessException(INVALID_SESSION_MONTH);
 		}
 	}
 
 	private static void validateWeek(int week) {
-		if (week < 1 || week > 3) {
-			throw new IllegalArgumentException("week must be between 1 and 3");
+		if (week < 0 || week > 4) {
+			throw new BusinessException(INVALID_SESSION_WEEK);
 		}
+	}
+
+	private static BusinessException invalidText(String fieldName) {
+		if ("nickname".equals(fieldName)) {
+			return new BusinessException(INVALID_SESSION_NICKNAME);
+		}
+		throw new IllegalArgumentException(fieldName + " must not be null or blank");
 	}
 }
