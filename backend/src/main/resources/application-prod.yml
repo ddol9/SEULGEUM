@@ -31,7 +31,9 @@ spring:
 
 app:
   cors:
-    allowed-origins: ${ALLOWED_ORIGINS}
+    allowed-origins:
+      - https://j14a204.p.ssafy.io
+      - http://localhost:5173
   frontend-url: ${FRONTEND_URL}
 
 jwt:
