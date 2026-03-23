@@ -28,14 +28,8 @@ const MainLayout = () => {
 /** /intro 라우트: intro 단계 → game 이동 감지 */
 const IntroRoute = () => {
   const phase = useGameStore((s) => s.phase);
-  const navigate = useNavigate();
 
-  useEffect(() => {
-    if (phase === 'playing') {
-      navigate('/game', { replace: true });
-    }
-  }, [phase, navigate]);
-
+  if (phase === 'playing') return <Navigate to="/game" replace />;
   if (phase !== 'intro') return <Navigate to="/" replace />;
   return <GameIntro />;
 };

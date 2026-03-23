@@ -48,7 +48,7 @@ export const EpisodePage = () => {
           <DialogueViewer
             dialogues={prologueDialogues}
             onComplete={completePrologue}
-            completeLabel="寃뚯엫 ?쒖옉!"
+            completeLabel="게임 시작!"
             completeVariant="complete"
           />
         </div>
@@ -65,7 +65,7 @@ export const EpisodePage = () => {
           <DialogueViewer
             dialogues={choiceResult.resultDialogues}
             onComplete={completeChoiceResult}
-            completeLabel="二쇱감 ?꾨즺!"
+            completeLabel="주차 완료!"
             completeVariant="complete"
           />
         </div>
@@ -107,7 +107,7 @@ export const EpisodePage = () => {
             key={`scene-${sceneIndex}`}
             dialogues={currentScene.dialogues}
             onComplete={handleSceneComplete}
-            completeLabel={sceneIndex < scenes.length - 1 ? '?ㅼ쓬' : '?좏깮?섍린'}
+            completeLabel={sceneIndex < scenes.length - 1 ? '다음' : '선택하기'}
             completeVariant={sceneIndex < scenes.length - 1 ? 'default' : 'choice'}
           />
         </div>
@@ -133,7 +133,7 @@ const LoadingScreen = () => (
   <div className="absolute inset-0 flex items-center justify-center bg-white/50">
     <div className="text-center space-y-3">
       <div className="w-10 h-10 border-2 border-seulgeum-blue border-t-transparent rounded-full animate-spin mx-auto" />
-      <p className="text-gray-500 text-sm">遺덈윭?ㅻ뒗 以?..</p>
+      <p className="text-gray-500 text-sm">불러오는 중...</p>
     </div>
   </div>
 );
@@ -146,7 +146,7 @@ const ErrorScreen = ({ message, onRetry }: { message: string; onRetry: () => voi
         onClick={onRetry}
         className="bg-seulgeum-blue text-white px-6 py-2.5 rounded-xl font-bold text-sm"
       >
-        ?ㅼ떆 ?쒕룄
+        다시 시도
       </button>
     </div>
   </div>
