@@ -584,8 +584,6 @@ POST /api/sessions/{sessionId}/episodes/{episodeId}/choices
 
 퀴즈 문항의 답안을 제출하고 정답 여부를 반환합니다.
 
-같은 문항을 여러 번 제출할 수 있습니다. 단, Redis에는 **첫 번째 제출만** 기록되며, 재시도 시에는 정답 여부만 반환하고 기록은 변경되지 않습니다. 첫 번째 제출에서 정답을 맞힌 경우 세이브 포인트 시 문항당 5만원이 지급됩니다.
-
 ```
 POST /api/sessions/{sessionId}/episodes/{episodeId}/quiz-answers
 ```
@@ -615,8 +613,7 @@ POST /api/sessions/{sessionId}/episodes/{episodeId}/quiz-answers
 | --- | --- | --- |
 | 400 | `INVALID_CHOICE_FOR_QUESTION` | 해당 문항 소속 보기가 아님 |
 | 403 | `FORBIDDEN` | 본인 세션이 아님 |
-| 404 | `QUESTION_NOT_FOUND` | 문항을 찾을 수 없음 |
-| 404 | `CHOICE_NOT_FOUND` | 보기를 찾을 수 없음 |
+| 409 | `ALREADY_ANSWERED` | 이미 제출한 퀴즈 |
 | 409 | `SESSION_NOT_ACTIVE` | 종료되었거나 포기한 세션 |
 
 ---
@@ -772,6 +769,77 @@ POST /api/sessions/{sessionId}/chat
 POST /api/sessions/{sessionId}/reports
 ```
 
+**Spring → FastAPI 내부 요청 바디**
+
+```json
+{
+  "sessionId": "2bda4962-1e23-43e5-ada0-1857a7aeecc6",
+  "finalBalance": 320000,
+  "storyChoices": [
+    {
+      "episodeKey": "episode-1w-earphone",
+      "episodeTitle": "이어폰 구매 유혹",
+      "selectedOption": "A",
+      "description": "20만원짜리 무선 이어폰을 바로 구매했다",
+      "balanceDelta": -200000,
+      "reportCategory": "IMPULSE"
+    }
+  ],
+  "quizSummary": {
+    "totalCount": 10,
+    "correctCount": 7,
+    "wrongQuestions": [
+      {
+        "questionText": "신용카드 리볼빙 서비스란 무엇인가?",
+        "correctAnswer": "일부 금액만 결제하고 나머지를 다음 달로 이월하는 서비스"
+      }
+    ]
+  }
+}
+```
+
+**내부 요청 필드 설명**
+
+| 필드 | 설명 |
+| --- | --- |
+| `sessionId` | 게임 세션 고유 ID |
+| `finalBalance` | 게임 종료 시 최종 잔액 |
+| `storyChoices` | 스토리 선택 이력 목록 |
+| `storyChoices[].reportCategory` | 보고서 분류 값. `IMPULSE`, `FRAUD`, `FINANCIAL`, `NONE` |
+| `quizSummary.totalCount` | 전체 퀴즈 수 |
+| `quizSummary.correctCount` | 맞힌 퀴즈 수 |
+| `quizSummary.wrongQuestions` | 오답 문항 목록 |
+| `quizSummary.wrongQuestions[].questionText` | 오답 문제 본문 |
+| `quizSummary.wrongQuestions[].correctAnswer` | 해당 문제 정답 |
+
+**`reportCategory` 값 설명**
+
+| 값 | 설명 |
+| --- | --- |
+| `IMPULSE` | 충동소비 선택 |
+| `FRAUD` | 금융사기 위협 상황 |
+| `FINANCIAL` | 올바른 금융 행동 |
+| `NONE` | 분류 없음 |
+
+**FastAPI → Spring 내부 응답 바디**
+
+```json
+{
+  "sessionId": "2bda4962-1e23-43e5-ada0-1857a7aeecc6",
+  "feedback": {
+    "FinKnow": "퀴즈 10문제 중 7문제를 맞혔습니다.",
+    "FinAct": "고정지출을 꼬박꼬박 납부하는 안정적인 금융 습관을 보여줬습니다.",
+    "FinImpulse": "충동구매 상황에서 2회 즉각 소비를 선택했습니다.",
+    "FinCheat": "스미싱 문자 상황에서 올바르게 대응했습니다.",
+    "FinAll": "전반적으로 안정적인 금융 생활을 영위하고 있습니다."
+  }
+}
+```
+
+> `endingGrade`는 FastAPI 응답에 포함되지 않습니다.
+> Spring Boot가 `finalBalance`만을 기준으로 `endingGrade`를 계산합니다.
+> 카운트 3종은 스토리 선택 이력을 기준으로 별도 집계하여 `diagnosis_reports`에 저장합니다.
+
 **응답 예시**
 
 ```json
@@ -817,6 +885,9 @@ GET /api/v1/reports
         "impulseCount": 2,
         "fraudCount": 0,
         "financialBehaviorCount": 4,
+        "feedback": {
+          "FinAll": "전반적으로 안정적인 금융 생활을 영위하고 있습니다."
+        },
         "createdAt": "2025-06-30T18:00:00"
       }
     ]
@@ -828,10 +899,12 @@ GET /api/v1/reports
 
 | 필드 | 설명 |
 | --- | --- |
-| `endingGrade` | 최종 등급. `S`, `A`, `B`, `F` 중 하나 |
-| `impulseCount` | 6개월 동안 충동소비 선택 횟수 |
-| `fraudCount` | 6개월 동안 사기 피해 선택 횟수 |
-| `financialBehaviorCount` | 6개월 동안 올바른 금융 행동 선택 횟수 |
+| `endingGrade` | 백엔드가 별도 계산하여 저장한 최종 등급. `S`, `A`, `B`, `F` 중 하나 |
+| `finalBalance` | 게임 종료 시 최종 잔액 |
+| `impulseCount` | 백엔드가 집계하여 저장한 충동소비 선택 횟수 |
+| `fraudCount` | 백엔드가 집계하여 저장한 사기 피해 선택 횟수 |
+| `financialBehaviorCount` | 백엔드가 집계하여 저장한 올바른 금융 행동 횟수 |
+| `feedback.FinAll` | AI가 생성한 종합 피드백 요약 |
 
 ---
 
@@ -855,8 +928,13 @@ GET /api/reports/{reportId}
     "impulseCount": 2,
     "fraudCount": 0,
     "financialBehaviorCount": 4,
-    "riskDetectionFeedback": "스미싱 상황에서 올바르게 대처했습니다.",
-    "overallFeedback": "6개월 동안 충동소비를 2번 했습니다. 앞으로 지출 전 한 번 더 생각하는 습관을 길러보세요.",
+    "feedback": {
+      "FinKnow": "퀴즈 10문제 중 7문제를 맞혔습니다.",
+      "FinAct": "고정지출을 꼬박꼬박 납부하는 안정적인 금융 습관을 보여줬습니다.",
+      "FinImpulse": "충동구매 상황에서 2회 즉각 소비를 선택했습니다.",
+      "FinCheat": "스미싱 문자 상황에서 올바르게 대응했습니다.",
+      "FinAll": "전반적으로 안정적인 금융 생활을 영위하고 있습니다."
+    },
     "createdAt": "2025-06-30T18:00:00"
   }
 }
@@ -866,8 +944,15 @@ GET /api/reports/{reportId}
 
 | 필드 | 설명 |
 | --- | --- |
-| `riskDetectionFeedback` | AI가 생성한 사기 탐지 관련 피드백 텍스트 |
-| `overallFeedback` | AI가 생성한 종합 피드백 텍스트 |
+| `endingGrade` | 백엔드가 별도 계산하여 저장한 최종 등급 |
+| `impulseCount` | 백엔드가 집계하여 저장한 충동소비 선택 횟수 |
+| `fraudCount` | 백엔드가 집계하여 저장한 사기 피해 선택 횟수 |
+| `financialBehaviorCount` | 백엔드가 집계하여 저장한 올바른 금융 행동 횟수 |
+| `feedback.FinKnow` | 금융 지식 퀴즈 결과 기반 피드백 |
+| `feedback.FinAct` | 금융 행동 전반에 대한 피드백 |
+| `feedback.FinImpulse` | 충동소비 성향 관련 피드백 |
+| `feedback.FinCheat` | 금융사기 대응 관련 피드백 |
+| `feedback.FinAll` | AI가 생성한 종합 피드백 |
 
 **에러**
 
@@ -894,11 +979,15 @@ GET /api/reports/dashboard
     "reports": [
       {
         "reportId": "report-uuid-1",
+        "sessionId": "session-uuid-1",
         "endingGrade": "B",
         "finalBalance": 520000,
         "impulseCount": 4,
         "fraudCount": 1,
         "financialBehaviorCount": 2,
+        "feedback": {
+          "FinAll": "충동소비 빈도가 높아 소비 전 점검이 필요합니다."
+        },
         "createdAt": "2025-03-30T18:00:00"
       }
     ]
@@ -907,3 +996,5 @@ GET /api/reports/dashboard
 ```
 
 > `reports`는 생성일 오름차순 정렬 (차트 렌더링 기준)
+>
+> 보고서 비교 API는 `endingGrade`, 카운트 3종, `feedback.FinAll`, `finalBalance`, `createdAt` 중심으로 최근 생성 보고서를 비교합니다.
