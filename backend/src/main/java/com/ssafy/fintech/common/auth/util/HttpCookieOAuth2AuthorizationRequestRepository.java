@@ -86,8 +86,7 @@ public class HttpCookieOAuth2AuthorizationRequestRepository
 				URI uri = new URI(referer);
 				int port = uri.getPort();
 				return uri.getScheme() + "://" + uri.getHost() + (port != -1 ? ":" + port : "");
-			} catch (URISyntaxException ignored) {
-			}
+			} catch (URISyntaxException ignored) {}
 		}
 		return null;
 	}

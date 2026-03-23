@@ -584,6 +584,8 @@ POST /api/sessions/{sessionId}/episodes/{episodeId}/choices
 
 퀴즈 문항의 답안을 제출하고 정답 여부를 반환합니다.
 
+같은 문항을 여러 번 제출할 수 있습니다. 단, Redis에는 **첫 번째 제출만** 기록되며, 재시도 시에는 정답 여부만 반환하고 기록은 변경되지 않습니다. 첫 번째 제출에서 정답을 맞힌 경우 세이브 포인트 시 문항당 5만원이 지급됩니다.
+
 ```
 POST /api/sessions/{sessionId}/episodes/{episodeId}/quiz-answers
 ```
@@ -613,7 +615,8 @@ POST /api/sessions/{sessionId}/episodes/{episodeId}/quiz-answers
 | --- | --- | --- |
 | 400 | `INVALID_CHOICE_FOR_QUESTION` | 해당 문항 소속 보기가 아님 |
 | 403 | `FORBIDDEN` | 본인 세션이 아님 |
-| 409 | `ALREADY_ANSWERED` | 이미 제출한 퀴즈 |
+| 404 | `QUESTION_NOT_FOUND` | 문항을 찾을 수 없음 |
+| 404 | `CHOICE_NOT_FOUND` | 보기를 찾을 수 없음 |
 | 409 | `SESSION_NOT_ACTIVE` | 종료되었거나 포기한 세션 |
 
 ---

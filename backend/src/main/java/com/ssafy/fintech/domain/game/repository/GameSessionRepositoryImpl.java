@@ -24,6 +24,11 @@ public class GameSessionRepositoryImpl implements GameSessionRepository {
 	}
 
 	@Override
+	public Optional<GameSession> findById(UUID sessionId) {
+		return gameSessionJpaRepository.findById(sessionId);
+	}
+
+	@Override
 	public Optional<GameSession> findInProgressByMemberId(UUID memberId) {
 		return gameSessionJpaRepository.findFirstByMemberIdAndStatus(memberId, GameSessionStatus.IN_PROGRESS);
 	}
