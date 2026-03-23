@@ -1,5 +1,8 @@
 package com.ssafy.fintech.common.config;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +21,6 @@ public class AppProperties {
 	@Getter
 	@Setter
 	public static class Cors {
-		private String allowedOrigins;
+		private List<String> allowedOrigins = new ArrayList<>();
 	}
 }

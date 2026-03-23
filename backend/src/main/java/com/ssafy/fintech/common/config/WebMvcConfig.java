@@ -26,7 +26,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
 	@Override
 	public void addCorsMappings(CorsRegistry registry) {
 		registry.addMapping("/**")
-			.allowedOrigins(appProperties.getCors().getAllowedOrigins())
+			.allowedOrigins(appProperties.getCors().getAllowedOrigins().toArray(new String[0]))
 			.allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
 			.allowedHeaders("*")
 			.allowCredentials(true)

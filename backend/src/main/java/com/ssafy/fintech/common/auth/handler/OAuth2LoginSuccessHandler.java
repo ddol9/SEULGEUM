@@ -1,6 +1,7 @@
 package com.ssafy.fintech.common.auth.handler;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,6 +14,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import com.ssafy.fintech.common.auth.config.JwtProperties;
 import com.ssafy.fintech.common.auth.model.CustomOAuth2User;
+import com.ssafy.fintech.common.auth.util.HttpCookieOAuth2AuthorizationRequestRepository;
 import com.ssafy.fintech.common.auth.util.JwtProvider;
 import com.ssafy.fintech.common.config.AppProperties;
 import com.ssafy.fintech.domain.auth.repository.AuthRedisRepository;
@@ -27,6 +29,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
 	private final JwtProperties jwtProperties;
 	private final AppProperties appProperties;
 	private final AuthRedisRepository authRedisRepository;
+	private final HttpCookieOAuth2AuthorizationRequestRepository cookieAuthorizationRequestRepository;
 
 	@Override
 	public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
@@ -40,12 +43,26 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
 		String authCode = UUID.randomUUID().toString();
 		authRedisRepository.saveAuthCode(authCode, memberId);
 
-		String redirectUrl = UriComponentsBuilder.fromUriString(appProperties.getFrontendUrl())
+		String baseUrl = resolveRedirectBaseUrl(request, response);
+
+		String redirectUrl = UriComponentsBuilder.fromUriString(baseUrl)
 			.path("/auth/callback/google")
 			.queryParam("code", authCode)
 			.build()
 			.toUriString();
 
 		getRedirectStrategy().sendRedirect(request, response, redirectUrl);
+	}
+
+	private String resolveRedirectBaseUrl(HttpServletRequest request, HttpServletResponse response) {
+		List<String> allowedOrigins = appProperties.getCors().getAllowedOrigins();
+
+		return cookieAuthorizationRequestRepository.getRedirectOrigin(request)
+			.filter(allowedOrigins::contains)
+			.map(origin -> {
+				cookieAuthorizationRequestRepository.deleteRedirectOriginCookie(response);
+				return origin;
+			})
+			.orElse(appProperties.getFrontendUrl());
 	}
 }

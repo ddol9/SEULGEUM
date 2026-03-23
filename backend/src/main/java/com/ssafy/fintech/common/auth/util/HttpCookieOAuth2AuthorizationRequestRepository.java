@@ -5,6 +5,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Optional;
@@ -22,11 +24,12 @@ public class HttpCookieOAuth2AuthorizationRequestRepository
 	implements AuthorizationRequestRepository<OAuth2AuthorizationRequest> {
 
 	public static final String COOKIE_NAME = "oauth2_auth_request";
+	public static final String REDIRECT_ORIGIN_COOKIE = "oauth2_redirect_origin";
 	private static final int MAX_AGE_SECONDS = 180;
 
 	@Override
 	public OAuth2AuthorizationRequest loadAuthorizationRequest(HttpServletRequest request) {
-		return getCookieValue(request)
+		return getCookieValue(request, COOKIE_NAME)
 			.map(this::deserialize)
 			.orElse(null);
 	}
@@ -35,37 +38,73 @@ public class HttpCookieOAuth2AuthorizationRequestRepository
 	public void saveAuthorizationRequest(OAuth2AuthorizationRequest authorizationRequest,
 		HttpServletRequest request, HttpServletResponse response) {
 		if (authorizationRequest == null) {
-			deleteCookie(response);
+			deleteCookie(response, COOKIE_NAME);
+			deleteCookie(response, REDIRECT_ORIGIN_COOKIE);
 			return;
 		}
+
 		Cookie cookie = new Cookie(COOKIE_NAME, serialize(authorizationRequest));
 		cookie.setPath("/");
 		cookie.setHttpOnly(true);
 		cookie.setMaxAge(MAX_AGE_SECONDS);
 		response.addCookie(cookie);
+
+		String origin = extractOrigin(request);
+		if (origin != null) {
+			Cookie originCookie = new Cookie(REDIRECT_ORIGIN_COOKIE, origin);
+			originCookie.setPath("/");
+			originCookie.setHttpOnly(true);
+			originCookie.setMaxAge(MAX_AGE_SECONDS);
+			response.addCookie(originCookie);
+		}
 	}
 
 	@Override
 	public OAuth2AuthorizationRequest removeAuthorizationRequest(HttpServletRequest request,
 		HttpServletResponse response) {
 		OAuth2AuthorizationRequest authRequest = loadAuthorizationRequest(request);
-		deleteCookie(response);
+		deleteCookie(response, COOKIE_NAME);
 		return authRequest;
 	}
 
-	private Optional<String> getCookieValue(HttpServletRequest request) {
+	public Optional<String> getRedirectOrigin(HttpServletRequest request) {
+		return getCookieValue(request, REDIRECT_ORIGIN_COOKIE);
+	}
+
+	public void deleteRedirectOriginCookie(HttpServletResponse response) {
+		deleteCookie(response, REDIRECT_ORIGIN_COOKIE);
+	}
+
+	private String extractOrigin(HttpServletRequest request) {
+		String origin = request.getHeader("Origin");
+		if (origin != null) {
+			return origin;
+		}
+		String referer = request.getHeader("Referer");
+		if (referer != null) {
+			try {
+				URI uri = new URI(referer);
+				int port = uri.getPort();
+				return uri.getScheme() + "://" + uri.getHost() + (port != -1 ? ":" + port : "");
+			} catch (URISyntaxException ignored) {
+			}
+		}
+		return null;
+	}
+
+	private Optional<String> getCookieValue(HttpServletRequest request, String cookieName) {
 		Cookie[] cookies = request.getCookies();
 		if (cookies == null) {
 			return Optional.empty();
 		}
 		return Arrays.stream(cookies)
-			.filter(c -> COOKIE_NAME.equals(c.getName()))
+			.filter(c -> cookieName.equals(c.getName()))
 			.map(Cookie::getValue)
 			.findFirst();
 	}
 
-	private void deleteCookie(HttpServletResponse response) {
-		Cookie cookie = new Cookie(COOKIE_NAME, "");
+	private void deleteCookie(HttpServletResponse response, String cookieName) {
+		Cookie cookie = new Cookie(cookieName, "");
 		cookie.setPath("/");
 		cookie.setMaxAge(0);
 		response.addCookie(cookie);
