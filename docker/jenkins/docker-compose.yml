@@ -10,6 +10,8 @@ services:
       - jenkins_home:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
       - /home/ubuntu/S14P21A204:/home/ubuntu/S14P21A204
+      - /home/ubuntu/.git-credentials:/home/ubuntu/.git-credentials
+      - /home/ubuntu/.gitconfig:/home/ubuntu/.gitconfig  
 
 volumes:
   jenkins_home:
