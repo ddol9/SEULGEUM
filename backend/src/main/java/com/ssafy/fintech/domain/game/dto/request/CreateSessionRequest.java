@@ -1,0 +1,12 @@
+package com.ssafy.fintech.domain.game.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record CreateSessionRequest(
+	@NotBlank(message = "닉네임을 입력해주세요.") @Size(max = 100, message = "닉네임은 100자 이하로 입력해주세요.")
+	String nickname,
+
+	@NotBlank(message = "성별을 입력해주세요.")
+	String gender) {
+}

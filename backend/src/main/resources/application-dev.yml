@@ -1,0 +1,56 @@
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  session:
+    store-type: none
+
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;MODE=MySQL
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: true
+        default_batch_fetch_size: 100
+    defer-datasource-initialization: true
+
+  sql:
+    init:
+      mode: always
+
+server:
+  servlet:
+    session:
+      cookie:
+        path: /
+
+app:
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+  frontend-url: ${FRONTEND_URL:http://localhost:3147}
+
+jwt:
+  access:
+    secret: ${JWT_ACCESS_SECRET}
+    expiration: 1800000
+  refresh:
+    secret: ${JWT_REFRESH_SECRET}
+    expiration: 604800000
+  cookie:
+    secure: false
+    same-site: Lax
