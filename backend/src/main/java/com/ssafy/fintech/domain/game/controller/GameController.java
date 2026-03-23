@@ -21,7 +21,7 @@ import com.ssafy.fintech.domain.game.service.GameService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/v1/sessions")
+@RequestMapping("/sessions")
 @RequiredArgsConstructor
 public class GameController implements GameControllerDocs {
 
