@@ -35,6 +35,15 @@ export async function exchangeAuthCode(code: string): Promise<ApiLoginResponse> 
   });
 }
 
+/**
+ * 1-2. 로그아웃
+ * POST /auth/logout
+ * 서버에서 Redis의 Refresh Token 삭제 및 HttpOnly Cookie 만료 처리
+ */
+export async function logoutUser(): Promise<void> {
+  await apiFetch<Record<string, never>>('/auth/logout', { method: 'POST' });
+}
+
 // ──────────────────────────────────────────────────────────
 // 2. 세션
 // ──────────────────────────────────────────────────────────

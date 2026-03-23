@@ -7,7 +7,7 @@ import type { Choice } from '@/types/game';
 
 interface ChoiceListProps {
   choices: Choice[];
-  onSelect: (choiceId: number) => void;
+  onSelect: (choiceId: string) => void;
   disabled?: boolean;
 }
 
@@ -30,7 +30,7 @@ export const ChoiceList = ({ choices, onSelect, disabled = false }: ChoiceListPr
 
 interface ChoiceButtonProps {
   choice: Choice;
-  onSelect: (choiceId: number) => void;
+  onSelect: (choiceId: string) => void;
   disabled: boolean;
 }
 
@@ -48,7 +48,7 @@ const ChoiceButton = ({ choice, onSelect, disabled }: ChoiceButtonProps) => {
         group
       "
     >
-      <p className="text-white font-bold text-base">{choice.label}</p>
+      <p className="text-white font-bold text-base">{choice.displayCost}</p>
       <p className="text-white/70 text-sm mt-1 leading-relaxed">{choice.description}</p>
     </button>
   );

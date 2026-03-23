@@ -37,9 +37,6 @@ export const Home = ({ onLoginClick, onNewGame, onResumeGame }: HomeProps) => {
                 >
                   지금 시작하기
                 </button>
-                <button className="bg-white text-gray-800 border border-gray-200 text-xl font-bold px-10 py-4 rounded-2xl hover:bg-gray-50 transition-all shadow-sm">
-                  소개 보기
-                </button>
               </>
             ) : (
               <>

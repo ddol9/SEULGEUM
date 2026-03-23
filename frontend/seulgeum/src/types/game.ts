@@ -74,6 +74,9 @@ export interface ApiChoice {
   description: string;
 }
 
+/** ChoiceList 컴포넌트용 타입 alias */
+export type Choice = ApiChoice;
+
 /** STORY 에피소드 응답 */
 export interface ApiStoryResult {
   episodeId: string;
