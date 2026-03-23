@@ -1,0 +1,9 @@
+package com.ssafy.fintech.domain.accountbook.repository;
+
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.ssafy.fintech.domain.accountbook.entity.AccountBookEntry;
+
+interface AccountBookEntryJpaRepository extends JpaRepository<AccountBookEntry, UUID> {}

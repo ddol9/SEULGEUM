@@ -8,5 +8,7 @@ import com.ssafy.fintech.domain.game.entity.GameSession;
 public interface GameSessionRepository {
 	GameSession save(GameSession gameSession);
 
+	Optional<GameSession> findById(UUID sessionId);
+
 	Optional<GameSession> findInProgressByMemberId(UUID memberId);
 }
