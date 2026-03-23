@@ -28,7 +28,6 @@ export const GamePlay = () => {
       return <LearningPage />;
 
     case 'week-complete':
-    case 'month-complete':
       return <WeekCompletePage />;
 
     default:

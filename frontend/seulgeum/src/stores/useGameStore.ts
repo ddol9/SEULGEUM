@@ -196,51 +196,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
   },
 
   resumeGame: async () => {
-    const { useAuthStore } = await import('@/stores/useAuthStore');
-    const { sessionInfo } = useAuthStore.getState();
-    if (!sessionInfo) return;
-    const { sessionId, nextMonth, nextWeek } = sessionInfo;
-    set({
-      sessionId,
-      month: nextMonth,
-      week: nextWeek,
-      phase: 'playing',
-      prologueDialogues: [],
-      currentEpisode: null,
-      choiceResult: null,
-      pendingBalance: null,
-      currentQuiz: null,
-      quizSummary: null,
-      currentSeminar: null,
-      nextMonth: null,
-      nextWeek: null,
-    });
-    await get().loadEpisode(nextMonth, nextWeek);
-  },
-
-  // ?? ?꾨·濡쒓렇 ?????????????????????????????????????????????
-
-  completePrologue: async () => {
-    await get().loadEpisode(1, 1);
-  },
-
-  // ?? ?먰뵾?뚮뱶 濡쒕뱶 ????????????????????????????????????????
-
-  loadEpisode: async (month: number, week: number) => {
-    const { sessionId } = get();
-    if (!sessionId) return;
-    set({
-      isLoading: true,
-      error: null,
-      month,
-      week,
-      currentEpisode: null,
-      choiceResult: null,
-      pendingBalance: null,
-      currentQuiz: null,
-      quizSummary: null,
-      currentSeminar: null,
-    });
+    set({ isLoading: true, error: null });
     try {
       const resp = await gameService.getActiveSession();
       if (!resp.session) {
@@ -252,6 +208,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
         sessionId,
         month: nextMonth,
         week: nextWeek,
+        balance: 0,
         phase: 'playing',
         prologueDialogues: [],
         currentEpisode: null,
@@ -262,6 +219,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
         currentSeminar: null,
         nextMonth: null,
         nextWeek: null,
+        isLoading: false,
       });
       await get().loadEpisode(nextMonth, nextWeek);
     } catch (e) {
@@ -276,6 +234,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
   },
 
   // ?? ?먰뵾?뚮뱶 濡쒕뱶 ????????????????????????????????????????
+
 
   loadEpisode: async (month: number, week: number) => {
     const { sessionId } = get();
