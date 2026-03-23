@@ -390,6 +390,10 @@ public class MemberService {
 - `{Domain}ControllerDocs.java`: Swagger 어노테이션 (`@Tag`, `@Operation`, `@ApiResponses` 등) 정의
 - `{Domain}Controller.java`: 비즈니스 로직에만 집중 (`@RestController`, `@GetMapping` 등)
 
+**추가 규칙**:
+- `@Login`으로 주입받는 인증 사용자 식별자는 클라이언트 요청 파라미터가 아니므로, Swagger 노출 방지를 위해 반드시 `@Parameter(hidden = true)`를 함께 선언합니다.
+- 즉 `@Login UUID memberId` ❌, `@Parameter(hidden = true) @Login UUID memberId` ✅
+
 **구현 예시**:
 
 **1. Docs Interface**
@@ -402,7 +406,7 @@ public interface MemberControllerDocs {
       @ApiResponse(responseCode = "200", description = "회원 정보 조회 성공"),
       @ApiResponse(responseCode = "401", description = "인증 실패")
   })
-  ResponseEntity<Response<MemberDto>> getMyProfile(@Parameter(hidden = true) UUID memberId);
+  ResponseEntity<Response<MemberDto>> getMyProfile(@Parameter(hidden = true) @Login UUID memberId);
 }
 ```
 
