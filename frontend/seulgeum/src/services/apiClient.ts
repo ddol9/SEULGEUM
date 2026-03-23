@@ -5,7 +5,7 @@
  * 401 응답 시 /auth/reissue 로 자동 재발급 후 원래 요청 재시도.
  */
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://j14a204.p.ssafy.io:8080/api/v1';
 
 export class ApiException extends Error {
   readonly code: string;
