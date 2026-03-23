@@ -59,35 +59,58 @@ public class DiagnosisReport extends BaseEntity {
 	@Column(name = "financial_behavior_count", nullable = false)
 	private int financialBehaviorCount;
 
-	@Column(name = "risk_detection_feedback", columnDefinition = "TEXT")
-	private String riskDetectionFeedback;
+	@Column(name = "fin_know_feedback", columnDefinition = "TEXT")
+	private String finKnowFeedback;
 
-	@Column(name = "overall_feedback", columnDefinition = "TEXT")
-	private String overallFeedback;
+	@Column(name = "fin_act_feedback", columnDefinition = "TEXT")
+	private String finActFeedback;
+
+	@Column(name = "fin_impulse_feedback", columnDefinition = "TEXT")
+	private String finImpulseFeedback;
+
+	@Column(name = "fin_cheat_feedback", columnDefinition = "TEXT")
+	private String finCheatFeedback;
+
+	@Column(name = "fin_all_feedback", columnDefinition = "TEXT")
+	private String finAllFeedback;
 
 	@Builder
 	private DiagnosisReport(
-		UUID gameSessionId,
+		UUID sessionId,
 		EndingGrade endingGrade,
 		int finalBalance,
 		int impulseCount,
 		int fraudCount,
 		int financialBehaviorCount,
-		String riskDetectionFeedback,
-		String overallFeedback) {
-		this.sessionId = Objects.requireNonNull(gameSessionId, "gameSessionId must not be null");
+		String finKnowFeedback,
+		String finActFeedback,
+		String finImpulseFeedback,
+		String finCheatFeedback,
+		String finAllFeedback) {
+		this.sessionId = Objects.requireNonNull(sessionId, "sessionId must not be null");
 		this.endingGrade = Objects.requireNonNull(endingGrade, "endingGrade must not be null");
 		this.finalBalance = finalBalance;
 		this.impulseCount = validateCount(impulseCount, "impulseCount");
 		this.fraudCount = validateCount(fraudCount, "fraudCount");
 		this.financialBehaviorCount = validateCount(financialBehaviorCount, "financialBehaviorCount");
-		this.riskDetectionFeedback = normalizeOptionalText(riskDetectionFeedback);
-		this.overallFeedback = normalizeOptionalText(overallFeedback);
+		this.finKnowFeedback = normalizeOptionalText(finKnowFeedback);
+		this.finActFeedback = normalizeOptionalText(finActFeedback);
+		this.finImpulseFeedback = normalizeOptionalText(finImpulseFeedback);
+		this.finCheatFeedback = normalizeOptionalText(finCheatFeedback);
+		this.finAllFeedback = normalizeOptionalText(finAllFeedback);
 	}
 
-	public void changeFeedback(String riskDetectionFeedback, String overallFeedback) {
-		this.riskDetectionFeedback = normalizeOptionalText(riskDetectionFeedback);
-		this.overallFeedback = normalizeOptionalText(overallFeedback);
+	public void changeFeedback(
+		String finKnowFeedback,
+		String finActFeedback,
+		String finImpulseFeedback,
+		String finCheatFeedback,
+		String finAllFeedback) {
+		this.finKnowFeedback = normalizeOptionalText(finKnowFeedback);
+		this.finActFeedback = normalizeOptionalText(finActFeedback);
+		this.finImpulseFeedback = normalizeOptionalText(finImpulseFeedback);
+		this.finCheatFeedback = normalizeOptionalText(finCheatFeedback);
+		this.finAllFeedback = normalizeOptionalText(finAllFeedback);
 	}
 
 	private static int validateCount(int value, String fieldName) {
@@ -101,6 +124,7 @@ public class DiagnosisReport extends BaseEntity {
 		if (value == null) {
 			return null;
 		}
+
 		String normalized = value.trim();
 		return normalized.isEmpty() ? null : normalized;
 	}

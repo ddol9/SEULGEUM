@@ -231,15 +231,21 @@
 |------|------|------|
 | `id` | BINARY(16) PK | UUID |
 | `session_id` | BINARY(16) FK | game_sessions.id |
-| `ending_grade` | VARCHAR(5) | `S`, `A`, `B`, `F` |
+| `ending_grade` | VARCHAR(5) | `final_balance` 기준으로 백엔드가 계산하여 저장하는 최종 등급. `S`, `A`, `B`, `F` |
 | `final_balance` | INT | 게임 종료 시 최종 잔액 |
-| `impulse_count` | INT | 충동소비 선택 횟수 |
-| `fraud_count` | INT | 사기 피해 선택 횟수 |
-| `financial_behavior_count` | INT | 올바른 금융 행동 횟수 |
-| `risk_detection_feedback` | TEXT NULL | AI 생성 사기 탐지 피드백 |
-| `overall_feedback` | TEXT NULL | AI 생성 종합 피드백 |
+| `impulse_count` | INT | 백엔드가 집계하여 저장하는 충동소비 선택 횟수 |
+| `fraud_count` | INT | 백엔드가 집계하여 저장하는 사기 피해 선택 횟수 |
+| `financial_behavior_count` | INT | 백엔드가 집계하여 저장하는 올바른 금융 행동 횟수 |
+| `fin_know_feedback` | TEXT NULL | AI 생성 금융 지식 피드백 |
+| `fin_act_feedback` | TEXT NULL | AI 생성 금융 행동 피드백 |
+| `fin_impulse_feedback` | TEXT NULL | AI 생성 충동소비 피드백 |
+| `fin_cheat_feedback` | TEXT NULL | AI 생성 금융사기 대응 피드백 |
+| `fin_all_feedback` | TEXT NULL | AI 생성 종합 피드백 |
 | `created_at` | DATETIME | |
 | `updated_at` | DATETIME | |
+
+> `ending_grade`는 FastAPI 응답값이 아니라 `final_balance` 기준 백엔드 계산 결과를 저장합니다.
+> `impulse_count`, `fraud_count`, `financial_behavior_count`도 FastAPI 응답값이 아니라 백엔드 집계 결과를 저장합니다.
 
 ---
 
