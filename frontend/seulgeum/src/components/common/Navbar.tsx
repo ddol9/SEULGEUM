@@ -1,4 +1,5 @@
 import { useAuthStore } from '@/stores/useAuthStore';
+import { logoutUser } from '@/services/gameService';
 
 interface NavbarProps {
   currentTab: 'home' | 'report';
@@ -50,7 +51,12 @@ export const Navbar = ({ currentTab, onTabChange, onOpenLogin }: NavbarProps) =>
                   <span className="text-seulgeum-blue">{user?.name || '사용자'}</span> 님
                 </span>
                 <button 
-                  onClick={() => { if(confirm('로그아웃 하시겠어요?')) logout(); }}
+                  onClick={async () => {
+                    if (confirm('로그아웃 하시겠어요?')) {
+                      try { await logoutUser(); } catch { /* 서버 오류여도 로컬 상태는 초기화 */ }
+                      logout();
+                    }
+                  }}
                   className="text-sm text-gray-400 hover:text-gray-600 underline"
                 >
                   로그아웃

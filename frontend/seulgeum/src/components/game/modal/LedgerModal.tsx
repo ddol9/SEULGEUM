@@ -11,9 +11,9 @@ interface LedgerModalProps {
 }
 
 export const LedgerModal = ({ onClose }: LedgerModalProps) => {
-  const { month, week, totalSavings } = useGameStore();
-  const formatted = new Intl.NumberFormat('ko-KR').format(Math.abs(totalSavings));
-  const isPositive = totalSavings >= 0;
+  const { month, week, balance } = useGameStore();
+  const formatted = new Intl.NumberFormat('ko-KR').format(Math.abs(balance));
+  const isPositive = balance >= 0;
 
   return (
     <Modal title="📒 가계부" onClose={onClose} size="md">
@@ -50,11 +50,11 @@ export const LedgerModal = ({ onClose }: LedgerModalProps) => {
             amount={-800000}
             type="expense"
           />
-          {totalSavings < 0 && (
+          {balance < 0 && (
             <LedgerRow
               icon={<TrendingDown size={16} className="text-orange-400" />}
               label="소비 지출"
-              amount={totalSavings - (-800000)}
+              amount={balance - (-800000)}
               type="expense"
             />
           )}
