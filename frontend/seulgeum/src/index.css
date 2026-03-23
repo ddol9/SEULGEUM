@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+@theme {
+  --color-seulgeum-blue: #3B82F6;
+  --color-seulgeum-bg: #F4F7FF;
+  
+  --font-pretendard: "Pretendard", sans-serif;
+
+  /* v4에서는 별도의 keyframes 정의 없이 기본 animate-fade-in 등을 활용하거나 
+     아래처럼 커스텀을 추가할 수 있다. */
+}
+
+@layer base {
+  body {
+    @apply font-pretendard bg-white text-gray-900;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+  }
+}
+
+/* test.html의 fade-in을 클래스로 유지하고 싶을 때 */
+.section-fade-in {
+  @apply animate-in fade-in slide-in-from-bottom-2 duration-500 ease-out;
+}
