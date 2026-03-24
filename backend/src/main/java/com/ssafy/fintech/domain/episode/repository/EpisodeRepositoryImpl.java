@@ -14,15 +14,15 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class EpisodeRepositoryImpl implements EpisodeRepository {
 
-	private final EpisodeJpaRepository jpaRepository;
+	private final EpisodeJpaRepository episodeJpaRepository;
 
 	@Override
 	public Optional<Episode> findById(UUID id) {
-		return jpaRepository.findById(id);
+		return episodeJpaRepository.findById(id);
 	}
 
 	@Override
 	public List<Episode> findByMonthAndWeek(int month, int week) {
-		return jpaRepository.findByMonthAndWeek(month, week);
+		return episodeJpaRepository.findByMonthAndWeek(month, week);
 	}
 }

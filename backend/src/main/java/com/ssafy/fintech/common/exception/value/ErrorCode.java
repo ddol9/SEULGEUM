@@ -47,6 +47,12 @@ public enum ErrorCode {
 	CHOICE_NOT_FOUND(HttpStatus.NOT_FOUND.value(), "CHOICE_NOT_FOUND", "선택지를 찾을 수 없습니다."),
 	ALREADY_ANSWERED(HttpStatus.CONFLICT.value(), "ALREADY_ANSWERED", "이미 선택한 에피소드입니다."),
 	INVALID_CHOICE_FOR_EPISODE(HttpStatus.BAD_REQUEST.value(), "INVALID_CHOICE_FOR_EPISODE", "해당 에피소드의 선택지가 아닙니다."),
+	EPISODE_TYPE_MISMATCH(HttpStatus.BAD_REQUEST.value(), "EPISODE_TYPE_MISMATCH", "퀴즈 에피소드가 아닙니다."),
+
+	// quiz
+	QUESTION_NOT_FOUND(HttpStatus.NOT_FOUND.value(), "QUESTION_NOT_FOUND", "존재하지 않는 문항입니다."),
+	QUESTION_NOT_IN_EPISODE(HttpStatus.BAD_REQUEST.value(), "QUESTION_NOT_IN_EPISODE", "해당 에피소드에 속하지 않는 문항입니다."),
+	INVALID_CHOICE_FOR_QUESTION(HttpStatus.BAD_REQUEST.value(), "INVALID_CHOICE_FOR_QUESTION", "해당 문항에 속하지 않는 보기입니다."),
 
 	// system
 	INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST.value(), "INVALID_INPUT_VALUE", "잘못된 값의 파라미터입니다."),
