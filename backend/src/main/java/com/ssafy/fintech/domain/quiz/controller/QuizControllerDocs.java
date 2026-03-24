@@ -33,9 +33,10 @@ public interface QuizControllerDocs {
 		@ApiResponse(responseCode = "200", description = "퀴즈 정답 제출 성공", content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
 			{
 			  "status": 200,
-			  "message": "퀴즈 정답 제출 성공",
+			  "message": "퀴즈 답안 여부 채점 성공",
 			  "data": {
-			    "isCorrect": true
+			    "isCorrect": true,
+			    "description": "돈은 물건을 사기 위해 사용해요. 음식, 옷, 필요한 물건을 살 수 있어요."
 			  }
 			}
 			"""))),

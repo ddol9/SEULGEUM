@@ -88,6 +88,7 @@ class QuizServiceImplTest {
 
 			// then
 			assertThat(response.isCorrect()).isTrue();
+			assertThat(response.description()).isEqualTo("테스트 설명");
 			then(quizCacheService).should().cacheQuizAnswer(sessionId, questionId, choiceId, true);
 		}
 
@@ -110,6 +111,7 @@ class QuizServiceImplTest {
 
 			// then
 			assertThat(response.isCorrect()).isFalse();
+			assertThat(response.description()).isEqualTo("테스트 설명");
 			then(quizCacheService).should().cacheQuizAnswer(sessionId, questionId, choiceId, false);
 		}
 	}
