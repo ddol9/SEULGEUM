@@ -38,6 +38,6 @@ public class QuizController implements QuizControllerDocs {
 		@RequestBody @Valid
 		QuizAnswerRequest request) {
 		QuizAnswerResponse response = quizService.submitQuizAnswer(memberId, sessionId, episodeId, request);
-		return Response.ok("퀴즈 정답 제출 성공", response);
+		return Response.ok("퀴즈 답안 여부 채점 성공", response);
 	}
 }
