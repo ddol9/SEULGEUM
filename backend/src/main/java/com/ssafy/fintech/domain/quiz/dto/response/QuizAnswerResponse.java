@@ -1,5 +1,6 @@
 package com.ssafy.fintech.domain.quiz.dto.response;
 
 public record QuizAnswerResponse(
-	boolean isCorrect) {
+	boolean isCorrect,
+	String description) {
 }

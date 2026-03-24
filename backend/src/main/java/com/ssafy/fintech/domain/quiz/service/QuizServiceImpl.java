@@ -86,7 +86,7 @@ public class QuizServiceImpl implements QuizService {
 		// 10. 첫 제출이면 Redis 저장 (재시도 시 캐시 스킵, 정답 여부만 반환)
 		quizCacheService.cacheQuizAnswer(sessionId, request.questionId(), request.choiceId(), choice.isCorrect());
 
-		// 11. choice.isCorrect() 반환
-		return new QuizAnswerResponse(choice.isCorrect());
+		// 11. choice.isCorrect() 및 explanation 반환
+		return new QuizAnswerResponse(choice.isCorrect(), question.getExplanation());
 	}
 }
