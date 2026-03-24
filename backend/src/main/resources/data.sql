@@ -759,3 +759,45 @@ INSERT INTO quiz_choices (id, question_id, choice_text, is_correct, created_at, 
 (RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=4), '그냥 믿는다',                FALSE, NOW(), NOW()),
 (RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=4), '부모님이나 어른에게 말한다', TRUE,  NOW(), NOW()),
 (RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=4), '바로 돈을 보낸다',           FALSE, NOW(), NOW());
+
+
+-- ============================================================
+-- 10. 프롤로그 에피소드 (month=1, week=0)
+-- ============================================================
+INSERT INTO episodes (id, episode_key, episode_month, episode_week, title, episode_type, created_at, updated_at) VALUES
+(RANDOM_UUID(), 'episode-1m-0w-prologue', 1, 0, '프롤로그', 'PROLOGUE', NOW(), NOW());
+
+INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, bgm_key, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-1m-0w-prologue'), 'scene-1', 1, 'bg-room-morning', 'bgm-daily',  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-1m-0w-prologue'), 'scene-2', 2, 'bg-room-morning', 'bgm-daily',  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-1m-0w-prologue'), 'scene-3', 3, 'bg-room-morning', 'bgm-tense',  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-1m-0w-prologue'), 'scene-4', 4, 'bg-room-morning', 'bgm-tense',  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-1m-0w-prologue'), 'scene-5', 5, 'bg-room-morning', 'bgm-daily',  NOW(), NOW());
+
+INSERT INTO dialogues (id, episode_asset_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
+-- 씬1: 출근 준비 전 자기소개
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-1'), 1, 'ME', '내 이름은 {nickname}.', 'char-me', 'neutral', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-1'), 2, 'ME', '지금 회사에서 일하고 있다.', 'char-me', 'neutral', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-1'), 3, 'ME', '월급은 180만 원.', 'char-me', 'neutral', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-1'), 4, 'ME', '고정 지출이 120만 원 정도 나가고…', 'char-me', 'thinking', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-1'), 5, 'ME', '남는 돈은 60만 원.', 'char-me', 'neutral', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-1'), 6, 'ME', '그래서 한 달에 60만 원씩 모을 수 있다.', 'char-me', 'happy', NULL, NOW(), NOW()),
+-- 씬2: 집에서 작업 중
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-2'), 1, 'ME', '오늘 할 일 많네...', 'char-me', 'tired', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-2'), 2, 'ME', '빨리 끝내야 하는데.', 'char-me', 'tired', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-2'), 3, 'ME', '어—?!', 'char-me', 'surprised', 'sfx-spill', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-2'), 4, 'ME', '아… 망했다.', 'char-me', 'panic', NULL, NOW(), NOW()),
+-- 씬3: 노트북 고장
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-3'), 1, 'ME', '전원이 안 켜지는데…?', 'char-me', 'worried', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-3'), 2, 'ME', '이거 완전히 고장 난 것 같은데…', 'char-me', 'worried', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-3'), 3, 'ME', '수리도 힘들 것 같은데…', 'char-me', 'sad', NULL, NOW(), NOW()),
+-- 씬4: 가격 검색
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-4'), 1, 'ME', '노트북 가격이… 300만 원?', 'char-me', 'surprised', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-4'), 2, 'ME', '생각보다 너무 비싼데…', 'char-me', 'worried', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-4'), 3, 'ME', '지금 당장 살 수 있는 돈은 없고…', 'char-me', 'sad', NULL, NOW(), NOW()),
+-- 씬5: 목표 설정
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-5'), 1, 'ME', '한 달에 60만 원씩 모으면…', 'char-me', 'thinking', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-5'), 2, 'ME', '5개월이면 300만 원이다.', 'char-me', 'thinking', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-5'), 3, 'ME', '쉽지는 않겠지만…', 'char-me', 'thinking', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-5'), 4, 'ME', '새 노트북을 사려면 어쩔 수 없지.', 'char-me', 'determined', NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-5'), 5, 'ME', '목표는 300만 원 모으기다!!', 'char-me', 'determined', NULL, NOW(), NOW());

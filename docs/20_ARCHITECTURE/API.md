@@ -402,6 +402,8 @@ POST /api/v1/sessions
 
 `month`, `week`에 해당하는 에피소드 데이터를 반환합니다.
 
+> `month=1, week=0`이면 **PROLOGUE**, 그 외 `week=0`이면 **QUIZ**, `week=1~3`이면 **STORY**, `week=4`이면 **SEMINAR**를 반환합니다.
+
 ```
 GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
 ```
@@ -418,6 +420,41 @@ GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
 | --- | --- | --- | --- |
 | `month` | Integer | 필수 | 월 (1~6) |
 | `week` | Integer | 필수 | 주차 (0~4) |
+
+**응답 예시 — PROLOGUE**
+
+```json
+{
+  "status": 200,
+  "message": "에피소드 조회 성공",
+  "data": {
+    "type": "PROLOGUE",
+    "result": {
+      "episodeId": "ep-uuid",
+      "title": "금융 생활을 시작하는 나",
+      "scenes": [
+        {
+          "sceneOrder": 1,
+          "backgroundKey": "office_day",
+          "bgmKey": "bgm_intro",
+          "dialogues": [
+            {
+              "dialogueOrder": 1,
+              "speaker": "ME",
+              "talk": "안녕하세요, 저는 김싸피예요.",
+              "characterKey": "me_default",
+              "emotion": "neutral",
+              "sfxKey": null
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+```
+
+> `talk` 필드의 `{nickname}` 플레이스홀더는 세션 닉네임으로 치환되어 반환됩니다. 선택지(choices)는 없습니다.
 
 **응답 예시 — STORY**
 
@@ -437,7 +474,7 @@ GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
           "bgmKey": "bgm_home_morning",
           "dialogues": [
             {
-              "dialogueIndex": 1,
+              "dialogueOrder": 1,
               "speaker": "ME",
               "talk": "출근하다가 스마트워치 광고를 봤어.",
               "characterKey": "me_default",
@@ -480,7 +517,6 @@ GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
           "questionId": "q-uuid",
           "questionOrder": 1,
           "questionText": "스미싱 문자를 받았을 때 올바른 행동은?",
-          "description": "해설",
           "choices": [
             { "choiceId": "c-uuid-a", "choiceText": "링크를 클릭한다." },
             { "choiceId": "c-uuid-b", "choiceText": "문자를 삭제한다." }
@@ -492,7 +528,7 @@ GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
 }
 ```
 
-**응답 예시 — SEMINAR** *(내용 확정 뒤 수정 예정)*
+**응답 예시 — SEMINAR**
 
 ```json
 {

@@ -3,7 +3,9 @@ package com.ssafy.fintech.domain.episode.service;
 import static com.ssafy.fintech.common.exception.value.ErrorCode.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,16 +13,35 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ssafy.fintech.common.exception.BusinessException;
 import com.ssafy.fintech.domain.episode.dto.request.StoryChoiceRequest;
 import com.ssafy.fintech.domain.episode.dto.response.ChoiceResultResponse;
+import com.ssafy.fintech.domain.episode.dto.response.EpisodeResponse;
+import com.ssafy.fintech.domain.episode.dto.response.PrologueEpisodeResult;
+import com.ssafy.fintech.domain.episode.dto.response.QuizChoiceDto;
+import com.ssafy.fintech.domain.episode.dto.response.QuizEpisodeResult;
+import com.ssafy.fintech.domain.episode.dto.response.QuizQuestionDto;
+import com.ssafy.fintech.domain.episode.dto.response.SceneDto;
+import com.ssafy.fintech.domain.episode.dto.response.SeminarEpisodeResult;
+import com.ssafy.fintech.domain.episode.dto.response.StoryChoiceDto;
+import com.ssafy.fintech.domain.episode.dto.response.StoryEpisodeResult;
 import com.ssafy.fintech.domain.episode.entity.ChoiceResultDialogue;
+import com.ssafy.fintech.domain.episode.entity.Dialogue;
 import com.ssafy.fintech.domain.episode.entity.Episode;
+import com.ssafy.fintech.domain.episode.entity.EpisodeAsset;
 import com.ssafy.fintech.domain.episode.entity.StoryChoiceOption;
 import com.ssafy.fintech.domain.episode.entity.enums.EpisodeType;
 import com.ssafy.fintech.domain.episode.repository.ChoiceResultDialogueRepository;
+import com.ssafy.fintech.domain.episode.repository.DialogueRepository;
+import com.ssafy.fintech.domain.episode.repository.EpisodeAssetRepository;
 import com.ssafy.fintech.domain.episode.repository.EpisodeRepository;
+import com.ssafy.fintech.domain.episode.repository.SeminarRepository;
 import com.ssafy.fintech.domain.episode.repository.StoryChoiceOptionRepository;
 import com.ssafy.fintech.domain.game.entity.GameSession;
 import com.ssafy.fintech.domain.game.entity.enums.GameSessionStatus;
 import com.ssafy.fintech.domain.game.repository.GameSessionRepository;
+import com.ssafy.fintech.domain.quiz.entity.QuizChoice;
+import com.ssafy.fintech.domain.quiz.entity.QuizQuestion;
+import com.ssafy.fintech.domain.quiz.repository.QuizChoiceRepository;
+import com.ssafy.fintech.domain.quiz.repository.QuizQuestionRepository;
+import com.ssafy.fintech.domain.quiz.service.QuizCacheService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,9 +54,113 @@ public class EpisodeServiceImpl implements EpisodeService {
 
 	private final GameSessionRepository gameSessionRepository;
 	private final EpisodeRepository episodeRepository;
+	private final EpisodeAssetRepository episodeAssetRepository;
+	private final DialogueRepository dialogueRepository;
 	private final StoryChoiceOptionRepository storyChoiceOptionRepository;
+	private final SeminarRepository seminarRepository;
+	private final QuizQuestionRepository quizQuestionRepository;
+	private final QuizChoiceRepository quizChoiceRepository;
 	private final ChoiceResultDialogueRepository choiceResultDialogueRepository;
 	private final EpisodeCacheService episodeCacheService;
+	private final QuizCacheService quizCacheService;
+
+	@Override
+	public EpisodeResponse getEpisode(UUID memberId, UUID sessionId, int month, int week) {
+		// 1. 세션 유효성 검증
+		GameSession session = gameSessionRepository.findById(sessionId)
+			.orElseThrow(() -> new BusinessException(SESSION_NOT_FOUND));
+
+		if (!session.getMemberId().equals(memberId)) {
+			throw new BusinessException(SESSION_ACCESS_DENIED);
+		}
+
+		if (session.getStatus() != GameSessionStatus.IN_PROGRESS) {
+			throw new BusinessException(SESSION_NOT_ACTIVE);
+		}
+
+		// 2. 요청 month/week가 세션 진행 위치와 일치하는지 확인
+		if (month != session.getCurrentMonth() || week != session.getCurrentWeek()) {
+			throw new BusinessException(INVALID_EPISODE_PROGRESS);
+		}
+
+		// 3. 에피소드 조회
+		List<Episode> episodes = episodeRepository.findByMonthAndWeek(month, week);
+		if (episodes.isEmpty()) {
+			throw new BusinessException(EPISODE_NOT_FOUND);
+		}
+		Episode episode = episodes.get(0);
+
+		// 4. 타입별 분기
+		return switch (episode.getEpisodeType()) {
+			case PROLOGUE ->
+				new EpisodeResponse(EpisodeType.PROLOGUE, buildPrologueResult(episode, session.getNickname()));
+			case STORY -> new EpisodeResponse(EpisodeType.STORY, buildStoryResult(episode));
+			case QUIZ -> new EpisodeResponse(EpisodeType.QUIZ, buildQuizResult(sessionId, episode));
+			case SEMINAR -> new EpisodeResponse(EpisodeType.SEMINAR, buildSeminarResult(episode));
+		};
+	}
+
+	private PrologueEpisodeResult buildPrologueResult(Episode episode, String nickname) {
+		List<EpisodeAsset> assets = episodeAssetRepository.findByEpisodeId(episode.getId());
+
+		List<UUID> assetIds = assets.stream().map(EpisodeAsset::getId).toList();
+		Map<UUID, List<Dialogue>> dialoguesByAsset = dialogueRepository
+			.findByEpisodeAssetIdInOrderByOrderIndex(assetIds)
+			.stream()
+			.collect(Collectors.groupingBy(Dialogue::getEpisodeAssetId));
+
+		List<SceneDto> scenes = assets.stream()
+			.map(asset -> SceneDto.ofPrologue(asset, dialoguesByAsset.getOrDefault(asset.getId(), List.of()), nickname))
+			.toList();
+
+		return new PrologueEpisodeResult(episode.getId(), episode.getTitle(), scenes);
+	}
+
+	private StoryEpisodeResult buildStoryResult(Episode episode) {
+		List<EpisodeAsset> assets = episodeAssetRepository.findByEpisodeId(episode.getId());
+
+		List<UUID> assetIds = assets.stream().map(EpisodeAsset::getId).toList();
+		Map<UUID, List<Dialogue>> dialoguesByAsset = dialogueRepository
+			.findByEpisodeAssetIdInOrderByOrderIndex(assetIds)
+			.stream()
+			.collect(Collectors.groupingBy(Dialogue::getEpisodeAssetId));
+
+		List<SceneDto> scenes = assets.stream()
+			.map(asset -> SceneDto.of(asset, dialoguesByAsset.getOrDefault(asset.getId(), List.of())))
+			.toList();
+
+		List<StoryChoiceDto> choices = storyChoiceOptionRepository.findByEpisodeId(episode.getId())
+			.stream()
+			.map(StoryChoiceDto::from)
+			.toList();
+
+		return new StoryEpisodeResult(episode.getId(), episode.getTitle(), scenes, choices);
+	}
+
+	private QuizEpisodeResult buildQuizResult(UUID sessionId, Episode episode) {
+		quizCacheService.clearSession(sessionId);
+
+		List<QuizQuestion> questions = quizQuestionRepository.findByEpisodeId(episode.getId());
+
+		List<UUID> questionIds = questions.stream().map(QuizQuestion::getId).toList();
+		Map<UUID, List<QuizChoiceDto>> choicesByQuestionId = quizChoiceRepository.findByQuestionIdIn(questionIds)
+			.stream()
+			.collect(Collectors.groupingBy(
+				QuizChoice::getQuestionId,
+				Collectors.mapping(QuizChoiceDto::from, Collectors.toList())));
+
+		List<QuizQuestionDto> questionDtos = questions.stream()
+			.map(q -> QuizQuestionDto.of(q, choicesByQuestionId.getOrDefault(q.getId(), List.of())))
+			.toList();
+
+		return new QuizEpisodeResult(episode.getId(), episode.getTitle(), questionDtos);
+	}
+
+	private SeminarEpisodeResult buildSeminarResult(Episode episode) {
+		return seminarRepository.findByEpisodeId(episode.getId())
+			.map(SeminarEpisodeResult::from)
+			.orElseThrow(() -> new BusinessException(EPISODE_NOT_FOUND));
+	}
 
 	/**
 	 * [Write-Behind] 스토리 선택 처리
