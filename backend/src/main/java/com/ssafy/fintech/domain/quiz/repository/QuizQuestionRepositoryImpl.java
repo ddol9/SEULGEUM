@@ -1,5 +1,6 @@
 package com.ssafy.fintech.domain.quiz.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,5 +24,10 @@ public class QuizQuestionRepositoryImpl implements QuizQuestionRepository {
 	@Override
 	public Optional<QuizQuestion> findByIdAndEpisodeId(UUID id, UUID episodeId) {
 		return quizQuestionJpaRepository.findByIdAndEpisodeId(id, episodeId);
+	}
+
+	@Override
+	public List<QuizQuestion> findByEpisodeId(UUID episodeId) {
+		return quizQuestionJpaRepository.findByEpisodeIdOrderByQuestionNumber(episodeId);
 	}
 }

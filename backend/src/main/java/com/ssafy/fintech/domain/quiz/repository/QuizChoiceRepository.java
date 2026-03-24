@@ -1,5 +1,6 @@
 package com.ssafy.fintech.domain.quiz.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,4 +11,6 @@ public interface QuizChoiceRepository {
 	Optional<QuizChoice> findById(UUID id);
 
 	Optional<QuizChoice> findByIdAndQuestionId(UUID id, UUID questionId);
+
+	List<QuizChoice> findByQuestionIdIn(List<UUID> questionIds);
 }

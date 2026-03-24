@@ -42,12 +42,14 @@ public enum ErrorCode {
 	INVALID_SAVE_POINT(HttpStatus.BAD_REQUEST.value(), "INVALID_SAVE_POINT", "현재 진행 위치와 세이브 포인트 요청이 일치하지 않습니다."),
 
 	// episode
+	INVALID_EPISODE_PROGRESS(HttpStatus.BAD_REQUEST.value(), "INVALID_EPISODE_PROGRESS",
+		"현재 진행 위치와 요청 month/week가 일치하지 않습니다."),
 	EPISODE_NOT_FOUND(HttpStatus.NOT_FOUND.value(), "EPISODE_NOT_FOUND", "에피소드를 찾을 수 없습니다."),
 	EPISODE_NOT_CURRENT(HttpStatus.CONFLICT.value(), "EPISODE_NOT_CURRENT", "현재 진행 중인 에피소드가 아닙니다."),
+	EPISODE_TYPE_MISMATCH(HttpStatus.BAD_REQUEST.value(), "EPISODE_TYPE_MISMATCH", "퀴즈 에피소드가 아닙니다."),
 	CHOICE_NOT_FOUND(HttpStatus.NOT_FOUND.value(), "CHOICE_NOT_FOUND", "선택지를 찾을 수 없습니다."),
 	ALREADY_ANSWERED(HttpStatus.CONFLICT.value(), "ALREADY_ANSWERED", "이미 선택한 에피소드입니다."),
 	INVALID_CHOICE_FOR_EPISODE(HttpStatus.BAD_REQUEST.value(), "INVALID_CHOICE_FOR_EPISODE", "해당 에피소드의 선택지가 아닙니다."),
-	EPISODE_TYPE_MISMATCH(HttpStatus.BAD_REQUEST.value(), "EPISODE_TYPE_MISMATCH", "퀴즈 에피소드가 아닙니다."),
 
 	// quiz
 	QUESTION_NOT_FOUND(HttpStatus.NOT_FOUND.value(), "QUESTION_NOT_FOUND", "존재하지 않는 문항입니다."),

@@ -23,22 +23,38 @@ import org.mockito.quality.Strictness;
 import com.ssafy.fintech.common.exception.BusinessException;
 import com.ssafy.fintech.domain.episode.dto.request.StoryChoiceRequest;
 import com.ssafy.fintech.domain.episode.dto.response.ChoiceResultResponse;
+import com.ssafy.fintech.domain.episode.dto.response.EpisodeResponse;
+import com.ssafy.fintech.domain.episode.dto.response.PrologueEpisodeResult;
+import com.ssafy.fintech.domain.episode.dto.response.QuizEpisodeResult;
+import com.ssafy.fintech.domain.episode.dto.response.SeminarEpisodeResult;
+import com.ssafy.fintech.domain.episode.dto.response.StoryEpisodeResult;
 import com.ssafy.fintech.domain.episode.entity.ChoiceResultDialogue;
+import com.ssafy.fintech.domain.episode.entity.Dialogue;
 import com.ssafy.fintech.domain.episode.entity.Episode;
+import com.ssafy.fintech.domain.episode.entity.EpisodeAsset;
+import com.ssafy.fintech.domain.episode.entity.Seminar;
 import com.ssafy.fintech.domain.episode.entity.StoryChoiceOption;
 import com.ssafy.fintech.domain.episode.entity.enums.EpisodeType;
 import com.ssafy.fintech.domain.episode.entity.enums.ReportCategory;
 import com.ssafy.fintech.domain.episode.entity.enums.SpeakerType;
 import com.ssafy.fintech.domain.episode.repository.ChoiceResultDialogueRepository;
+import com.ssafy.fintech.domain.episode.repository.DialogueRepository;
+import com.ssafy.fintech.domain.episode.repository.EpisodeAssetRepository;
 import com.ssafy.fintech.domain.episode.repository.EpisodeRepository;
+import com.ssafy.fintech.domain.episode.repository.SeminarRepository;
 import com.ssafy.fintech.domain.episode.repository.StoryChoiceOptionRepository;
 import com.ssafy.fintech.domain.game.entity.GameSession;
 import com.ssafy.fintech.domain.game.entity.enums.GameSessionStatus;
 import com.ssafy.fintech.domain.game.repository.GameSessionRepository;
+import com.ssafy.fintech.domain.quiz.entity.QuizChoice;
+import com.ssafy.fintech.domain.quiz.entity.QuizQuestion;
+import com.ssafy.fintech.domain.quiz.repository.QuizChoiceRepository;
+import com.ssafy.fintech.domain.quiz.repository.QuizQuestionRepository;
+import com.ssafy.fintech.domain.quiz.service.QuizCacheService;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("EpisodeServiceImpl - 스토리 선택지 선택")
+@DisplayName("EpisodeServiceImpl")
 class EpisodeServiceImplTest {
 
 	@InjectMocks
@@ -49,11 +65,23 @@ class EpisodeServiceImplTest {
 	@Mock
 	EpisodeRepository episodeRepository;
 	@Mock
+	EpisodeAssetRepository episodeAssetRepository;
+	@Mock
+	DialogueRepository dialogueRepository;
+	@Mock
 	StoryChoiceOptionRepository storyChoiceOptionRepository;
+	@Mock
+	SeminarRepository seminarRepository;
+	@Mock
+	QuizQuestionRepository quizQuestionRepository;
+	@Mock
+	QuizChoiceRepository quizChoiceRepository;
 	@Mock
 	ChoiceResultDialogueRepository choiceResultDialogueRepository;
 	@Mock
 	EpisodeCacheService episodeCacheService;
+	@Mock
+	QuizCacheService quizCacheService;
 
 	UUID memberId;
 	UUID sessionId;
@@ -79,6 +107,8 @@ class EpisodeServiceImplTest {
 		given(session.getBalance()).willReturn(500_000);
 
 		episode = mock(Episode.class);
+		given(episode.getId()).willReturn(episodeId);
+		given(episode.getTitle()).willReturn("테스트 에피소드");
 		given(episode.getEpisodeType()).willReturn(EpisodeType.STORY);
 		given(episode.getEpisodeKey()).willReturn("ep_1_1");
 
@@ -100,8 +130,247 @@ class EpisodeServiceImplTest {
 		request = new StoryChoiceRequest(choiceId);
 	}
 
+	// ────────────────────────────────────────────────────────────
+	// getEpisode
+	// ────────────────────────────────────────────────────────────
+
 	@Nested
-	@DisplayName("정상 케이스")
+	@DisplayName("getEpisode - 정상 케이스")
+	class GetEpisodeSuccess {
+
+		@BeforeEach
+		void setUpSession() {
+			given(session.getCurrentMonth()).willReturn(1);
+			given(session.getCurrentWeek()).willReturn(1);
+			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.of(session));
+		}
+
+		@Test
+		@DisplayName("STORY 타입 - StoryEpisodeResult 반환")
+		void getEpisode_story() {
+			UUID assetId = UUID.randomUUID();
+			EpisodeAsset asset = mock(EpisodeAsset.class);
+			given(asset.getId()).willReturn(assetId);
+			given(asset.getSceneOrder()).willReturn(1);
+			given(asset.getBackgroundKey()).willReturn("home_morning");
+			given(asset.getBgmKey()).willReturn("bgm_home");
+
+			Dialogue dl = mock(Dialogue.class);
+			given(dl.getEpisodeAssetId()).willReturn(assetId);
+			given(dl.getOrderIndex()).willReturn(1);
+			given(dl.getSpeaker()).willReturn(SpeakerType.ME);
+			given(dl.getTalk()).willReturn("출근하다가 광고를 봤어.");
+			given(dl.getCharacterKey()).willReturn(null);
+			given(dl.getEmotion()).willReturn(null);
+			given(dl.getSfxKey()).willReturn(null);
+
+			StoryChoiceOption optionA = mock(StoryChoiceOption.class);
+			given(optionA.getId()).willReturn(UUID.randomUUID());
+			given(optionA.getDisplayCost()).willReturn("30만원 소비");
+			given(optionA.getDescription()).willReturn("지금 바로 구매한다.");
+
+			given(episode.getEpisodeType()).willReturn(EpisodeType.STORY);
+			given(episodeRepository.findByMonthAndWeek(1, 1)).willReturn(List.of(episode));
+			given(episodeAssetRepository.findByEpisodeId(episodeId)).willReturn(List.of(asset));
+			given(dialogueRepository.findByEpisodeAssetIdInOrderByOrderIndex(List.of(assetId))).willReturn(List.of(dl));
+			given(storyChoiceOptionRepository.findByEpisodeId(episodeId)).willReturn(List.of(optionA));
+
+			EpisodeResponse response = episodeService.getEpisode(memberId, sessionId, 1, 1);
+
+			assertThat(response.type()).isEqualTo(EpisodeType.STORY);
+			StoryEpisodeResult result = (StoryEpisodeResult)response.result();
+			assertThat(result.episodeId()).isEqualTo(episodeId);
+			assertThat(result.scenes()).hasSize(1);
+			assertThat(result.scenes().get(0).sceneOrder()).isEqualTo(1);
+			assertThat(result.scenes().get(0).dialogues()).hasSize(1);
+			assertThat(result.choices()).hasSize(1);
+		}
+
+		@Test
+		@DisplayName("QUIZ 타입 - clearSession 호출 후 QuizEpisodeResult 반환")
+		void getEpisode_quiz() {
+			UUID questionId = UUID.randomUUID();
+			QuizQuestion question = mock(QuizQuestion.class);
+			given(question.getId()).willReturn(questionId);
+			given(question.getQuestionNumber()).willReturn(1);
+			given(question.getQuestionText()).willReturn("스미싱이란?");
+			given(question.getExplanation()).willReturn("SMS + 피싱의 합성어");
+
+			QuizChoice quizChoice = mock(QuizChoice.class);
+			given(quizChoice.getId()).willReturn(UUID.randomUUID());
+			given(quizChoice.getQuestionId()).willReturn(questionId);
+			given(quizChoice.getChoiceText()).willReturn("링크를 클릭한다.");
+
+			given(episode.getEpisodeType()).willReturn(EpisodeType.QUIZ);
+			given(episodeRepository.findByMonthAndWeek(1, 0)).willReturn(List.of(episode));
+			given(quizQuestionRepository.findByEpisodeId(episodeId)).willReturn(List.of(question));
+			given(quizChoiceRepository.findByQuestionIdIn(List.of(questionId))).willReturn(List.of(quizChoice));
+			given(session.getCurrentWeek()).willReturn(0);
+
+			EpisodeResponse response = episodeService.getEpisode(memberId, sessionId, 1, 0);
+
+			then(quizCacheService).should().clearSession(sessionId);
+			assertThat(response.type()).isEqualTo(EpisodeType.QUIZ);
+			QuizEpisodeResult result = (QuizEpisodeResult)response.result();
+			assertThat(result.questions()).hasSize(1);
+			assertThat(result.questions().get(0).questionText()).isEqualTo("스미싱이란?");
+			assertThat(result.questions().get(0).choices()).hasSize(1);
+		}
+
+		@Test
+		@DisplayName("PROLOGUE 타입 - {nickname} 치환된 PrologueEpisodeResult 반환")
+		void getEpisode_prologue() {
+			UUID assetId = UUID.randomUUID();
+			EpisodeAsset asset = mock(EpisodeAsset.class);
+			given(asset.getId()).willReturn(assetId);
+			given(asset.getSceneOrder()).willReturn(1);
+			given(asset.getBackgroundKey()).willReturn("office_day");
+			given(asset.getBgmKey()).willReturn("bgm_intro");
+
+			Dialogue dl = mock(Dialogue.class);
+			given(dl.getEpisodeAssetId()).willReturn(assetId);
+			given(dl.getOrderIndex()).willReturn(1);
+			given(dl.getSpeaker()).willReturn(SpeakerType.ME);
+			given(dl.getTalk()).willReturn("안녕하세요, 저는 {nickname}예요.");
+			given(dl.getCharacterKey()).willReturn("me_default");
+			given(dl.getEmotion()).willReturn("neutral");
+			given(dl.getSfxKey()).willReturn(null);
+
+			given(episode.getEpisodeType()).willReturn(EpisodeType.PROLOGUE);
+			given(episodeRepository.findByMonthAndWeek(1, 0)).willReturn(List.of(episode));
+			given(episodeAssetRepository.findByEpisodeId(episodeId)).willReturn(List.of(asset));
+			given(dialogueRepository.findByEpisodeAssetIdInOrderByOrderIndex(List.of(assetId))).willReturn(List.of(dl));
+			given(session.getCurrentWeek()).willReturn(0);
+			given(session.getNickname()).willReturn("김싸피");
+
+			EpisodeResponse response = episodeService.getEpisode(memberId, sessionId, 1, 0);
+
+			assertThat(response.type()).isEqualTo(EpisodeType.PROLOGUE);
+			PrologueEpisodeResult result = (PrologueEpisodeResult)response.result();
+			assertThat(result.episodeId()).isEqualTo(episodeId);
+			assertThat(result.scenes()).hasSize(1);
+			assertThat(result.scenes().get(0).dialogues().get(0).talk())
+				.isEqualTo("안녕하세요, 저는 김싸피예요.");
+		}
+
+		@Test
+		@DisplayName("SEMINAR 타입 - SeminarEpisodeResult 반환")
+		void getEpisode_seminar() {
+			Seminar seminar = mock(Seminar.class);
+			given(seminar.getEpisodeId()).willReturn(episodeId);
+			given(seminar.getSeminarTitle()).willReturn("스미싱이란?");
+			given(seminar.getSummary()).willReturn("요약");
+			given(seminar.getContent()).willReturn("본문");
+
+			given(episode.getEpisodeType()).willReturn(EpisodeType.SEMINAR);
+			given(episodeRepository.findByMonthAndWeek(1, 4)).willReturn(List.of(episode));
+			given(seminarRepository.findByEpisodeId(episodeId)).willReturn(Optional.of(seminar));
+			given(session.getCurrentWeek()).willReturn(4);
+
+			EpisodeResponse response = episodeService.getEpisode(memberId, sessionId, 1, 4);
+
+			assertThat(response.type()).isEqualTo(EpisodeType.SEMINAR);
+			SeminarEpisodeResult result = (SeminarEpisodeResult)response.result();
+			assertThat(result.seminarTitle()).isEqualTo("스미싱이란?");
+			assertThat(result.content()).isEqualTo("본문");
+		}
+	}
+
+	@Nested
+	@DisplayName("getEpisode - 세션 검증 실패")
+	class GetEpisodeSessionValidation {
+
+		@Test
+		@DisplayName("세션이 없으면 SESSION_NOT_FOUND")
+		void sessionNotFound() {
+			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.empty());
+
+			assertThatThrownBy(() -> episodeService.getEpisode(memberId, sessionId, 1, 1))
+				.isInstanceOf(BusinessException.class)
+				.extracting(e -> ((BusinessException)e).getErrorCode())
+				.isEqualTo(SESSION_NOT_FOUND);
+		}
+
+		@Test
+		@DisplayName("세션 소유자가 다르면 SESSION_ACCESS_DENIED")
+		void sessionAccessDenied() {
+			given(session.getMemberId()).willReturn(UUID.randomUUID());
+			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.of(session));
+
+			assertThatThrownBy(() -> episodeService.getEpisode(memberId, sessionId, 1, 1))
+				.isInstanceOf(BusinessException.class)
+				.extracting(e -> ((BusinessException)e).getErrorCode())
+				.isEqualTo(SESSION_ACCESS_DENIED);
+		}
+
+		@Test
+		@DisplayName("완료된 세션이면 SESSION_NOT_ACTIVE")
+		void sessionCompleted() {
+			given(session.getStatus()).willReturn(GameSessionStatus.COMPLETED);
+			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.of(session));
+
+			assertThatThrownBy(() -> episodeService.getEpisode(memberId, sessionId, 1, 1))
+				.isInstanceOf(BusinessException.class)
+				.extracting(e -> ((BusinessException)e).getErrorCode())
+				.isEqualTo(SESSION_NOT_ACTIVE);
+		}
+	}
+
+	@Nested
+	@DisplayName("getEpisode - 진행 위치 검증 실패")
+	class GetEpisodeProgressValidation {
+
+		@BeforeEach
+		void setUpSession() {
+			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.of(session));
+			given(session.getCurrentMonth()).willReturn(2);
+			given(session.getCurrentWeek()).willReturn(3);
+		}
+
+		@Test
+		@DisplayName("요청 month가 세션 현재 위치와 다르면 INVALID_EPISODE_PROGRESS")
+		void monthMismatch() {
+			assertThatThrownBy(() -> episodeService.getEpisode(memberId, sessionId, 1, 3))
+				.isInstanceOf(BusinessException.class)
+				.extracting(e -> ((BusinessException)e).getErrorCode())
+				.isEqualTo(INVALID_EPISODE_PROGRESS);
+		}
+
+		@Test
+		@DisplayName("요청 week가 세션 현재 위치와 다르면 INVALID_EPISODE_PROGRESS")
+		void weekMismatch() {
+			assertThatThrownBy(() -> episodeService.getEpisode(memberId, sessionId, 2, 1))
+				.isInstanceOf(BusinessException.class)
+				.extracting(e -> ((BusinessException)e).getErrorCode())
+				.isEqualTo(INVALID_EPISODE_PROGRESS);
+		}
+	}
+
+	@Nested
+	@DisplayName("getEpisode - 에피소드 조회 실패")
+	class GetEpisodeNotFound {
+
+		@Test
+		@DisplayName("해당 month/week 에피소드가 없으면 EPISODE_NOT_FOUND")
+		void episodeNotFound() {
+			given(session.getCurrentMonth()).willReturn(1);
+			given(session.getCurrentWeek()).willReturn(1);
+			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.of(session));
+			given(episodeRepository.findByMonthAndWeek(1, 1)).willReturn(List.of());
+
+			assertThatThrownBy(() -> episodeService.getEpisode(memberId, sessionId, 1, 1))
+				.isInstanceOf(BusinessException.class)
+				.extracting(e -> ((BusinessException)e).getErrorCode())
+				.isEqualTo(EPISODE_NOT_FOUND);
+		}
+	}
+
+	// ────────────────────────────────────────────────────────────
+	// chooseStory
+	// ────────────────────────────────────────────────────────────
+
+	@Nested
+	@DisplayName("chooseStory - 정상 케이스")
 	class Success {
 
 		@Test
@@ -163,7 +432,7 @@ class EpisodeServiceImplTest {
 	}
 
 	@Nested
-	@DisplayName("세션 검증 실패")
+	@DisplayName("chooseStory - 세션 검증 실패")
 	class SessionValidation {
 
 		@Test
@@ -215,7 +484,7 @@ class EpisodeServiceImplTest {
 	}
 
 	@Nested
-	@DisplayName("에피소드 검증 실패")
+	@DisplayName("chooseStory - 에피소드 검증 실패")
 	class EpisodeValidation {
 
 		@BeforeEach
@@ -260,7 +529,7 @@ class EpisodeServiceImplTest {
 	}
 
 	@Nested
-	@DisplayName("선택지 검증 실패")
+	@DisplayName("chooseStory - 선택지 검증 실패")
 	class ChoiceValidation {
 
 		@BeforeEach

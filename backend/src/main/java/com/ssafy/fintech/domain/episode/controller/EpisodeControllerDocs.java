@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import com.ssafy.fintech.common.response.Response;
 import com.ssafy.fintech.domain.episode.dto.request.StoryChoiceRequest;
 import com.ssafy.fintech.domain.episode.dto.response.ChoiceResultResponse;
+import com.ssafy.fintech.domain.episode.dto.response.EpisodeResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -16,8 +17,161 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "에피소드 API", description = "에피소드 진행 관련 기능입니다.")
+@Tag(name = "Episode", description = "에피소드 API")
 public interface EpisodeControllerDocs {
+
+	@Operation(summary = "에피소드 조회", description = "month/week에 해당하는 에피소드를 조회합니다. month=1, week=0이면 PROLOGUE, 그 외 week=0이면 QUIZ, week=1~3이면 STORY, week=4이면 SEMINAR를 반환합니다.")
+	@ApiResponses(value = {
+		@ApiResponse(responseCode = "200", description = "PROLOGUE 응답", content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "PROLOGUE", value = """
+			{
+			  "status": 200,
+			  "message": "에피소드 조회 성공",
+			  "data": {
+			    "type": "PROLOGUE",
+			    "result": {
+			      "episodeId": "ep-uuid",
+			      "title": "금융 생활을 시작하는 나",
+			      "scenes": [
+			        {
+			          "sceneOrder": 1,
+			          "backgroundKey": "office_day",
+			          "bgmKey": "bgm_intro",
+			          "dialogues": [
+			            {
+			              "dialogueOrder": 1,
+			              "speaker": "ME",
+			              "talk": "안녕하세요, 저는 김싸피예요.",
+			              "characterKey": "me_default",
+			              "emotion": "neutral",
+			              "sfxKey": null
+			            }
+			          ]
+			        }
+			      ]
+			    }
+			  }
+			}
+			"""))),
+		@ApiResponse(responseCode = "200", description = "STORY 응답", content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "STORY", value = """
+			{
+			  "status": 200,
+			  "message": "에피소드 조회 성공",
+			  "data": {
+			    "type": "STORY",
+			    "result": {
+			      "episodeId": "ep-uuid",
+			      "title": "스마트워치가 갖고 싶어",
+			      "scenes": [
+			        {
+			          "sceneOrder": 1,
+			          "backgroundKey": "home_morning",
+			          "bgmKey": "bgm_home_morning",
+			          "dialogues": [
+			            {
+			              "dialogueOrder": 1,
+			              "speaker": "ME",
+			              "talk": "출근하다가 스마트워치 광고를 봤어.",
+			              "characterKey": "me_default",
+			              "emotion": "neutral",
+			              "sfxKey": null
+			            }
+			          ]
+			        }
+			      ],
+			      "choices": [
+			        {
+			          "choiceId": "choice-uuid-a",
+			          "displayCost": "30만원 소비",
+			          "description": "지금 바로 구매한다."
+			        },
+			        {
+			          "choiceId": "choice-uuid-b",
+			          "displayCost": "0원",
+			          "description": "다음에 사기로 한다."
+			        }
+			      ]
+			    }
+			  }
+			}
+			"""))),
+		@ApiResponse(responseCode = "200", description = "QUIZ 응답", content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "QUIZ", value = """
+			{
+			  "status": 200,
+			  "message": "에피소드 조회 성공",
+			  "data": {
+			    "type": "QUIZ",
+			    "result": {
+			      "episodeId": "ep-uuid",
+			      "title": "2월 복습 퀴즈",
+			      "questions": [
+			        {
+			          "questionId": "q-uuid",
+			          "questionOrder": 1,
+			          "questionText": "스미싱 문자를 받았을 때 올바른 행동은?",
+			          "choices": [
+			            { "choiceId": "c-uuid-a", "choiceText": "링크를 클릭한다." },
+			            { "choiceId": "c-uuid-b", "choiceText": "문자를 삭제한다." }
+			          ]
+			        }
+			      ]
+			    }
+			  }
+			}
+			"""))),
+		@ApiResponse(responseCode = "200", description = "SEMINAR 응답", content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "SEMINAR", value = """
+			{
+			  "status": 200,
+			  "message": "에피소드 조회 성공",
+			  "data": {
+			    "type": "SEMINAR",
+			    "result": {
+			      "episodeId": "ep-uuid",
+			      "seminarTitle": "스미싱이란 무엇인가요?",
+			      "summary": "문자 메시지를 이용한 사기 수법을 알아봅니다.",
+			      "content": "스미싱은 문자 메시지(SMS)와 피싱(Phishing)의 합성어로..."
+			    }
+			  }
+			}
+			"""))),
+		@ApiResponse(responseCode = "400", description = "[INVALID_EPISODE_PROGRESS] 현재 진행 위치와 요청 month/week 불일치", content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
+			{
+			  "status": 400,
+			  "code": "INVALID_EPISODE_PROGRESS",
+			  "message": "현재 진행 위치와 요청 month/week가 일치하지 않습니다.",
+			  "errors": []
+			}
+			"""))),
+		@ApiResponse(responseCode = "403", description = "[SESSION_ACCESS_DENIED] 본인 세션이 아님", content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
+			{
+			  "status": 403,
+			  "code": "SESSION_ACCESS_DENIED",
+			  "message": "본인의 세션이 아닙니다.",
+			  "errors": []
+			}
+			"""))),
+		@ApiResponse(responseCode = "404", description = "[SESSION_NOT_FOUND / EPISODE_NOT_FOUND]", content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
+			{
+			  "status": 404,
+			  "code": "EPISODE_NOT_FOUND",
+			  "message": "에피소드를 찾을 수 없습니다.",
+			  "errors": []
+			}
+			"""))),
+		@ApiResponse(responseCode = "409", description = "[SESSION_NOT_ACTIVE] 종료되었거나 포기한 세션", content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
+			{
+			  "status": 409,
+			  "code": "SESSION_NOT_ACTIVE",
+			  "message": "종료되었거나 포기한 세션입니다.",
+			  "errors": []
+			}
+			""")))
+	})
+	ResponseEntity<Response<EpisodeResponse>> getEpisode(
+		@Parameter(hidden = true)
+		UUID memberId,
+		UUID sessionId,
+		int month,
+		int week);
 
 	@Operation(summary = "스토리 선택지 선택", description = "스토리 에피소드의 선택지를 선택합니다. "
 		+ "선택 결과는 Redis에만 저장(Write-Behind)되며, "
