@@ -127,6 +127,27 @@ public class DiagnosisReport extends BaseEntity {
 		this.status = ReportStatus.FAILED;
 	}
 
+	public boolean isCompleted() {
+		return this.status == ReportStatus.COMPLETED;
+	}
+
+	public boolean isPending() {
+		return this.status == ReportStatus.PENDING;
+	}
+
+	public boolean isFailed() {
+		return this.status == ReportStatus.FAILED;
+	}
+
+	public boolean isReadable() {
+		return isCompleted()
+			&& hasText(finKnowFeedback)
+			&& hasText(finActFeedback)
+			&& hasText(finImpulseFeedback)
+			&& hasText(finCheatFeedback)
+			&& hasText(finAllFeedback);
+	}
+
 	private static int validateCount(int value, String fieldName) {
 		if (value < 0) {
 			throw new IllegalArgumentException(fieldName + " must not be negative");
@@ -141,5 +162,9 @@ public class DiagnosisReport extends BaseEntity {
 
 		String normalized = value.trim();
 		return normalized.isEmpty() ? null : normalized;
+	}
+
+	private static boolean hasText(String value) {
+		return value != null && !value.isBlank();
 	}
 }

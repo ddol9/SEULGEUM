@@ -1,5 +1,6 @@
 package com.ssafy.fintech.domain.report.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,4 +11,6 @@ public interface DiagnosisReportRepository {
 	DiagnosisReport save(DiagnosisReport diagnosisReport);
 
 	Optional<DiagnosisReport> findBySessionId(UUID sessionId);
+
+	List<DiagnosisReport> findAllCompletedByMemberIdOrderByCreatedAtDesc(UUID memberId);
 }

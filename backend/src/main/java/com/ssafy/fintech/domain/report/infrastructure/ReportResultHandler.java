@@ -55,6 +55,7 @@ public class ReportResultHandler {
 				return;
 			}
 
+			validateSuccessPayload(payload);
 			report.changeFeedback(
 				payload.finKnowFeedback(),
 				payload.finActFeedback(),
@@ -121,5 +122,19 @@ public class ReportResultHandler {
 		} catch (Exception e) {
 			log.error("[ReportResultHandler] FAILED 메시지 처리 실패. message={}", message, e);
 		}
+	}
+
+	private void validateSuccessPayload(ReportSuccessPayload payload) {
+		if (!hasText(payload.finKnowFeedback())
+			|| !hasText(payload.finActFeedback())
+			|| !hasText(payload.finImpulseFeedback())
+			|| !hasText(payload.finCheatFeedback())
+			|| !hasText(payload.finAllFeedback())) {
+			throw new IllegalArgumentException("report success payload contains blank feedback");
+		}
+	}
+
+	private boolean hasText(String value) {
+		return value != null && !value.isBlank();
 	}
 }
