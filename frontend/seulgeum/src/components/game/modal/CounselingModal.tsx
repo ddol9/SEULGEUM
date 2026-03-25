@@ -17,54 +17,28 @@ interface CounselingModalProps {
 interface Counselor {
   id: number;
   name: string;
-  title: string;
   avatar: string;
   preview: string;
-  autoReplies: string[];
+  relation: string;
+  greeting: string;
 }
 
 const COUNSELORS: Counselor[] = [
   {
     id: 1,
-    name: '김민준',
-    title: '재무 상담사',
-    avatar: '💼',
-    preview: '저축과 소비 습관에 대해 상담해 드려요.',
-    autoReplies: [
-      '안녕하세요! 재무 상담사 김민준입니다. 어떤 부분이 걱정되시나요?',
-      '지출을 줄이는 가장 좋은 방법은 소비 패턴을 기록하는 것입니다.',
-      '비상금은 최소 3개월치 생활비를 목표로 모아두는 게 좋아요.',
-      '월급의 10~20%를 저축하는 것을 목표로 해보세요!',
-      '재정 목표를 세우는 것이 중요합니다. 단기·중기·장기로 나눠 계획해보세요.',
-    ],
+    name: '엄마',
+    avatar: '👩',
+    preview: '돈 걱정, 직장 고민... 엄마한테 털어놔봐.',
+    relation: 'mother',
+    greeting: '무슨 일 있어? 엄마한테 말해봐~',
   },
   {
     id: 2,
-    name: '이지은',
-    title: '사회복지사 멘토',
-    avatar: '🌱',
-    preview: '직장 생활 적응을 도와드립니다.',
-    autoReplies: [
-      '안녕하세요! 직장 초년생 멘토 이지은입니다. 어떤 고민이 있으신가요?',
-      '직장 생활 초반에는 인간관계가 가장 중요해요. 먼저 경청하는 자세를 갖추세요.',
-      '실수를 두려워하지 마세요. 실수에서 배우는 게 가장 빠른 성장입니다.',
-      '연차, 퇴직금 등 근로기준법에 대해 꼭 공부해 두세요!',
-      '번아웃을 예방하려면 퇴근 후 루틴을 만드는 것이 도움이 됩니다.',
-    ],
-  },
-  {
-    id: 3,
-    name: '박현수',
-    title: '경력 개발 코치',
-    avatar: '🎯',
-    preview: '커리어 목표 설정을 도와드립니다.',
-    autoReplies: [
-      '안녕하세요! 커리어 코치 박현수입니다. 커리어 고민이 있으신가요?',
-      '명확한 목표가 있어야 방향을 잡을 수 있어요. 5년 후 어떤 모습이 되고 싶으신가요?',
-      '자기계발을 위해 매일 30분이라도 꾸준히 공부하는 습관이 중요합니다.',
-      '네트워킹은 커리어 개발의 핵심입니다. 다양한 사람들과 교류해보세요.',
-      '현재 직무에서 강점을 찾고 발전시키는 것이 첫 번째 단계입니다.',
-    ],
+    name: '애인',
+    avatar: '🧡',
+    preview: '오늘 하루 어땠어? 뭐든 얘기해.',
+    relation: 'partner',
+    greeting: '왜, 무슨 일 있어? 나한테 말해봐.',
   },
 ];
 
@@ -79,20 +53,43 @@ interface Message {
 // ──────────────────────────────────────────────────────────
 export const CounselingModal = ({ onClose }: CounselingModalProps) => {
   const [selectedCounselor, setSelectedCounselor] = useState<Counselor | null>(null);
+  // 각 상대방별 메시지 히스토리 (id → Message[])
+  const [historyMap, setHistoryMap] = useState<Record<number, Message[]>>(() =>
+    Object.fromEntries(
+      COUNSELORS.map((c) => [c.id, [{ id: 0, from: 'counselor' as const, text: c.greeting }]])
+    )
+  );
+
+  const updateHistory = (counselorId: number, msgs: Message[]) => {
+    setHistoryMap((prev) => ({ ...prev, [counselorId]: msgs }));
+  };
+
+  const lastMessageOf = (c: Counselor) => {
+    const msgs = historyMap[c.id];
+    if (!msgs || msgs.length === 0) return c.preview;
+    const last = msgs[msgs.length - 1];
+    return (last.from === 'user' ? '나: ' : '') + last.text;
+  };
 
   return (
     <Modal
-      title={selectedCounselor ? `${selectedCounselor.name} ${selectedCounselor.title}` : '💬 상담하기'}
+      title={selectedCounselor ? selectedCounselor.name : '💬 채팅하기'}
       onClose={onClose}
       size="lg"
     >
       {selectedCounselor ? (
         <ChatScreen
           counselor={selectedCounselor}
+          messages={historyMap[selectedCounselor.id]}
+          onMessagesChange={(msgs) => updateHistory(selectedCounselor.id, msgs)}
           onBack={() => setSelectedCounselor(null)}
         />
       ) : (
-        <CounselorList counselors={COUNSELORS} onSelect={setSelectedCounselor} />
+        <CounselorList
+          counselors={COUNSELORS}
+          lastMessageOf={lastMessageOf}
+          onSelect={setSelectedCounselor}
+        />
       )}
     </Modal>
   );
@@ -103,10 +100,11 @@ export const CounselingModal = ({ onClose }: CounselingModalProps) => {
 // ──────────────────────────────────────────────────────────
 interface CounselorListProps {
   counselors: Counselor[];
+  lastMessageOf: (c: Counselor) => string;
   onSelect: (c: Counselor) => void;
 }
 
-const CounselorList = ({ counselors, onSelect }: CounselorListProps) => (
+const CounselorList = ({ counselors, lastMessageOf, onSelect }: CounselorListProps) => (
   <div className="divide-y divide-gray-50">
     {counselors.map((c) => (
       <button
@@ -118,13 +116,8 @@ const CounselorList = ({ counselors, onSelect }: CounselorListProps) => (
           {c.avatar}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-gray-900">{c.name}</span>
-            <span className="text-xs text-blue-500 font-medium bg-blue-50 px-2 py-0.5 rounded-full">
-              {c.title}
-            </span>
-          </div>
-          <p className="text-xs text-gray-500 mt-0.5 truncate">{c.preview}</p>
+          <span className="text-sm font-bold text-gray-900">{c.name}</span>
+          <p className="text-xs text-gray-500 mt-0.5 truncate">{lastMessageOf(c)}</p>
         </div>
         <ChevronLeft size={16} className="text-gray-300 rotate-180 shrink-0" />
       </button>
@@ -137,41 +130,64 @@ const CounselorList = ({ counselors, onSelect }: CounselorListProps) => (
 // ──────────────────────────────────────────────────────────
 interface ChatScreenProps {
   counselor: Counselor;
+  messages: Message[];
+  onMessagesChange: (msgs: Message[]) => void;
   onBack: () => void;
 }
 
-const ChatScreen = ({ counselor, onBack }: ChatScreenProps) => {
-  const [messages, setMessages] = useState<Message[]>([
-    { id: 0, from: 'counselor', text: counselor.autoReplies[0] },
-  ]);
+const AI_API_BASE = 'https://controllably-copacetic-johan.ngrok-free.dev';
+
+const ChatScreen = ({ counselor, messages, onMessagesChange, onBack }: ChatScreenProps) => {
   const [input, setInput] = useState('');
-  const [replyIndex, setReplyIndex] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const sendMessage = () => {
+  const sendMessage = async () => {
     const trimmed = input.trim();
-    if (!trimmed) return;
+    if (!trimmed || isLoading) return;
 
     const userMsg: Message = { id: Date.now(), from: 'user', text: trimmed };
     setInput('');
+    setIsLoading(true);
 
-    // 자동 응답 선택
-    const replyText = counselor.autoReplies[replyIndex % counselor.autoReplies.length];
-    setReplyIndex((i) => i + 1);
+    onMessagesChange([...messages, userMsg]);
 
-    setMessages((prev) => [...prev, userMsg]);
+    try {
+      const history = messages.map((m) => ({
+        role: m.from === 'user' ? 'user' : 'assistant',
+        content: m.text,
+      }));
 
-    // 약간 딜레이 후 응답
-    setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        { id: Date.now() + 1, from: 'counselor', text: replyText },
+      const res = await fetch(`${AI_API_BASE}/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'ngrok-skip-browser-warning': 'true',
+        },
+        body: JSON.stringify({ message: trimmed, history, relation: counselor.relation }),
+      });
+
+      if (!res.ok) throw new Error('API error');
+      const data = await res.json();
+
+      onMessagesChange([
+        ...messages,
+        userMsg,
+        { id: Date.now() + 1, from: 'counselor', text: data.response },
       ]);
-    }, 600);
+    } catch {
+      onMessagesChange([
+        ...messages,
+        userMsg,
+        { id: Date.now() + 1, from: 'counselor', text: '죄송해요, 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.' },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -183,7 +199,7 @@ const ChatScreen = ({ counselor, onBack }: ChatScreenProps) => {
           className="flex items-center gap-1 text-xs text-blue-500 font-medium hover:underline"
         >
           <ChevronLeft size={14} />
-          상담사 목록으로
+          목록으로
         </button>
       </div>
 
@@ -222,12 +238,14 @@ const ChatScreen = ({ counselor, onBack }: ChatScreenProps) => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-          placeholder="메시지를 입력하세요..."
-          className="flex-1 bg-gray-50 border border-gray-200 rounded-full px-4 py-2 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-blue-400"
+          placeholder={isLoading ? 'AI가 답변 중...' : '메시지를 입력하세요...'}
+          disabled={isLoading}
+          className="flex-1 bg-gray-50 border border-gray-200 rounded-full px-4 py-2 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-blue-400 disabled:opacity-60"
         />
         <button
           onClick={sendMessage}
-          className="w-9 h-9 rounded-full bg-seulgeum-blue flex items-center justify-center hover:bg-blue-600 transition-colors"
+          disabled={isLoading}
+          className="w-9 h-9 rounded-full bg-seulgeum-blue flex items-center justify-center hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Send size={15} className="text-white" />
         </button>

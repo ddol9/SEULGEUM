@@ -3,11 +3,11 @@ import type {
   GamePhase,
   GameSubPhase,
   Gender,
-  ApiDialogue,
+  ApiScene,
   ApiStoryResult,
   ApiChoiceResult,
   ApiQuizResult,
-  ApiQuizAnswerItem,
+  ApiQuizSingleAnswerResponse,
   ApiQuizAnswerResponse,
   ApiSeminarResult,
 } from '@/types/game';
@@ -43,7 +43,7 @@ interface GameState {
   balance: number;
 
   // ?? ?꾨·濡쒓렇 (??寃뚯엫 ?쒖옉 ?쒕쭔) ??
-  prologueDialogues: ApiDialogue[];
+  prologueScenes: ApiScene[];
 
   // ?? ?ㅽ넗由??먰뵾?뚮뱶 ??
   currentEpisode: ApiStoryResult | null;
@@ -57,6 +57,8 @@ interface GameState {
   // ?? ?댁쫰 ??
   currentQuiz: ApiQuizResult | null;
   quizSummary: ApiQuizAnswerResponse | null;
+  /** 퀴즈 진행 중 맞힌 문항 수 (로컬 집계) */
+  quizCorrectCount: number;
 
   // ?? ?몃?????
   currentSeminar: ApiSeminarResult | null;
@@ -94,7 +96,8 @@ interface GameActions {
   completeChoiceResult: () => Promise<void>;
 
   // ?? ?댁쫰 ??
-  submitAllQuizAnswers: (answers: ApiQuizAnswerItem[]) => Promise<void>;
+  submitQuizAnswer: (questionId: string, choiceId: string) => Promise<ApiQuizSingleAnswerResponse | null>;
+  finalizeQuiz: () => void;
   advanceFromQuizResult: () => Promise<void>;
 
   // ?? ?몃?????
@@ -103,10 +106,6 @@ interface GameActions {
   // ?? 二쇱감 ?꾨즺 ??
   goToNext: () => Promise<void>;
 }
-
-// ??????????????????????????????????????????????????????????
-// 珥덇린 ?곹깭
-// ??????????????????????????????????????????????????????????
 
 const initialState: GameState = {
   phase: 'idle',
@@ -119,7 +118,7 @@ const initialState: GameState = {
   week: 1,
   balance: 0,
 
-  prologueDialogues: [],
+  prologueScenes: [],
 
   currentEpisode: null,
   choiceResult: null,
@@ -127,6 +126,7 @@ const initialState: GameState = {
 
   currentQuiz: null,
   quizSummary: null,
+  quizCorrectCount: 0,
 
   currentSeminar: null,
 
@@ -139,14 +139,11 @@ const initialState: GameState = {
   error: null,
 };
 
-// ??????????????????????????????????????????????????????????
+// ==========================================
 // Store
-// ??????????????????????????????????????????????????????????
-
+// ==========================================
 export const useGameStore = create<GameState & GameActions>()((set, get) => ({
   ...initialState,
-
-  // ?? Intro ?≪뀡 ??????????????????????????????????????????
 
   startIntro: () => set({ phase: 'intro', introStep: 0 }),
 
@@ -162,8 +159,6 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
 
   resetGame: () => set({ ...initialState }),
 
-  // ?? 寃뚯엫 ?쒖옉 ????????????????????????????????????????????
-
   startNewGame: async () => {
     const { characterName, gender } = get();
     set({ isLoading: true, error: null });
@@ -177,14 +172,15 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
         month: 1,
         week: 1,
         balance: 0,
-        prologueDialogues: session.prologue,
+        prologueScenes: [{ sceneOrder: 0, backgroundKey: '', bgmKey: null, dialogues: session.prologue }],
         phase: 'playing',
         subPhase: 'prologue',
         currentEpisode: null,
         choiceResult: null,
         pendingBalance: null,
         currentQuiz: null,
-        quizSummary: null,
+      
+  quizCorrectCount: 0,
         currentSeminar: null,
         nextMonth: null,
         nextWeek: null,
@@ -210,12 +206,13 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
         week: nextWeek,
         balance: 0,
         phase: 'playing',
-        prologueDialogues: [],
+        prologueScenes: [],
         currentEpisode: null,
         choiceResult: null,
         pendingBalance: null,
         currentQuiz: null,
-        quizSummary: null,
+      
+  quizCorrectCount: 0,
         currentSeminar: null,
         nextMonth: null,
         nextWeek: null,
@@ -227,14 +224,20 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     }
   },
 
-  // ?? ?꾨·濡쒓렇 ?????????????????????????????????????????????
-
   completePrologue: async () => {
-    await get().loadEpisode(1, 1);
+    const { sessionId } = get();
+    if (!sessionId) return;
+    set({ isLoading: true, error: null });
+    try {
+      // 프롤로그 완료 시 1월 0주차로 세이브포인트 저장
+      // (재접속 시 프롤로그부터 다시 시작하지 않도록)
+      const sp = await gameService.savePoint(sessionId, 1, 0);
+      set({ balance: sp.balance, isLoading: false });
+      await get().loadEpisode(sp.nextMonth ?? 1, sp.nextWeek ?? 1);
+    } catch (e) {
+      set({ isLoading: false, error: String(e) });
+    }
   },
-
-  // ?? ?먰뵾?뚮뱶 濡쒕뱶 ????????????????????????????????????????
-
 
   loadEpisode: async (month: number, week: number) => {
     const { sessionId } = get();
@@ -248,7 +251,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
       choiceResult: null,
       pendingBalance: null,
       currentQuiz: null,
-      quizSummary: null,
+      quizCorrectCount: 0,
       currentSeminar: null,
     });
     try {
@@ -264,8 +267,6 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
       set({ isLoading: false, error: String(e) });
     }
   },
-
-  // ?? ?ㅽ넗由????????????????????????????????????????????????
 
   advanceToChoice: () => set({ subPhase: 'choice' }),
 
@@ -293,7 +294,6 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
   completeChoiceResult: async () => {
     const { sessionId, month, week, pendingBalance } = get();
     if (!sessionId) return;
-    // 寃곌낵 ????꾨즺 ???붿븸 諛섏쁺
     if (pendingBalance !== null) {
       set({ balance: pendingBalance, pendingBalance: null });
     }
@@ -312,27 +312,36 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     }
   },
 
-  // ?? ?댁쫰 ????????????????????????????????????????????????
-
-  submitAllQuizAnswers: async (answers: ApiQuizAnswerItem[]) => {
+  submitQuizAnswer: async (questionId: string, choiceId: string) => {
     const { sessionId, currentQuiz } = get();
-    if (!sessionId || !currentQuiz) return;
-    set({ isLoading: true, error: null });
+    if (!sessionId || !currentQuiz) return null;
     try {
-      const summary = await gameService.submitQuizAnswers(
+      const result = await gameService.submitQuizAnswer(
         sessionId,
         currentQuiz.episodeId,
-        answers,
+        questionId,
+        choiceId,
       );
-      set({
-        quizSummary: summary,
-        balance: summary.balanceAfter,
-        subPhase: 'quiz-result',
-        isLoading: false,
-      });
+      if (result.isCorrect) {
+        set((state) => ({ quizCorrectCount: state.quizCorrectCount + 1 }));
+      }
+      return result;
     } catch (e) {
-      set({ isLoading: false, error: String(e) });
+      set({ error: String(e) });
+      return null;
     }
+  },
+
+  finalizeQuiz: () => {
+    const { quizCorrectCount } = get();
+    set({
+      quizSummary: {
+        correctCount: quizCorrectCount,
+        bonusAmount: quizCorrectCount * 50000,
+        balanceAfter: 0,
+      },
+      subPhase: 'quiz-result',
+    });
   },
 
   advanceFromQuizResult: async () => {
@@ -353,8 +362,6 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     }
   },
 
-  // ?? ?몃??????????????????????????????????????????????????
-
   completeLearning: async () => {
     const { sessionId, month } = get();
     if (!sessionId) return;
@@ -373,8 +380,6 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     }
   },
 
-  // ?? 二쇱감 ?꾨즺 ????????????????????????????????????????????
-
   goToNext: async () => {
     const { sessionId, nextMonth, nextWeek } = get();
     if (!sessionId) return;
@@ -387,3 +392,4 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     await get().loadEpisode(nextMonth, nextWeek);
   },
 }));
+

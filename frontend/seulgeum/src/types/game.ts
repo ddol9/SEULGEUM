@@ -139,13 +139,19 @@ export interface ApiChoiceResult {
   resultDialogues: ApiDialogue[];
 }
 
-/** 퀴즈 답안 항목 (배치 제출용) */
+/** 퀴즈 단건 답안 요청 항목 */
 export interface ApiQuizAnswerItem {
   questionId: string;
   choiceId: string;
 }
 
-/** 퀴즈 답안 저장 응답 */
+/** 퀴즈 단건 답안 제출 응답 */
+export interface ApiQuizSingleAnswerResponse {
+  isCorrect: boolean;
+  description: string;
+}
+
+/** 퀴즈 완료 후 로컬에서 집계한 결과 요약 */
 export interface ApiQuizAnswerResponse {
   correctCount: number;
   bonusAmount: number;
