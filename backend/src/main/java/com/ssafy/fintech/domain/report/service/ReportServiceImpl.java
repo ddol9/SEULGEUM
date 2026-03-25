@@ -114,7 +114,8 @@ public class ReportServiceImpl implements ReportService {
 
 	@Override
 	public ReportListResponse getReports(UUID memberId) {
-		List<DiagnosisReport> reports = diagnosisReportRepository.findAllCompletedByMemberIdOrderByCreatedAtDesc(memberId)
+		List<DiagnosisReport> reports = diagnosisReportRepository
+			.findAllCompletedByMemberIdOrderByCreatedAtDesc(memberId)
 			.stream()
 			.filter(DiagnosisReport::isReadable)
 			.toList();

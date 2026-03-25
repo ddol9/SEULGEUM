@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ssafy.fintech.common.auth.annotation.Login;
 import com.ssafy.fintech.common.response.Response;
 import com.ssafy.fintech.domain.report.dto.response.ReportAcceptedResponse;
-import com.ssafy.fintech.domain.report.dto.response.ReportDetailResponse;
 import com.ssafy.fintech.domain.report.dto.response.ReportListResponse;
 import com.ssafy.fintech.domain.report.service.ReportService;
 
@@ -28,7 +27,8 @@ public class ReportController implements ReportControllerDocs {
 
 	@Override
 	@GetMapping("/reports")
-	public ResponseEntity<Response<ReportListResponse>> getReports(@Login UUID memberId) {
+	public ResponseEntity<Response<ReportListResponse>> getReports(@Login
+	UUID memberId) {
 		return Response.ok("보고서 목록 조회 성공", reportService.getReports(memberId));
 	}
 
