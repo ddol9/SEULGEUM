@@ -808,3 +808,252 @@ INSERT INTO dialogues (id, episode_asset_id, order_index, speaker, talk, charact
 (RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-5'), 4, 'ME', '쉽지는 않겠지만…', 'char-me', 'determined', NULL, NOW(), NOW()),
 (RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-5'), 5, 'ME', '새 노트북을 사려면 어쩔 수 없지.', 'char-me', 'determined', NULL, NOW(), NOW()),
 (RANDOM_UUID(), (SELECT ea.id FROM episode_assets ea JOIN episodes e ON ea.episode_id=e.id WHERE e.episode_key='episode-1m-0w-prologue' AND ea.scene_key='scene-5'), 6, 'ME', '목표는 300만 원 모으기다!!', 'char-me', 'determined', NULL, NOW(), NOW());
+
+
+-- ============================================================
+-- 세미나 에피소드 데이터 (6개 — 월별 세미나, week=4)
+-- ============================================================
+
+-- ============================================================
+-- S1. episodes — SEMINAR 타입 (6개월 × week 4)
+-- ============================================================
+INSERT INTO episodes (id, episode_key, episode_month, episode_week, title, episode_type, created_at, updated_at) VALUES
+(RANDOM_UUID(), 'episode-1m-4w-seminar', 1, 4, '1월 학습 — 돈이 무엇인지 알아보기',          'SEMINAR', NOW(), NOW()),
+(RANDOM_UUID(), 'episode-2m-4w-seminar', 2, 4, '2월 학습 — 돈을 어떻게 써야 할까?',           'SEMINAR', NOW(), NOW()),
+(RANDOM_UUID(), 'episode-3m-4w-seminar', 3, 4, '3월 학습 — 돈을 잘 쓰는 방법',               'SEMINAR', NOW(), NOW()),
+(RANDOM_UUID(), 'episode-4m-4w-seminar', 4, 4, '4월 학습 — 금융사기 예방',                   'SEMINAR', NOW(), NOW()),
+(RANDOM_UUID(), 'episode-5m-4w-seminar', 5, 4, '5월 학습 — 사기 상황에서 안전하게 행동하기',  'SEMINAR', NOW(), NOW()),
+(RANDOM_UUID(), 'episode-6m-4w-seminar', 6, 4, '6월 학습 — 내 정보와 돈 지키기',             'SEMINAR', NOW(), NOW());
+
+
+-- ============================================================
+-- S2. seminars (6개)
+-- ============================================================
+INSERT INTO seminars (episode_id, seminar_title, summary, created_at, updated_at) VALUES
+((SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar'), '1월 학습 (돈이 무엇인지 알아보기)', '돈의 기본 개념과 필요성 알아보기',          NOW(), NOW()),
+((SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar'), '2월 학습 (돈을 어떻게 써야 할까?)', '예산 내에서 현명하게 소비하는 방법',        NOW(), NOW()),
+((SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar'), '3월 학습 (돈을 잘 쓰는 방법)',      '필요한 것과 사고 싶은 것 구분하기',         NOW(), NOW()),
+((SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar'), '4월 학습 (금융사기 예방)',           '개인정보 보호와 금융 사기 예방법',          NOW(), NOW()),
+((SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar'), '5월 학습 (사기 상황에서 안전하게 행동하기)', '사기 수법을 알고 안전하게 행동하기', NOW(), NOW()),
+((SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar'), '6월 학습 (내 정보와 돈 지키기)',     '신분증, 통장 등 중요 정보 보호하기',        NOW(), NOW());
+
+
+-- ============================================================
+-- S3. seminar_sections (6개월 × 4섹션 = 24개)
+-- ============================================================
+INSERT INTO seminar_sections (id, episode_id, display_order, title, created_at, updated_at) VALUES
+-- 1월
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar'), 1, '돈은 무엇일까?',           NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar'), 2, '왜 돈이 필요할까?',       NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar'), 3, '돈이 없을 때는 어땠을까?', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar'), 4, '돈이 있으면 좋은 점',     NOW(), NOW()),
+-- 2월
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar'), 1, '돈은 정해서 써야 해요',      NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar'), 2, '여러 가지 중에서 고르기',    NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar'), 3, '돈이 부족하면 생기는 일',    NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar'), 4, '계획하고 쓰기',              NOW(), NOW()),
+-- 3월
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar'), 1, '사고 싶은 것 vs 필요한 것', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar'), 2, '충동구매 하지 않기',         NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar'), 3, '돈 쓰기 전에 계획하기',      NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar'), 4, '가계부로 확인하기',           NOW(), NOW()),
+-- 4월
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar'), 1, '개인정보는 절대 주면 안 돼요',   NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar'), 2, '돈을 빌려달라는 메시지 조심',    NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar'), 3, '전화로 돈 요구하면 의심하기',    NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar'), 4, '이상하면 바로 확인하기',         NOW(), NOW()),
+-- 5월
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar'), 1, '가족·지인 사칭 메시지 조심',    NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar'), 2, '문자 링크 절대 누르지 않기',     NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar'), 3, '돈 빌릴 때는 꼭 확인하기',      NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar'), 4, '이상하면 바로 도움 요청',        NOW(), NOW()),
+-- 6월
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar'), 1, '내 신분증은 절대 빌려주지 않기', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar'), 2, '통장과 비밀번호는 비밀',         NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar'), 3, '쉽게 돈 벌 수 있다는 말은 위험', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar'), 4, '의심되면 바로 행동하기',         NOW(), NOW());
+
+
+-- ============================================================
+-- S4. seminar_slide_points (섹션당 1개 = 24개)
+-- ============================================================
+INSERT INTO seminar_slide_points (id, section_id, display_order, header, description, created_at, updated_at) VALUES
+-- 1월
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=1), 1, '돈은 물건을 살 때 쓰는 것',        NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=2), 1, '필요한 물건을 사기 위해 필요해요',  NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=3), 1, '옛날에는 물건을 서로 바꿨어요',    NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=4), 1, '물건을 쉽게 살 수 있어요',         NULL, NOW(), NOW()),
+-- 2월
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=1), 1, '돈은 마음대로 다 쓰면 안 돼요',      NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=2), 1, '돈이 부족하면 하나만 선택해요',      NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=3), 1, '돈이 없으면 원하는 것을 못 사요',    NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=4), 1, '먼저 생각하고 돈을 써요',            NULL, NOW(), NOW()),
+-- 3월
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=1), 1, '꼭 필요한 것부터 사요',               NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=2), 1, '갑자기 사고 싶어도 참아요',           NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=3), 1, '먼저 계획을 세워요',                  NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=4), 1, '내가 쓴 돈을 기록해요',               NULL, NOW(), NOW()),
+-- 4월
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=1), 1, '내 정보는 나만 사용해요',              NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=2), 1, 'SNS 메시지는 믿으면 안 돼요',          NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=3), 1, '은행, 경찰은 돈을 요구하지 않아요',    NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=4), 1, '혼자 결정하지 말아요',                NULL, NOW(), NOW()),
+-- 5월
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=1), 1, '카톡으로 돈 요구하면 의심해요',        NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=2), 1, '이상한 링크는 위험해요',               NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=3), 1, '쉽게 빌려주는 돈은 위험해요',          NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=4), 1, '혼자 해결하지 않아요',                NULL, NOW(), NOW()),
+-- 6월
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=1), 1, '주민등록증은 매우 중요한 정보예요',    NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=2), 1, '통장은 나만 사용하는 것',              NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=3), 1, '"돈 쉽게 벌게 해줄게"는 의심하기',    NULL, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=4), 1, '혼자 판단하지 않기',                  NULL, NOW(), NOW());
+
+
+-- ============================================================
+-- S5. seminar_slide_items (슬라이드 포인트당 3개 = 72개)
+-- ============================================================
+
+-- 1월 섹션1
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=1) AND display_order=1), 1, '돈으로 물건을 살 수 있어요',        NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=1) AND display_order=1), 2, '돈이 없으면 물건을 사기 어려워요',  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=1) AND display_order=1), 3, '우리는 매일 돈을 사용해요',         NOW(), NOW());
+
+-- 1월 섹션2
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=2) AND display_order=1), 1, '음식, 옷, 물건을 살 수 있어요',    NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=2) AND display_order=1), 2, '필요한 것을 쉽게 구할 수 있어요',  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=2) AND display_order=1), 3, '돈이 있으면 생활이 편해져요',       NOW(), NOW());
+
+-- 1월 섹션3
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=3) AND display_order=1), 1, '물건과 물건을 바꿨어요',                    NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=3) AND display_order=1), 2, '내가 원하는 것을 못 구할 수도 있어요',       NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=3) AND display_order=1), 3, '그래서 불편했어요',                        NOW(), NOW());
+
+-- 1월 섹션4
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=4) AND display_order=1), 1, '원하는 물건을 바로 살 수 있어요', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=4) AND display_order=1), 2, '물건을 찾기 쉬워요',              NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar') AND display_order=4) AND display_order=1), 3, '생활이 더 편해져요',              NOW(), NOW());
+
+-- 2월 섹션1
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=1) AND display_order=1), 1, '내가 가진 돈이 있어요',        NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=1) AND display_order=1), 2, '돈보다 많이 쓰면 안 돼요',      NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=1) AND display_order=1), 3, '돈 안에서 써야 해요',           NOW(), NOW());
+
+-- 2월 섹션2
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=2) AND display_order=1), 1, '영화, 게임, 음식 중 고르기',     NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=2) AND display_order=1), 2, '다 하고 싶어도 하나만 선택',     NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=2) AND display_order=1), 3, '돈에 맞게 고르기',              NOW(), NOW());
+
+-- 2월 섹션3
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=3) AND display_order=1), 1, '음식이나 물건을 못 살 수 있어요',   NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=3) AND display_order=1), 2, '친구와 놀기 어려울 수 있어요',      NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=3) AND display_order=1), 3, '불편해져요',                       NOW(), NOW());
+
+-- 2월 섹션4
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=4) AND display_order=1), 1, '무엇을 살지 먼저 생각', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=4) AND display_order=1), 2, '필요한 것부터 사기',    NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar') AND display_order=4) AND display_order=1), 3, '돈을 아껴 쓰기',        NOW(), NOW());
+
+-- 3월 섹션1
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=1) AND display_order=1), 1, '먹을 것, 생활용품 → 필요',  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=1) AND display_order=1), 2, '장난감, 취미 물건 → 나중에', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=1) AND display_order=1), 3, '필요한 것 먼저 사기',       NOW(), NOW());
+
+-- 3월 섹션2
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=2) AND display_order=1), 1, '생각 없이 사면 후회해요',   NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=2) AND display_order=1), 2, '돈이 금방 없어져요',       NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=2) AND display_order=1), 3, '한 번 더 생각하고 사요',   NOW(), NOW());
+
+-- 3월 섹션3
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=3) AND display_order=1), 1, '얼마 쓸지 정하기',         NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=3) AND display_order=1), 2, '음식, 교통, 물건 나누기',  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=3) AND display_order=1), 3, '계획 안에서 쓰기',         NOW(), NOW());
+
+-- 3월 섹션4
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=4) AND display_order=1), 1, '언제, 무엇을 샀는지 쓰기', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=4) AND display_order=1), 2, '남은 돈 확인하기',         NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar') AND display_order=4) AND display_order=1), 3, '다음에 더 잘 쓰기',        NOW(), NOW());
+
+-- 4월 섹션1
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=1) AND display_order=1), 1, '주민등록번호, 카드번호는 비밀',          NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=1) AND display_order=1), 2, '친구라도 알려주면 안 돼요',              NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=1) AND display_order=1), 3, '다른 사람이 쓰면 돈이 사라질 수 있어요', NOW(), NOW());
+
+-- 4월 섹션2
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=2) AND display_order=1), 1, '모르는 사람이 돈을 요구함',   NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=2) AND display_order=1), 2, '급하게 돈 보내라고 함',       NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=2) AND display_order=1), 3, '대부분 사기일 수 있어요',     NOW(), NOW());
+
+-- 4월 섹션3
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=3) AND display_order=1), 1, '"돈 보내세요" → 사기 가능성', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=3) AND display_order=1), 2, '"계좌 확인해요" → 의심하기',  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=3) AND display_order=1), 3, '전화를 끊고 확인하기',        NOW(), NOW());
+
+-- 4월 섹션4
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=4) AND display_order=1), 1, '가족, 선생님에게 물어보기',   NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=4) AND display_order=1), 2, '은행이나 경찰에 확인하기',    NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar') AND display_order=4) AND display_order=1), 3, '바로 행동하지 않기',         NOW(), NOW());
+
+-- 5월 섹션1
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=1) AND display_order=1), 1, '"나야, 돈 보내줘" → 바로 믿지 않기',  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=1) AND display_order=1), 2, '진짜인지 전화로 확인하기',            NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=1) AND display_order=1), 3, '급하게 보내라고 하면 더 의심하기',    NOW(), NOW());
+
+-- 5월 섹션2
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=2) AND display_order=1), 1, '택배, 이벤트 문자 조심',            NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=2) AND display_order=1), 2, '링크 누르면 돈이 빠질 수 있어요',   NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=2) AND display_order=1), 3, '모르면 절대 클릭하지 않기',         NOW(), NOW());
+
+-- 5월 섹션3
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=3) AND display_order=1), 1, '"바로 돈 빌려줌" → 의심하기',   NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=3) AND display_order=1), 2, '이자가 매우 높을 수 있음',      NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=3) AND display_order=1), 3, '나중에 더 많은 돈을 갚아야 함', NOW(), NOW());
+
+-- 5월 섹션4
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=4) AND display_order=1), 1, '부모님, 선생님에게 말하기',           NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=4) AND display_order=1), 2, '경찰(112), 금융기관에 문의',          NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar') AND display_order=4) AND display_order=1), 3, '빠르게 행동하면 피해 줄일 수 있음',  NOW(), NOW());
+
+-- 6월 섹션1
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=1) AND display_order=1), 1, '다른 사람이 카드 만들 수 있음', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=1) AND display_order=1), 2, '내 이름으로 돈을 쓸 수 있음',  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=1) AND display_order=1), 3, '범죄에 사용될 수 있음',        NOW(), NOW());
+
+-- 6월 섹션2
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=2) AND display_order=1), 1, '통장 빌려주면 범죄에 사용됨',           NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=2) AND display_order=1), 2, '비밀번호 알려주면 돈을 가져갈 수 있음', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=2) AND display_order=1), 3, '절대 다른 사람에게 주지 않기',          NOW(), NOW());
+
+-- 6월 섹션3
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=3) AND display_order=1), 1, '통장 빌려주면 돈 준다고 함',      NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=3) AND display_order=1), 2, '대부분 사기일 가능성 높음',       NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=3) AND display_order=1), 3, '나도 피해자가 될 수 있음',        NOW(), NOW());
+
+-- 6월 섹션4
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=4) AND display_order=1), 1, '가족, 어른에게 말하기',    NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=4) AND display_order=1), 2, '경찰(112), 금융기관 연락', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM seminar_slide_points WHERE section_id=(SELECT id FROM seminar_sections WHERE episode_id=(SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar') AND display_order=4) AND display_order=1), 3, '전화를 끊고 확인하기',     NOW(), NOW());
