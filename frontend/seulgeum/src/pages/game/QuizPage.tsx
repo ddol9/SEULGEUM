@@ -9,7 +9,6 @@ import { useState } from 'react';
 import { useGameStore } from '@/stores/useGameStore';
 import { GameLayout } from '@/components/game/common/GameLayout';
 import { QuizCard } from '@/components/game/quiz/QuizCard';
-import type { ApiQuizAnswerItem } from '@/types/game';
 import { ChevronRight } from 'lucide-react';
 
 export const QuizPage = () => {
@@ -22,27 +21,27 @@ export const QuizPage = () => {
     month,
     week,
     balance,
-    submitAllQuizAnswers,
+    submitQuizAnswer,
+    finalizeQuiz,
     advanceFromQuizResult,
     loadEpisode,
   } = useGameStore();
 
-  // 현재 문제 인덱스 & 모든 답변 목록
+  // 현재 문제 인덱스
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [answers, setAnswers] = useState<ApiQuizAnswerItem[]>([]);
 
-  const handleAnswer = (choiceId: string) => {
-    if (!currentQuiz) return;
+  const handleAnswer = async (choiceId: string): Promise<{ isCorrect: boolean; description: string }> => {
+    if (!currentQuiz) return { isCorrect: false, description: '' };
     const questionId = currentQuiz.questions[questionIndex].questionId;
-    setAnswers((prev) => [...prev, { questionId, choiceId }]);
+    const result = await submitQuizAnswer(questionId, choiceId);
+    return result ?? { isCorrect: false, description: '' };
   };
 
-  const handleNext = async () => {
+  const handleNext = () => {
     if (!currentQuiz) return;
     const isLast = questionIndex >= currentQuiz.questions.length - 1;
     if (isLast) {
-      // 마지막 문제 후 일괄 제출
-      await submitAllQuizAnswers(answers);
+      finalizeQuiz();
     } else {
       setQuestionIndex((i) => i + 1);
     }
@@ -134,6 +133,7 @@ export const QuizPage = () => {
           <p className="text-seulgeum-blue/80 text-sm font-semibold uppercase tracking-widest">월간 퀴즈</p>
           <h2 className="text-seulgeum-blue text-xl font-black mt-0.5">{month}월 금융 상식 확인</h2>
           <p className="text-gray-500 text-base mt-0.5">지금까지 배운 내용을 확인해보세요!</p>
+          <p className="text-xs text-amber-600 font-semibold mt-1.5">💡 처음 맞히면 문제당 +5만원 보너스!</p>
         </div>
 
         <div className="flex-1 overflow-hidden px-6 pb-3">

@@ -11,7 +11,7 @@ import { ChoiceModal } from '@/components/game/modal/ChoiceModal';
 export const EpisodePage = () => {
   const {
     subPhase,
-    prologueDialogues,
+    prologueScenes,
     currentEpisode,
     choiceResult,
     isLoading,
@@ -25,7 +25,9 @@ export const EpisodePage = () => {
     completeChoiceResult,
   } = useGameStore();
 
-  // ???몃뜳?? STORY ?먰뵾?뚮뱶?먯꽌 ?꾩옱 ?ъ깮 以묒씤 ??踰덊샇
+  // 프롤로그 씬 인덱스 (씬 단위 진행)
+  const [prologueSceneIndex, setPrologueSceneIndex] = useState(0);
+  // STORY 에피소드에서 현재 씬 인덱스
   const [sceneIndex, setSceneIndex] = useState(0);
 
   // episode ?먮뒗 choice-result ?섏씠利덇? 諛붾뚮㈃ ???몃뜳??珥덇린??
@@ -41,15 +43,28 @@ export const EpisodePage = () => {
 
   // ?? 1. ?꾨·濡쒓렇 ???????????????????????????????????????????
   if (subPhase === 'prologue') {
-    if (!prologueDialogues.length) return null;
+    if (!prologueScenes.length) return null;
+    const currentPrologueScene = prologueScenes[prologueSceneIndex];
+
+    const handlePrologueSceneComplete = () => {
+      if (prologueSceneIndex < prologueScenes.length - 1) {
+        setPrologueSceneIndex((i) => i + 1);
+      } else {
+        completePrologue();
+      }
+    };
+
+    const isLastPrologueScene = prologueSceneIndex >= prologueScenes.length - 1;
+
     return (
-      <GameLayout>
+      <GameLayout asset={currentPrologueScene.backgroundKey ? { background: currentPrologueScene.backgroundKey } : undefined}>
         <div className="absolute bottom-0 left-0 right-0">
           <DialogueViewer
-            dialogues={prologueDialogues}
-            onComplete={completePrologue}
-            completeLabel="게임 시작!"
-            completeVariant="complete"
+            key={`prologue-scene-${prologueSceneIndex}`}
+            dialogues={currentPrologueScene.dialogues}
+            onComplete={handlePrologueSceneComplete}
+            completeLabel={isLastPrologueScene ? '게임 시작!' : '다음'}
+            completeVariant={isLastPrologueScene ? 'complete' : 'default'}
           />
         </div>
       </GameLayout>

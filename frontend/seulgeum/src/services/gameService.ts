@@ -12,8 +12,7 @@ import type {
   ApiCreateSessionResponse,
   ApiEpisodeResponse,
   ApiChoiceResult,
-  ApiQuizAnswerItem,
-  ApiQuizAnswerResponse,
+  ApiQuizSingleAnswerResponse,
   ApiSavePointResponse,
   Gender,
 } from '@/types/game';
@@ -119,20 +118,21 @@ export async function submitChoice(
 // ──────────────────────────────────────────────────────────
 
 /**
- * 5-1. 퀴즈 전체 답안 저장 (배치 제출)
+ * 5-1. 퀴즈 문항 단건 답안 제출
  * POST /sessions/{sessionId}/episodes/{episodeId}/quiz-answers
- * 5문제 모두 푼 뒤 한 번에 제출, correctCount / bonusAmount / balanceAfter 반환
+ * 문항 하나 풀 때마다 호출 → isCorrect / description 반환
  */
-export async function submitQuizAnswers(
+export async function submitQuizAnswer(
   sessionId: string,
   episodeId: string,
-  answers: ApiQuizAnswerItem[],
-): Promise<ApiQuizAnswerResponse> {
-  return apiFetch<ApiQuizAnswerResponse>(
+  questionId: string,
+  choiceId: string,
+): Promise<ApiQuizSingleAnswerResponse> {
+  return apiFetch<ApiQuizSingleAnswerResponse>(
     `/sessions/${sessionId}/episodes/${episodeId}/quiz-answers`,
     {
       method: 'POST',
-      body: JSON.stringify({ answers }),
+      body: JSON.stringify({ questionId, choiceId }),
     },
   );
 }
@@ -154,7 +154,6 @@ export async function savePoint(
 ): Promise<ApiSavePointResponse> {
   return apiFetch<ApiSavePointResponse>(`/sessions/${sessionId}/save-point`, {
     method: 'POST',
-    body: JSON.stringify({ month, week }),
   });
 }
 

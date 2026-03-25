@@ -76,7 +76,7 @@ export const GameLayout = ({
             <aside className="absolute top-1/2 -translate-y-1/2 right-3 z-40 flex flex-col gap-2">
               <SideButton
                 icon={<MessageSquare size={18} />}
-                label="상담"
+                label="채팅"
                 onClick={() => setCounselingOpen(true)}
               />
               <SideButton

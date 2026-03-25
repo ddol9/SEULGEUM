@@ -7,7 +7,7 @@ import { CheckCircle2, XCircle, ChevronRight } from 'lucide-react';
 
 interface QuizCardProps {
   question: ApiQuizQuestion;
-  onAnswer: (choiceId: string, isCorrect: boolean, description: string) => void;
+  onAnswer: (choiceId: string) => Promise<{ isCorrect: boolean; description: string }>;
   onNext: () => void;
   questionNumber: number;
   totalQuestions: number;
@@ -22,13 +22,15 @@ export const QuizCard = ({
 }: QuizCardProps) => {
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; description: string } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSelect = (choice: ApiQuizChoice) => {
-    if (feedback) return; // 이미 답변이 제출된 경우 무시
+  const handleSelect = async (choice: ApiQuizChoice) => {
+    if (feedback || isSubmitting) return;
     setSelectedChoiceId(choice.choiceId);
-    const result = { isCorrect: choice.isAnswer, description: question.description };
+    setIsSubmitting(true);
+    const result = await onAnswer(choice.choiceId);
     setFeedback(result);
-    onAnswer(choice.choiceId, choice.isAnswer, question.description);
+    setIsSubmitting(false);
   };
 
   return (
@@ -60,6 +62,11 @@ export const QuizCard = ({
         </div>
 
         {/* 피드백 모달 */}
+        {isSubmitting && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+            <div className="w-10 h-10 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          </div>
+        )}
         {feedback && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
             <div className="bg-white rounded-2xl shadow-2xl p-6 w-[90%] max-w-sm">
@@ -72,6 +79,11 @@ export const QuizCard = ({
                 <p className={`text-xl font-black ${feedback.isCorrect ? 'text-green-700' : 'text-red-700'}`}>
                   {feedback.isCorrect ? '정답입니다!' : '틀렸습니다!'}
                 </p>
+                {feedback.isCorrect && (
+                  <p className="text-xs text-green-600 font-semibold mt-1">
+                    💰 처음 맞힌 문제 +5만원 보너스 지급!
+                  </p>
+                )}
               </div>
 
               <div className={`rounded-xl p-4 mb-5 ${
