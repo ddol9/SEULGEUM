@@ -27,7 +27,7 @@ public class EpisodeCacheServiceImpl implements EpisodeCacheService {
 	private static final String KEY_PENDING = "wb:session:%s:pending";
 
 	@Override
-	public void cacheStoryAnswer(
+	public boolean cacheStoryAnswer(
 		UUID sessionId,
 		UUID episodeId,
 		UUID choiceId,
@@ -36,24 +36,27 @@ public class EpisodeCacheServiceImpl implements EpisodeCacheService {
 		String episodeKey,
 		String description) {
 
-		storyAnswerRedisRepository.saveStoryAnswer(
+		boolean saved = storyAnswerRedisRepository.saveStoryAnswer(
 			answerKey(sessionId, episodeId),
 			pendingKey(sessionId),
 			episodeId, choiceId, balanceDelta, reportCategory, episodeKey, description);
-		log.debug("[Write-Behind] 선택 캐시 저장 - sessionId={}, episodeId={}, balanceDelta={}",
-			sessionId, episodeId, balanceDelta);
+		if (saved) {
+			log.debug("[Write-Behind] 선택 캐시 저장 - sessionId={}, episodeId={}, balanceDelta={}",
+				sessionId, episodeId, balanceDelta);
+		}
+		return saved;
 	}
 
 	@Override
 	public int getOrInitBalance(UUID sessionId, int fallbackBalance) {
 		String balanceKey = balanceKey(sessionId);
-		String cached = gameSessionRedisRepository.getBalance(balanceKey);
-		if (cached != null) {
-			return Integer.parseInt(cached);
+		boolean initialized = gameSessionRedisRepository.initBalanceIfAbsent(balanceKey, fallbackBalance);
+		if (initialized) {
+			log.debug("[Write-Behind] 잔액 초기화 - sessionId={}, balance={}", sessionId, fallbackBalance);
+			return fallbackBalance;
 		}
-		gameSessionRedisRepository.initBalance(balanceKey, fallbackBalance);
-		log.debug("[Write-Behind] 잔액 초기화 - sessionId={}, balance={}", sessionId, fallbackBalance);
-		return fallbackBalance;
+		String cached = gameSessionRedisRepository.getBalance(balanceKey);
+		return cached != null ? Integer.parseInt(cached) : fallbackBalance;
 	}
 
 	@Override

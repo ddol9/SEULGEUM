@@ -418,8 +418,9 @@ class EpisodeServiceImplTest {
 		void chooseStory_success() {
 			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.of(session));
 			given(episodeRepository.findById(episodeId)).willReturn(Optional.of(episode));
-			given(episodeCacheService.hasAnswer(sessionId, episodeId)).willReturn(false);
 			given(storyChoiceOptionRepository.findById(choiceId)).willReturn(Optional.of(choice));
+			given(episodeCacheService.cacheStoryAnswer(any(), any(), any(), anyInt(), any(), any(), any()))
+				.willReturn(true);
 			given(episodeCacheService.applyBalanceDelta(sessionId, -300_000)).willReturn(200_000);
 			given(choiceResultDialogueRepository.findByStoryChoiceOptionIdOrderByOrderIndex(choiceId))
 				.willReturn(List.of(dialogue));
@@ -438,8 +439,9 @@ class EpisodeServiceImplTest {
 		void chooseStory_writeBehindOrder() {
 			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.of(session));
 			given(episodeRepository.findById(episodeId)).willReturn(Optional.of(episode));
-			given(episodeCacheService.hasAnswer(sessionId, episodeId)).willReturn(false);
 			given(storyChoiceOptionRepository.findById(choiceId)).willReturn(Optional.of(choice));
+			given(episodeCacheService.cacheStoryAnswer(any(), any(), any(), anyInt(), any(), any(), any()))
+				.willReturn(true);
 			given(episodeCacheService.applyBalanceDelta(sessionId, -300_000)).willReturn(200_000);
 			given(choiceResultDialogueRepository.findByStoryChoiceOptionIdOrderByOrderIndex(choiceId))
 				.willReturn(List.of());
@@ -459,8 +461,9 @@ class EpisodeServiceImplTest {
 		void chooseStory_noResultDialogues() {
 			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.of(session));
 			given(episodeRepository.findById(episodeId)).willReturn(Optional.of(episode));
-			given(episodeCacheService.hasAnswer(sessionId, episodeId)).willReturn(false);
 			given(storyChoiceOptionRepository.findById(choiceId)).willReturn(Optional.of(choice));
+			given(episodeCacheService.cacheStoryAnswer(any(), any(), any(), anyInt(), any(), any(), any()))
+				.willReturn(true);
 			given(episodeCacheService.applyBalanceDelta(sessionId, -300_000)).willReturn(200_000);
 			given(choiceResultDialogueRepository.findByStoryChoiceOptionIdOrderByOrderIndex(choiceId))
 				.willReturn(List.of());
@@ -581,7 +584,9 @@ class EpisodeServiceImplTest {
 		@Test
 		@DisplayName("이미 선택한 에피소드이면 ALREADY_ANSWERED(409)")
 		void alreadyAnswered() {
-			given(episodeCacheService.hasAnswer(sessionId, episodeId)).willReturn(true);
+			given(storyChoiceOptionRepository.findById(choiceId)).willReturn(Optional.of(choice));
+			given(episodeCacheService.cacheStoryAnswer(any(), any(), any(), anyInt(), any(), any(), any()))
+				.willReturn(false);
 
 			assertThatThrownBy(() -> episodeService.chooseStory(memberId, sessionId, episodeId, request))
 				.isInstanceOf(BusinessException.class)
@@ -592,7 +597,6 @@ class EpisodeServiceImplTest {
 		@Test
 		@DisplayName("존재하지 않는 선택지이면 CHOICE_NOT_FOUND(404)")
 		void choiceNotFound() {
-			given(episodeCacheService.hasAnswer(sessionId, episodeId)).willReturn(false);
 			given(storyChoiceOptionRepository.findById(choiceId)).willReturn(Optional.empty());
 
 			assertThatThrownBy(() -> episodeService.chooseStory(memberId, sessionId, episodeId, request))
@@ -605,7 +609,6 @@ class EpisodeServiceImplTest {
 		@DisplayName("선택지가 해당 에피소드 소속이 아니면 INVALID_CHOICE_FOR_EPISODE(400)")
 		void choiceNotBelongToEpisode() {
 			given(choice.getEpisodeId()).willReturn(UUID.randomUUID());
-			given(episodeCacheService.hasAnswer(sessionId, episodeId)).willReturn(false);
 			given(storyChoiceOptionRepository.findById(choiceId)).willReturn(Optional.of(choice));
 
 			assertThatThrownBy(() -> episodeService.chooseStory(memberId, sessionId, episodeId, request))

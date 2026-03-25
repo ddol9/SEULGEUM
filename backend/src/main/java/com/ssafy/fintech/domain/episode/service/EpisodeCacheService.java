@@ -21,8 +21,10 @@ public interface EpisodeCacheService {
 
 	/**
 	 * 스토리 선택 결과를 Redis에 캐시한다. (DB 쓰기 없음)
+	 *
+	 * @return true = 새로 저장됨 (첫 제출), false = 이미 존재함 (중복 제출)
 	 */
-	void cacheStoryAnswer(
+	boolean cacheStoryAnswer(
 		UUID sessionId,
 		UUID episodeId,
 		UUID choiceId,

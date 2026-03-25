@@ -57,25 +57,25 @@ class EpisodeCacheServiceImplTest {
 	class Balance {
 
 		@Test
-		@DisplayName("캐시에 잔액이 있으면 Redis 값 반환, DB 초기화 없음")
+		@DisplayName("캐시에 잔액이 있으면 Redis 값 반환 (SETNX 실패 → getBalance 호출)")
 		void getOrInitBalance_whenCached_returnsCachedValue() {
+			given(sessionBalanceRedisRepository.initBalanceIfAbsent(balanceKey, 500_000)).willReturn(false);
 			given(sessionBalanceRedisRepository.getBalance(balanceKey)).willReturn("350000");
 
 			int result = episodeCacheService.getOrInitBalance(sessionId, 500_000);
 
 			assertThat(result).isEqualTo(350_000);
-			then(sessionBalanceRedisRepository).should(never()).initBalance(any(), anyInt());
 		}
 
 		@Test
-		@DisplayName("캐시에 잔액이 없으면 fallback 값으로 초기화 후 반환")
+		@DisplayName("캐시에 잔액이 없으면 SETNX로 원자적 초기화 후 fallback 반환")
 		void getOrInitBalance_whenNotCached_initializesAndReturns() {
-			given(sessionBalanceRedisRepository.getBalance(balanceKey)).willReturn(null);
+			given(sessionBalanceRedisRepository.initBalanceIfAbsent(balanceKey, 500_000)).willReturn(true);
 
 			int result = episodeCacheService.getOrInitBalance(sessionId, 500_000);
 
 			assertThat(result).isEqualTo(500_000);
-			then(sessionBalanceRedisRepository).should().initBalance(balanceKey, 500_000);
+			then(sessionBalanceRedisRepository).should(never()).getBalance(any());
 		}
 
 		@Test
@@ -104,11 +104,15 @@ class EpisodeCacheServiceImplTest {
 	class AnswerCache {
 
 		@Test
-		@DisplayName("cacheStoryAnswer 호출 시 answerKey·pendingKey로 Redis에 저장")
+		@DisplayName("cacheStoryAnswer 호출 시 answerKey·pendingKey로 Redis에 저장하고 true 반환")
 		void cacheStoryAnswer_savesToRedis() {
-			episodeCacheService.cacheStoryAnswer(
+			given(storyAnswerRedisRepository.saveStoryAnswer(answerKey, pendingKey, episodeId, choiceId,
+				-300_000, ReportCategory.IMPULSE, "ep_key", "설명")).willReturn(true);
+
+			boolean result = episodeCacheService.cacheStoryAnswer(
 				sessionId, episodeId, choiceId, -300_000, ReportCategory.IMPULSE, "ep_key", "설명");
 
+			assertThat(result).isTrue();
 			then(storyAnswerRedisRepository).should()
 				.saveStoryAnswer(answerKey, pendingKey, episodeId, choiceId,
 					-300_000, ReportCategory.IMPULSE, "ep_key", "설명");

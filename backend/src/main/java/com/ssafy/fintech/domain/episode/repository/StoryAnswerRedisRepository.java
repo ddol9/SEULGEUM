@@ -32,7 +32,12 @@ public class StoryAnswerRedisRepository {
 	private static final String FIELD_EPISODE_KEY = "episodeKey";
 	private static final String FIELD_DESCRIPTION = "description";
 
-	public void saveStoryAnswer(
+	/**
+	 * HSETNX로 choiceId 필드를 원자적으로 설정한다.
+	 *
+	 * @return true = 새로 저장됨 (첫 제출), false = 이미 존재함 (중복 제출)
+	 */
+	public boolean saveStoryAnswer(
 		String answerKey,
 		String pendingKey,
 		UUID episodeId,
@@ -42,8 +47,14 @@ public class StoryAnswerRedisRepository {
 		String episodeKey,
 		String description) {
 
+		boolean saved = Boolean.TRUE.equals(
+			redisTemplate.<String, String>opsForHash().putIfAbsent(answerKey, FIELD_CHOICE_ID, choiceId.toString()));
+
+		if (!saved) {
+			return false;
+		}
+
 		redisTemplate.<String, String>opsForHash().putAll(answerKey, Map.of(
-			FIELD_CHOICE_ID, choiceId.toString(),
 			FIELD_BALANCE_DELTA, String.valueOf(balanceDelta),
 			FIELD_REPORT_CATEGORY, reportCategory.name(),
 			FIELD_EPISODE_KEY, episodeKey != null ? episodeKey : "",
@@ -52,6 +63,8 @@ public class StoryAnswerRedisRepository {
 
 		redisTemplate.opsForList().rightPush(pendingKey, episodeId.toString());
 		redisTemplate.expire(pendingKey, TTL_SECONDS, TimeUnit.SECONDS);
+
+		return true;
 	}
 
 	public boolean hasAnswer(String answerKey) {
@@ -66,6 +79,12 @@ public class StoryAnswerRedisRepository {
 	public Optional<CachedStoryAnswerDto> findAnswer(String answerKey, UUID episodeId) {
 		Map<String, String> fields = redisTemplate.<String, String>opsForHash().entries(answerKey);
 		if (fields.isEmpty()) {
+			return Optional.empty();
+		}
+		if (fields.get(FIELD_CHOICE_ID) == null || fields.get(FIELD_BALANCE_DELTA) == null
+			|| fields.get(FIELD_REPORT_CATEGORY) == null) {
+			log.warn("불완전한 Hash 감지, 키 삭제: {}", answerKey);
+			redisTemplate.delete(answerKey);
 			return Optional.empty();
 		}
 		return Optional.of(new CachedStoryAnswerDto(
