@@ -53,6 +53,14 @@ public enum ErrorCode {
 	ALREADY_ANSWERED(HttpStatus.CONFLICT.value(), "ALREADY_ANSWERED", "이미 선택한 에피소드입니다."),
 	INVALID_CHOICE_FOR_EPISODE(HttpStatus.BAD_REQUEST.value(), "INVALID_CHOICE_FOR_EPISODE", "해당 에피소드의 선택지가 아닙니다."),
 
+	// report
+	REPORT_ALREADY_EXISTS(HttpStatus.CONFLICT.value(), "REPORT_ALREADY_EXISTS", "이미 생성된 보고서가 존재합니다."),
+	REPORT_GENERATION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR.value(), "REPORT_GENERATION_FAILED",
+		"AI 보고서 생성에 실패했습니다. 잠시 후 다시 시도해주세요."),
+	SESSION_NOT_COMPLETED(HttpStatus.CONFLICT.value(), "SESSION_NOT_COMPLETED", "완료된 세션이 아닙니다."),
+	AI_SERVER_ERROR(HttpStatus.BAD_GATEWAY.value(), "AI_SERVER_ERROR", "AI 서버와의 통신에 실패했습니다."),
+	REPORT_NOT_FOUND(HttpStatus.NOT_FOUND.value(), "REPORT_NOT_FOUND", "보고서를 찾을 수 없습니다."),
+
 	// quiz
 	QUESTION_NOT_FOUND(HttpStatus.NOT_FOUND.value(), "QUESTION_NOT_FOUND", "존재하지 않는 문항입니다."),
 	QUESTION_NOT_IN_EPISODE(HttpStatus.BAD_REQUEST.value(), "QUESTION_NOT_IN_EPISODE", "해당 에피소드에 속하지 않는 문항입니다."),

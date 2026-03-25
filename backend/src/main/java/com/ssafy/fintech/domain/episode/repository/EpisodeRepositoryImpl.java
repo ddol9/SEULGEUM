@@ -31,4 +31,9 @@ public class EpisodeRepositoryImpl implements EpisodeRepository {
 	public Optional<Episode> findByMonthAndWeekAndEpisodeType(int month, int week, EpisodeType episodeType) {
 		return episodeJpaRepository.findByMonthAndWeekAndEpisodeType(month, week, episodeType);
 	}
+
+	@Override
+	public List<Episode> findAllById(List<UUID> ids) {
+		return episodeJpaRepository.findAllById(ids);
+	}
 }

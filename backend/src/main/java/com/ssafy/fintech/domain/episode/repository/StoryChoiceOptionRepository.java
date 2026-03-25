@@ -13,4 +13,6 @@ public interface StoryChoiceOptionRepository {
 	Optional<StoryChoiceOption> findByIdAndEpisodeId(UUID id, UUID episodeId);
 
 	List<StoryChoiceOption> findByEpisodeId(UUID episodeId);
+
+	List<StoryChoiceOption> findAllById(List<UUID> ids);
 }

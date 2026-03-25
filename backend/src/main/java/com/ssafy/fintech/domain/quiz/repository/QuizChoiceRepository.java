@@ -8,6 +8,8 @@ import com.ssafy.fintech.domain.quiz.entity.QuizChoice;
 
 public interface QuizChoiceRepository {
 
+	List<QuizChoice> findAllById(List<UUID> ids);
+
 	Optional<QuizChoice> findById(UUID id);
 
 	Optional<QuizChoice> findByIdAndQuestionId(UUID id, UUID questionId);

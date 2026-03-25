@@ -37,4 +37,10 @@ public class Response<T> {
 			.status(CREATED)
 			.body(new Response<>(CREATED.value(), message, Map.of()));
 	}
+
+	public static <T> ResponseEntity<Response<T>> accepted(String message, T data) {
+		return ResponseEntity
+			.status(ACCEPTED)
+			.body(new Response<>(ACCEPTED.value(), message, data));
+	}
 }
