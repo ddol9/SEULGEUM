@@ -1,11 +1,16 @@
 package com.ssafy.fintech.domain.episode.entity;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 import org.hibernate.annotations.JdbcTypeCode;
@@ -35,15 +40,15 @@ public class Seminar extends BaseEntity {
 	@Column(name = "summary", length = 255)
 	private String summary;
 
-	@Column(name = "content", nullable = false, columnDefinition = "TEXT")
-	private String content;
+	@OneToMany(mappedBy = "seminar", fetch = FetchType.LAZY)
+	@OrderBy("displayOrder ASC")
+	private List<SeminarSection> sections = new ArrayList<>();
 
 	@Builder
-	private Seminar(UUID episodeId, String seminarTitle, String summary, String content) {
+	private Seminar(UUID episodeId, String seminarTitle, String summary) {
 		this.episodeId = Objects.requireNonNull(episodeId, "episodeId must not be null");
 		this.seminarTitle = requireText(seminarTitle, "seminarTitle");
 		this.summary = normalizeOptionalText(summary);
-		this.content = requireText(content, "content");
 	}
 
 	private static String requireText(String value, String fieldName) {

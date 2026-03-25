@@ -160,7 +160,7 @@ class EpisodeControllerTest {
 		void getEpisode_seminar_success() throws Exception {
 			UUID seminarEpisodeId = UUID.randomUUID();
 			SeminarEpisodeResult result = new SeminarEpisodeResult(
-				seminarEpisodeId, "스미싱이란 무엇인가요?", "문자 사기 수법 요약", "스미싱은 SMS+피싱의 합성어입니다.");
+				seminarEpisodeId, "스미싱이란 무엇인가요?", "문자 사기 수법 요약", List.of());
 			EpisodeResponse response = new EpisodeResponse(EpisodeType.SEMINAR, result);
 
 			given(episodeService.getEpisode(any(), eq(sessionId), eq(1), eq(4)))

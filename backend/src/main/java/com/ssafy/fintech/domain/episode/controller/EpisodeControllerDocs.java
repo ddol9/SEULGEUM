@@ -22,117 +22,139 @@ public interface EpisodeControllerDocs {
 
 	@Operation(summary = "에피소드 조회", description = "month/week에 해당하는 에피소드를 조회합니다. month=1, week=0이면 PROLOGUE, 그 외 week=0이면 QUIZ, week=1~3이면 STORY, week=4이면 SEMINAR를 반환합니다.")
 	@ApiResponses(value = {
-		@ApiResponse(responseCode = "200", description = "PROLOGUE 응답", content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "PROLOGUE", value = """
-			{
-			  "status": 200,
-			  "message": "에피소드 조회 성공",
-			  "data": {
-			    "type": "PROLOGUE",
-			    "result": {
-			      "episodeId": "ep-uuid",
-			      "title": "금융 생활을 시작하는 나",
-			      "scenes": [
-			        {
-			          "sceneOrder": 1,
-			          "backgroundKey": "office_day",
-			          "bgmKey": "bgm_intro",
-			          "dialogues": [
-			            {
-			              "dialogueOrder": 1,
-			              "speaker": "ME",
-			              "talk": "안녕하세요, 저는 김싸피예요.",
-			              "characterKey": "me_default",
-			              "emotion": "neutral",
-			              "sfxKey": null
-			            }
-			          ]
-			        }
-			      ]
-			    }
-			  }
-			}
-			"""))),
-		@ApiResponse(responseCode = "200", description = "STORY 응답", content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "STORY", value = """
-			{
-			  "status": 200,
-			  "message": "에피소드 조회 성공",
-			  "data": {
-			    "type": "STORY",
-			    "result": {
-			      "episodeId": "ep-uuid",
-			      "title": "스마트워치가 갖고 싶어",
-			      "scenes": [
-			        {
-			          "sceneOrder": 1,
-			          "backgroundKey": "home_morning",
-			          "bgmKey": "bgm_home_morning",
-			          "dialogues": [
-			            {
-			              "dialogueOrder": 1,
-			              "speaker": "ME",
-			              "talk": "출근하다가 스마트워치 광고를 봤어.",
-			              "characterKey": "me_default",
-			              "emotion": "neutral",
-			              "sfxKey": null
-			            }
-			          ]
-			        }
-			      ],
-			      "choices": [
-			        {
-			          "choiceId": "choice-uuid-a",
-			          "displayCost": "30만원 소비",
-			          "description": "지금 바로 구매한다."
-			        },
-			        {
-			          "choiceId": "choice-uuid-b",
-			          "displayCost": "0원",
-			          "description": "다음에 사기로 한다."
-			        }
-			      ]
-			    }
-			  }
-			}
-			"""))),
-		@ApiResponse(responseCode = "200", description = "QUIZ 응답", content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "QUIZ", value = """
-			{
-			  "status": 200,
-			  "message": "에피소드 조회 성공",
-			  "data": {
-			    "type": "QUIZ",
-			    "result": {
-			      "episodeId": "ep-uuid",
-			      "title": "2월 복습 퀴즈",
-			      "questions": [
-			        {
-			          "questionId": "q-uuid",
-			          "questionOrder": 1,
-			          "questionText": "스미싱 문자를 받았을 때 올바른 행동은?",
-			          "choices": [
-			            { "choiceId": "c-uuid-a", "choiceText": "링크를 클릭한다." },
-			            { "choiceId": "c-uuid-b", "choiceText": "문자를 삭제한다." }
-			          ]
-			        }
-			      ]
-			    }
-			  }
-			}
-			"""))),
-		@ApiResponse(responseCode = "200", description = "SEMINAR 응답", content = @Content(mediaType = "application/json", examples = @ExampleObject(name = "SEMINAR", value = """
-			{
-			  "status": 200,
-			  "message": "에피소드 조회 성공",
-			  "data": {
-			    "type": "SEMINAR",
-			    "result": {
-			      "episodeId": "ep-uuid",
-			      "seminarTitle": "스미싱이란 무엇인가요?",
-			      "summary": "문자 메시지를 이용한 사기 수법을 알아봅니다.",
-			      "content": "스미싱은 문자 메시지(SMS)와 피싱(Phishing)의 합성어로..."
-			    }
-			  }
-			}
-			"""))),
+		@ApiResponse(responseCode = "200", description = "에피소드 조회 성공 (타입별 예시 선택 가능)", content = @Content(mediaType = "application/json", examples = {
+			@ExampleObject(name = "PROLOGUE", value = """
+				{
+				  "status": 200,
+				  "message": "에피소드 조회 성공",
+				  "data": {
+				    "type": "PROLOGUE",
+				    "result": {
+				      "episodeId": "ep-uuid",
+				      "title": "금융 생활을 시작하는 나",
+				      "scenes": [
+				        {
+				          "sceneOrder": 1,
+				          "backgroundKey": "office_day",
+				          "bgmKey": "bgm_intro",
+				          "dialogues": [
+				            {
+				              "dialogueOrder": 1,
+				              "speaker": "ME",
+				              "talk": "안녕하세요, 저는 김싸피예요.",
+				              "characterKey": "me_default",
+				              "emotion": "neutral",
+				              "sfxKey": null
+				            }
+				          ]
+				        }
+				      ]
+				    }
+				  }
+				}
+				"""),
+			@ExampleObject(name = "STORY", value = """
+				{
+				  "status": 200,
+				  "message": "에피소드 조회 성공",
+				  "data": {
+				    "type": "STORY",
+				    "result": {
+				      "episodeId": "ep-uuid",
+				      "title": "스마트워치가 갖고 싶어",
+				      "scenes": [
+				        {
+				          "sceneOrder": 1,
+				          "backgroundKey": "home_morning",
+				          "bgmKey": "bgm_home_morning",
+				          "dialogues": [
+				            {
+				              "dialogueOrder": 1,
+				              "speaker": "ME",
+				              "talk": "출근하다가 스마트워치 광고를 봤어.",
+				              "characterKey": "me_default",
+				              "emotion": "neutral",
+				              "sfxKey": null
+				            }
+				          ]
+				        }
+				      ],
+				      "choices": [
+				        {
+				          "choiceId": "choice-uuid-a",
+				          "displayCost": "30만원 소비",
+				          "description": "지금 바로 구매한다."
+				        },
+				        {
+				          "choiceId": "choice-uuid-b",
+				          "displayCost": "0원",
+				          "description": "다음에 사기로 한다."
+				        }
+				      ]
+				    }
+				  }
+				}
+				"""),
+			@ExampleObject(name = "QUIZ", value = """
+				{
+				  "status": 200,
+				  "message": "에피소드 조회 성공",
+				  "data": {
+				    "type": "QUIZ",
+				    "result": {
+				      "episodeId": "ep-uuid",
+				      "title": "2월 복습 퀴즈",
+				      "questions": [
+				        {
+				          "questionId": "q-uuid",
+				          "questionOrder": 1,
+				          "questionText": "스미싱 문자를 받았을 때 올바른 행동은?",
+				          "choices": [
+				            { "choiceId": "c-uuid-a", "choiceText": "링크를 클릭한다." },
+				            { "choiceId": "c-uuid-b", "choiceText": "문자를 삭제한다." }
+				          ]
+				        }
+				      ]
+				    }
+				  }
+				}
+				"""),
+			@ExampleObject(name = "SEMINAR", value = """
+				{
+				  "status": 200,
+				  "message": "에피소드 조회 성공",
+				  "data": {
+				    "type": "SEMINAR",
+				    "result": {
+				      "episodeId": "ep-uuid",
+				      "seminarTitle": "1월 학습 (돈이 무엇인지 알아보기)",
+				      "summary": "돈의 기본 개념과 필요성 알아보기",
+				      "sections": [
+				        {
+				          "id": "section-uuid",
+				          "displayOrder": 1,
+				          "title": "돈은 무엇일까?",
+				          "summary": null,
+				          "slidePoints": [
+				            {
+				              "id": "point-uuid",
+				              "displayOrder": 1,
+				              "header": "돈은 물건을 살 때 쓰는 것",
+				              "description": null,
+				              "slideItems": [
+				                { "id": "item-uuid-1", "displayOrder": 1, "content": "돈으로 물건을 살 수 있어요" },
+				                { "id": "item-uuid-2", "displayOrder": 2, "content": "돈이 없으면 물건을 사기 어려워요" },
+				                { "id": "item-uuid-3", "displayOrder": 3, "content": "우리는 매일 돈을 사용해요" }
+				              ]
+				            }
+				          ]
+				        }
+				      ]
+				    }
+				  }
+				}
+				""")
+		})),
 		@ApiResponse(responseCode = "400", description = "[INVALID_EPISODE_PROGRESS] 현재 진행 위치와 요청 month/week 불일치", content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
 			{
 			  "status": 400,

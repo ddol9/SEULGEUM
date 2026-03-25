@@ -33,6 +33,9 @@ import com.ssafy.fintech.domain.episode.entity.Dialogue;
 import com.ssafy.fintech.domain.episode.entity.Episode;
 import com.ssafy.fintech.domain.episode.entity.EpisodeAsset;
 import com.ssafy.fintech.domain.episode.entity.Seminar;
+import com.ssafy.fintech.domain.episode.entity.SeminarSection;
+import com.ssafy.fintech.domain.episode.entity.SeminarSlideItem;
+import com.ssafy.fintech.domain.episode.entity.SeminarSlidePoint;
 import com.ssafy.fintech.domain.episode.entity.StoryChoiceOption;
 import com.ssafy.fintech.domain.episode.entity.enums.EpisodeType;
 import com.ssafy.fintech.domain.episode.entity.enums.ReportCategory;
@@ -256,11 +259,29 @@ class EpisodeServiceImplTest {
 		@Test
 		@DisplayName("SEMINAR 타입 - SeminarEpisodeResult 반환")
 		void getEpisode_seminar() {
+			SeminarSlideItem slideItem = mock(SeminarSlideItem.class);
+			given(slideItem.getId()).willReturn(UUID.randomUUID());
+			given(slideItem.getDisplayOrder()).willReturn(1);
+			given(slideItem.getContent()).willReturn("스미싱 문자 예시");
+
+			SeminarSlidePoint slidePoint = mock(SeminarSlidePoint.class);
+			given(slidePoint.getId()).willReturn(UUID.randomUUID());
+			given(slidePoint.getDisplayOrder()).willReturn(1);
+			given(slidePoint.getHeader()).willReturn("스미싱 개요");
+			given(slidePoint.getDescription()).willReturn("스미싱 문자는...");
+			given(slidePoint.getSlideItems()).willReturn(List.of(slideItem));
+
+			SeminarSection section = mock(SeminarSection.class);
+			given(section.getId()).willReturn(UUID.randomUUID());
+			given(section.getDisplayOrder()).willReturn(1);
+			given(section.getTitle()).willReturn("스미싱의 정의");
+			given(section.getSlidePoints()).willReturn(List.of(slidePoint));
+
 			Seminar seminar = mock(Seminar.class);
 			given(seminar.getEpisodeId()).willReturn(episodeId);
 			given(seminar.getSeminarTitle()).willReturn("스미싱이란?");
 			given(seminar.getSummary()).willReturn("요약");
-			given(seminar.getContent()).willReturn("본문");
+			given(seminar.getSections()).willReturn(List.of(section));
 
 			given(episode.getEpisodeType()).willReturn(EpisodeType.SEMINAR);
 			given(episodeRepository.findByMonthAndWeek(1, 4)).willReturn(List.of(episode));
@@ -271,8 +292,27 @@ class EpisodeServiceImplTest {
 
 			assertThat(response.type()).isEqualTo(EpisodeType.SEMINAR);
 			SeminarEpisodeResult result = (SeminarEpisodeResult)response.result();
+			assertThat(result.episodeId()).isEqualTo(episodeId);
 			assertThat(result.seminarTitle()).isEqualTo("스미싱이란?");
-			assertThat(result.content()).isEqualTo("본문");
+			assertThat(result.summary()).isEqualTo("요약");
+			assertThat(result.sections()).hasSize(1);
+			assertThat(result.sections().get(0).title()).isEqualTo("스미싱의 정의");
+			assertThat(result.sections().get(0).slidePoints()).hasSize(1);
+			assertThat(result.sections().get(0).slidePoints().get(0).slideItems()).hasSize(1);
+		}
+
+		@Test
+		@DisplayName("SEMINAR 타입 - 세미나가 없으면 EPISODE_NOT_FOUND")
+		void getEpisode_seminarNotFound() {
+			given(episode.getEpisodeType()).willReturn(EpisodeType.SEMINAR);
+			given(episodeRepository.findByMonthAndWeek(1, 4)).willReturn(List.of(episode));
+			given(seminarRepository.findByEpisodeId(episodeId)).willReturn(Optional.empty());
+			given(session.getCurrentWeek()).willReturn(4);
+
+			assertThatThrownBy(() -> episodeService.getEpisode(memberId, sessionId, 1, 4))
+				.isInstanceOf(BusinessException.class)
+				.extracting(e -> ((BusinessException)e).getErrorCode())
+				.isEqualTo(EPISODE_NOT_FOUND);
 		}
 	}
 

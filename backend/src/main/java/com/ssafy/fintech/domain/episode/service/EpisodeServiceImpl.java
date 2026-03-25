@@ -20,12 +20,19 @@ import com.ssafy.fintech.domain.episode.dto.response.QuizEpisodeResult;
 import com.ssafy.fintech.domain.episode.dto.response.QuizQuestionDto;
 import com.ssafy.fintech.domain.episode.dto.response.SceneDto;
 import com.ssafy.fintech.domain.episode.dto.response.SeminarEpisodeResult;
+import com.ssafy.fintech.domain.episode.dto.response.SeminarSectionResponse;
+import com.ssafy.fintech.domain.episode.dto.response.SeminarSlideItemResponse;
+import com.ssafy.fintech.domain.episode.dto.response.SeminarSlidePointResponse;
 import com.ssafy.fintech.domain.episode.dto.response.StoryChoiceDto;
 import com.ssafy.fintech.domain.episode.dto.response.StoryEpisodeResult;
 import com.ssafy.fintech.domain.episode.entity.ChoiceResultDialogue;
 import com.ssafy.fintech.domain.episode.entity.Dialogue;
 import com.ssafy.fintech.domain.episode.entity.Episode;
 import com.ssafy.fintech.domain.episode.entity.EpisodeAsset;
+import com.ssafy.fintech.domain.episode.entity.Seminar;
+import com.ssafy.fintech.domain.episode.entity.SeminarSection;
+import com.ssafy.fintech.domain.episode.entity.SeminarSlideItem;
+import com.ssafy.fintech.domain.episode.entity.SeminarSlidePoint;
 import com.ssafy.fintech.domain.episode.entity.StoryChoiceOption;
 import com.ssafy.fintech.domain.episode.entity.enums.EpisodeType;
 import com.ssafy.fintech.domain.episode.repository.ChoiceResultDialogueRepository;
@@ -157,9 +164,38 @@ public class EpisodeServiceImpl implements EpisodeService {
 	}
 
 	private SeminarEpisodeResult buildSeminarResult(Episode episode) {
-		return seminarRepository.findByEpisodeId(episode.getId())
-			.map(SeminarEpisodeResult::from)
+		UUID episodeId = episode.getId();
+		Seminar seminar = seminarRepository.findByEpisodeId(episodeId)
 			.orElseThrow(() -> new BusinessException(EPISODE_NOT_FOUND));
+
+		List<SeminarSection> sections = seminarRepository.findSectionsByEpisodeId(episodeId);
+
+		List<UUID> sectionIds = sections.stream().map(SeminarSection::getId).toList();
+		List<SeminarSlidePoint> slidePoints = sectionIds.isEmpty()
+			? List.of() : seminarRepository.findSlidePointsBySectionIds(sectionIds);
+
+		List<UUID> slidePointIds = slidePoints.stream().map(SeminarSlidePoint::getId).toList();
+		List<SeminarSlideItem> slideItems = slidePointIds.isEmpty()
+			? List.of() : seminarRepository.findSlideItemsBySlidePointIds(slidePointIds);
+
+		Map<UUID, List<SeminarSlideItem>> itemsByPointId = slideItems.stream()
+			.collect(Collectors.groupingBy(i -> i.getSlidePoint().getId()));
+
+		Map<UUID, List<SeminarSlidePointResponse>> pointsBySectionId = slidePoints.stream()
+			.collect(Collectors.groupingBy(
+				sp -> sp.getSection().getId(),
+				Collectors.mapping(
+					sp -> SeminarSlidePointResponse.from(sp,
+						itemsByPointId.getOrDefault(sp.getId(), List.of()).stream()
+							.map(SeminarSlideItemResponse::from).toList()),
+					Collectors.toList())));
+
+		List<SeminarSectionResponse> sectionResponses = sections.stream()
+			.map(s -> SeminarSectionResponse.from(s, pointsBySectionId.getOrDefault(s.getId(), List.of())))
+			.toList();
+
+		return new SeminarEpisodeResult(seminar.getEpisodeId(), seminar.getSeminarTitle(),
+			seminar.getSummary(), sectionResponses);
 	}
 
 	/**
