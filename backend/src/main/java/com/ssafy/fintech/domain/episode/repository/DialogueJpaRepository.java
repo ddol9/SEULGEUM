@@ -9,5 +9,7 @@ import com.ssafy.fintech.domain.episode.entity.Dialogue;
 
 interface DialogueJpaRepository extends JpaRepository<Dialogue, UUID> {
 
+	List<Dialogue> findByEpisodeAssetIdOrderByOrderIndex(UUID episodeAssetId);
+
 	List<Dialogue> findByEpisodeAssetIdInOrderByOrderIndex(List<UUID> episodeAssetIds);
 }

@@ -16,6 +16,12 @@ public class EpisodeAssetRepositoryImpl implements EpisodeAssetRepository {
 	private final EpisodeAssetJpaRepository jpaRepository;
 
 	@Override
+	public List<EpisodeAsset> findByEpisodeIdOrderBySceneOrder(UUID episodeId) {
+
+		return jpaRepository.findByEpisodeIdOrderBySceneOrder(episodeId);
+	}
+
+	@Override
 	public List<EpisodeAsset> findByEpisodeId(UUID episodeId) {
 		return jpaRepository.findByEpisodeIdOrderBySceneOrder(episodeId);
 	}

@@ -5,10 +5,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.ssafy.fintech.domain.episode.entity.Episode;
+import com.ssafy.fintech.domain.episode.entity.enums.EpisodeType;
 
 public interface EpisodeRepository {
 
 	Optional<Episode> findById(UUID id);
 
 	List<Episode> findByMonthAndWeek(int month, int week);
+
+	Optional<Episode> findByMonthAndWeekAndEpisodeType(int month, int week, EpisodeType episodeType);
 }

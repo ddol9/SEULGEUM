@@ -7,5 +7,7 @@ import com.ssafy.fintech.domain.episode.entity.EpisodeAsset;
 
 public interface EpisodeAssetRepository {
 
+	List<EpisodeAsset> findByEpisodeIdOrderBySceneOrder(UUID episodeId);
+
 	List<EpisodeAsset> findByEpisodeId(UUID episodeId);
 }

@@ -7,5 +7,7 @@ import com.ssafy.fintech.domain.episode.entity.Dialogue;
 
 public interface DialogueRepository {
 
+	List<Dialogue> findByEpisodeAssetIdOrderByOrderIndex(UUID episodeAssetId);
+
 	List<Dialogue> findByEpisodeAssetIdInOrderByOrderIndex(List<UUID> episodeAssetIds);
 }

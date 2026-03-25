@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Repository;
 
 import com.ssafy.fintech.domain.episode.entity.Episode;
+import com.ssafy.fintech.domain.episode.entity.enums.EpisodeType;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,5 +25,10 @@ public class EpisodeRepositoryImpl implements EpisodeRepository {
 	@Override
 	public List<Episode> findByMonthAndWeek(int month, int week) {
 		return episodeJpaRepository.findByMonthAndWeek(month, week);
+	}
+
+	@Override
+	public Optional<Episode> findByMonthAndWeekAndEpisodeType(int month, int week, EpisodeType episodeType) {
+		return episodeJpaRepository.findByMonthAndWeekAndEpisodeType(month, week, episodeType);
 	}
 }

@@ -14,6 +14,20 @@ import com.ssafy.fintech.domain.game.entity.enums.Gender;
 class GameSessionTest {
 
 	@Test
+	void 새_세션은_1월_0주차에서_시작한다() {
+		// given
+		GameSession gameSession = GameSession.builder()
+			.memberId(UUID.randomUUID())
+			.nickname("희망이")
+			.gender(Gender.WOMAN)
+			.build();
+
+		// then
+		assertThat(gameSession.getCurrentMonth()).isEqualTo(1);
+		assertThat(gameSession.getCurrentWeek()).isEqualTo(0);
+	}
+
+	@Test
 	void 이미_완료된_세션을_다시_완료하면_비즈니스_예외가_발생한다() {
 		// given
 		GameSession gameSession = GameSession.builder()
@@ -64,6 +78,23 @@ class GameSessionTest {
 	}
 
 	@Test
+	void 포기된_세션은_완료상태로_변경할_수_없다() {
+		// given
+		GameSession gameSession = GameSession.builder()
+			.memberId(UUID.randomUUID())
+			.nickname("희망이")
+			.gender(Gender.WOMAN)
+			.build();
+		gameSession.abandon();
+
+		// when // then
+		assertThatThrownBy(gameSession::complete)
+			.isInstanceOf(BusinessException.class)
+			.extracting("errorCode")
+			.isEqualTo(INVALID_SESSION_STATUS_TRANSITION);
+	}
+
+	@Test
 	void 세션을_포기상태로_변경할_수_있다() {
 		// given
 		GameSession gameSession = GameSession.builder()
@@ -77,6 +108,23 @@ class GameSessionTest {
 
 		// then
 		assertThat(gameSession.getStatus()).isEqualTo(GameSessionStatus.ABANDONED);
+	}
+
+	@Test
+	void 완료된_세션은_포기상태로_변경할_수_없다() {
+		// given
+		GameSession gameSession = GameSession.builder()
+			.memberId(UUID.randomUUID())
+			.nickname("희망이")
+			.gender(Gender.WOMAN)
+			.build();
+		gameSession.complete();
+
+		// when // then
+		assertThatThrownBy(gameSession::abandon)
+			.isInstanceOf(BusinessException.class)
+			.extracting("errorCode")
+			.isEqualTo(INVALID_SESSION_STATUS_TRANSITION);
 	}
 
 	@Test

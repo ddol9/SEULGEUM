@@ -16,6 +16,11 @@ public class DialogueRepositoryImpl implements DialogueRepository {
 	private final DialogueJpaRepository jpaRepository;
 
 	@Override
+	public List<Dialogue> findByEpisodeAssetIdOrderByOrderIndex(UUID episodeAssetId) {
+		return jpaRepository.findByEpisodeAssetIdOrderByOrderIndex(episodeAssetId);
+	}
+
+	@Override
 	public List<Dialogue> findByEpisodeAssetIdInOrderByOrderIndex(List<UUID> episodeAssetIds) {
 		return jpaRepository.findByEpisodeAssetIdInOrderByOrderIndex(episodeAssetIds);
 	}

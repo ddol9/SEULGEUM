@@ -108,6 +108,7 @@ throw new BusinessException(SESSION_NOT_ACTIVE);
 | `INVALID_SESSION_WEEK` | 400 | 유효하지 않은 주차 값 |
 | `SESSION_ALREADY_COMPLETED` | 409 | 이미 완료된 게임 세션 |
 | `SESSION_ALREADY_ABANDONED` | 409 | 이미 포기된 게임 세션 |
+| `INVALID_SESSION_STATUS_TRANSITION` | 409 | 허용되지 않는 게임 세션 상태 전이 |
 | `INVALID_EPISODE_MONTH` | 400 | 유효하지 않은 에피소드 월 값 |
 | `INVALID_EPISODE_WEEK` | 400 | 유효하지 않은 에피소드 주차 값 |
 | `INVALID_EPISODE_TYPE` | 400 | 유효하지 않은 에피소드 타입 |
