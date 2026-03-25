@@ -288,7 +288,7 @@ class QuizServiceImplTest {
 		return Episode.builder()
 			.episodeKey("test-episode")
 			.month(1)
-			.week(1)
+			.week(0)
 			.title("테스트 에피소드")
 			.episodeType(type)
 			.build();

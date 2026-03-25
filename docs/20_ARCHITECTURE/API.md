@@ -668,36 +668,37 @@ POST /api/sessions/{sessionId}/episodes/{episodeId}/quiz-answers
 
 ### 3-4. 세이브 포인트 (주차 전환)
 
-주차가 바뀔 때마다 호출합니다. Redis에 임시 저장된 선택 데이터와 잔액을 DB에 반영하고, 세션의 `currentMonth`, `currentWeek`를 갱신합니다.
+주차가 바뀔 때마다 호출합니다. Redis에 임시 저장된 선택 데이터와 잔액을 DB에 반영하고, 세션의 `currentMonth`, `currentWeek`를 갱신합니다. 서버에서 세션의 현재 진행 위치를 기준으로 처리하므로 Request Body가 없습니다.
 
 ```
 POST /api/sessions/{sessionId}/save-point
 ```
-
-**Request Body**
-
-| 이름 | 유형 | 필수/선택 | 설명 |
-| --- | --- | --- | --- |
-| `month` | Integer | 필수 | 완료한 월 (1~6) |
-| `week` | Integer | 필수 | 완료한 주차 (0~4) |
 
 **응답 예시**
 
 ```json
 {
   "status": 200,
-  "message": "세이브 포인트 저장 성공",
+  "message": "세이브 포인트 완료",
   "data": {
-    "sessionId": "550e8400-e29b-41d4-a716-446655440001",
+    "balance": 320000,
+    "balanceDelta": 50000,
     "savedMonth": 2,
     "savedWeek": 2,
     "nextMonth": 2,
-    "nextWeek": 3,
-    "balanceDelta": 50000,
-    "balance": 320000
+    "nextWeek": 3
   }
 }
 ```
+
+| 필드 | 설명 |
+| --- | --- |
+| `balance` | 세이브 포인트 처리 후 최종 잔액 |
+| `balanceDelta` | 이번 회차에서 변화한 금액 |
+| `savedMonth` | 저장된 회차의 월 (1~6) |
+| `savedWeek` | 저장된 회차의 주차 (0~4) |
+| `nextMonth` | 다음으로 이동할 월 |
+| `nextWeek` | 다음으로 이동할 주차 |
 
 > `nextMonth`, `nextWeek`가 `null`이면 세션이 종료된 것이니, 보고서 생성 API를 호출하세요.
 
@@ -705,8 +706,8 @@ POST /api/sessions/{sessionId}/save-point
 
 | HTTP 상태 | 코드 | 설명 |
 | --- | --- | --- |
-| 400 | `INVALID_SAVE_POINT` | 현재 진행 위치와 요청 month/week 불일치 |
-| 403 | `FORBIDDEN` | 본인 세션이 아님 |
+| 403 | `SESSION_ACCESS_DENIED` | 본인 세션이 아님 |
+| 404 | `SESSION_NOT_FOUND` | 세션 없음 |
 | 409 | `SESSION_NOT_ACTIVE` | 종료되었거나 포기한 세션 |
 
 ---
