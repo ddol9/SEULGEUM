@@ -19,8 +19,15 @@ public class SessionBalanceRedisRepository {
 		return redisTemplate.opsForValue().get(balanceKey);
 	}
 
-	public void initBalance(String balanceKey, int balance) {
-		redisTemplate.opsForValue().set(balanceKey, String.valueOf(balance), TTL_SECONDS, TimeUnit.SECONDS);
+	/**
+	 * SETNX로 잔액을 원자적으로 초기화한다.
+	 *
+	 * @return true = 새로 설정됨, false = 이미 존재함
+	 */
+	public boolean initBalanceIfAbsent(String balanceKey, int balance) {
+		return Boolean.TRUE.equals(
+			redisTemplate.opsForValue().setIfAbsent(balanceKey, String.valueOf(balance), TTL_SECONDS,
+				TimeUnit.SECONDS));
 	}
 
 	public long incrementBalance(String balanceKey, int delta) {

@@ -163,8 +163,29 @@ POST /api/sessions/{sessionId}/save-point
 
 **데이터 유실 위험:**
 - Redis 장애 시 주차 내 선택 데이터 유실 가능
-- 완화책: TTL 7일 설정(안전망), Redis AOF/RDB 지속성 설정 권장
-- 현재 규모(MVP)에서는 Redis 재시작 시 해당 주차 재플레이로 허용
+- 완화책: `docker-compose.yml`에 AOF 활성화(`--appendonly yes`) + volume 마운트 적용 예정
+- eviction은 `maxmemory` 미설정으로 발생하지 않음
+- healthcheck 추가로 Redis 준비 완료 전 backend 연결 시도 방지 예정
+
+```yaml
+# docker-compose.yml 적용 예정 내용
+redis:
+  command: redis-server --appendonly yes
+  volumes:
+    - redis_data:/data
+  healthcheck:
+    test: ["CMD", "redis-cli", "ping"]
+    interval: 5s
+    timeout: 3s
+    retries: 5
+
+backend:
+  depends_on:
+    redis:
+      condition: service_healthy
+    db:
+      condition: service_healthy
+```
 
 **잔액 불일치 가능성:**
 - 세이브 포인트 호출 전까지 `game_sessions.balance`(DB)와 Redis 잔액이 다름
