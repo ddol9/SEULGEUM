@@ -35,6 +35,7 @@ import com.ssafy.fintech.domain.report.dto.queue.ReportInputPayload;
 import com.ssafy.fintech.domain.report.dto.queue.StoryChoicePayload;
 import com.ssafy.fintech.domain.report.dto.queue.WrongQuestionPayload;
 import com.ssafy.fintech.domain.report.dto.response.ReportAcceptedResponse;
+import com.ssafy.fintech.domain.report.dto.response.ReportDashboardResponse;
 import com.ssafy.fintech.domain.report.dto.response.ReportDetailResponse;
 import com.ssafy.fintech.domain.report.dto.response.ReportListResponse;
 import com.ssafy.fintech.domain.report.entity.DiagnosisReport;
@@ -120,6 +121,18 @@ public class ReportServiceImpl implements ReportService {
 			.filter(DiagnosisReport::isReadable)
 			.toList();
 		return ReportListResponse.from(reports);
+	}
+
+	@Override
+	public ReportDashboardResponse getReportDashboard(UUID memberId) {
+		List<DiagnosisReport> reports = diagnosisReportRepository
+			.findAllCompletedByMemberIdOrderByCreatedAtDesc(memberId)
+			.stream()
+			.filter(DiagnosisReport::isReadable)
+			.limit(7)
+			.sorted((left, right) -> left.getCreatedAt().compareTo(right.getCreatedAt()))
+			.toList();
+		return ReportDashboardResponse.from(reports);
 	}
 
 	@Override
