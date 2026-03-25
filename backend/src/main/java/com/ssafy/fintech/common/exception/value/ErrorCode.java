@@ -31,6 +31,8 @@ public enum ErrorCode {
 	INVALID_SESSION_WEEK(HttpStatus.BAD_REQUEST.value(), "INVALID_SESSION_WEEK", "유효하지 않은 주차 값입니다."),
 	SESSION_ALREADY_COMPLETED(HttpStatus.CONFLICT.value(), "SESSION_ALREADY_COMPLETED", "이미 완료된 게임 세션입니다."),
 	SESSION_ALREADY_ABANDONED(HttpStatus.CONFLICT.value(), "SESSION_ALREADY_ABANDONED", "이미 포기된 게임 세션입니다."),
+	INVALID_SESSION_STATUS_TRANSITION(HttpStatus.CONFLICT.value(), "INVALID_SESSION_STATUS_TRANSITION",
+		"허용되지 않는 게임 세션 상태 전이입니다."),
 	INVALID_EPISODE_MONTH(HttpStatus.BAD_REQUEST.value(), "INVALID_EPISODE_MONTH", "유효하지 않은 에피소드 월 값입니다."),
 	INVALID_EPISODE_WEEK(HttpStatus.BAD_REQUEST.value(), "INVALID_EPISODE_WEEK", "유효하지 않은 에피소드 주차 값입니다."),
 	INVALID_EPISODE_TYPE(HttpStatus.BAD_REQUEST.value(), "INVALID_EPISODE_TYPE", "유효하지 않은 에피소드 타입입니다."),

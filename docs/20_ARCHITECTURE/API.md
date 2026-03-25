@@ -354,22 +354,27 @@ POST /api/v1/sessions
     "sessionId": "550e8400-e29b-41d4-a716-446655440001",
     "nickname": "희망이",
     "gender": "WOMAN",
-    "prologue": [
-      {
-        "speaker": "SYSTEM",
-        "talk": "6개월 후, 노트북을 살 수 있을까요?",
-        "characterKey": null,
-        "emotion": null,
-        "sfxKey": null
-      },
-      {
-        "speaker": "ME",
-        "talk": "드디어 첫 월급날이다!",
-        "characterKey": "me_default",
-        "emotion": "happy",
-        "sfxKey": null
-      }
-    ]
+    "prologue": {
+      "episodeId": "550e8400-e29b-41d4-a716-446655440010",
+      "title": "프롤로그",
+      "scenes": [
+        {
+          "sceneOrder": 1,
+          "backgroundKey": "office_day",
+          "bgmKey": "bgm_intro",
+          "dialogues": [
+            {
+              "dialogueOrder": 1,
+              "speaker": "SYSTEM",
+              "talk": "6개월 후, 노트북을 살 수 있을까요?",
+              "characterKey": null,
+              "emotion": null,
+              "sfxKey": null
+            }
+          ]
+        }
+      ]
+    }
   }
 }
 ```
@@ -381,12 +386,18 @@ POST /api/v1/sessions
 | `sessionId` | 생성된 게임 세션 고유 ID. 이후 모든 게임 진행 API 호출 시 사용 |
 | `nickname` | 게임 내 닉네임 |
 | `gender` | 성별. `MAN`, `WOMAN` 중 하나 |
-| `prologue` | 게임 시작 시 순서대로 재생할 프롤로그 대사 목록 |
-| `prologue[].speaker` | 대사를 말하는 화자. `ME`, `MOM`, `FRIEND`, `PARTNER`, `NPC`, `SYSTEM` |
-| `prologue[].talk` | 화면에 표시할 대사 텍스트 |
-| `prologue[].characterKey` | 캐릭터 이미지 에셋 키. `SYSTEM` 화자이거나 없으면 `null` |
-| `prologue[].emotion` | 캐릭터 표정 에셋 키. `characterKey`가 `null`이면 함께 `null` |
-| `prologue[].sfxKey` | 효과음 에셋 키. 없으면 `null` |
+| `prologue` | 프로로그 에피소드 전체 정보 |
+| `prologue.episodeId` | 프로로그 에피소드 ID |
+| `prologue.title` | 프로로그 제목 |
+| `prologue.scenes` | 게임 시작 시 순서대로 재생할 프롤로그 씬 목록 |
+| `prologue.scenes[].sceneOrder` | 씬 순서 |
+| `prologue.scenes[].backgroundKey` | 배경 이미지 에셋 키 |
+| `prologue.scenes[].bgmKey` | BGM 에셋 키. 없으면 `null` |
+| `prologue.scenes[].dialogues[].speaker` | 대사를 말하는 화자. `ME`, `MOM`, `FRIEND`, `PARTNER`, `NPC`, `SYSTEM` |
+| `prologue.scenes[].dialogues[].talk` | 화면에 표시할 대사 텍스트 |
+| `prologue.scenes[].dialogues[].characterKey` | 캐릭터 이미지 에셋 키. `SYSTEM` 화자이거나 없으면 `null` |
+| `prologue.scenes[].dialogues[].emotion` | 캐릭터 표정 에셋 키. `characterKey`가 `null`이면 함께 `null` |
+| `prologue.scenes[].dialogues[].sfxKey` | 효과음 에셋 키. 없으면 `null` |
 
 **에러**
 

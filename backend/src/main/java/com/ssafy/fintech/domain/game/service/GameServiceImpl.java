@@ -9,11 +9,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ssafy.fintech.common.exception.BusinessException;
-import com.ssafy.fintech.domain.episode.entity.enums.SpeakerType;
+import com.ssafy.fintech.domain.episode.dto.response.PrologueEpisodeResult;
+import com.ssafy.fintech.domain.episode.dto.response.SceneDto;
+import com.ssafy.fintech.domain.episode.entity.Dialogue;
+import com.ssafy.fintech.domain.episode.entity.Episode;
+import com.ssafy.fintech.domain.episode.entity.EpisodeAsset;
+import com.ssafy.fintech.domain.episode.entity.enums.EpisodeType;
+import com.ssafy.fintech.domain.episode.repository.DialogueRepository;
+import com.ssafy.fintech.domain.episode.repository.EpisodeAssetRepository;
+import com.ssafy.fintech.domain.episode.repository.EpisodeRepository;
 import com.ssafy.fintech.domain.game.dto.request.CreateSessionRequest;
 import com.ssafy.fintech.domain.game.dto.response.ActiveSessionDetailResponse;
 import com.ssafy.fintech.domain.game.dto.response.CreateSessionResponse;
-import com.ssafy.fintech.domain.game.dto.response.SessionDialogueResponse;
 import com.ssafy.fintech.domain.game.dto.response.SessionSummaryResponse;
 import com.ssafy.fintech.domain.game.entity.GameSession;
 import com.ssafy.fintech.domain.game.entity.enums.Gender;
@@ -29,9 +36,14 @@ public class GameServiceImpl implements GameService {
 
 	private static final int LAST_MONTH = 6;
 	private static final int LAST_WEEK = 4;
+	private static final int PROLOGUE_MONTH = 1;
+	private static final int PROLOGUE_WEEK = 0;
 
 	private final GameSessionRepository gameSessionRepository;
 	private final MemberRepository memberRepository;
+	private final EpisodeRepository episodeRepository;
+	private final EpisodeAssetRepository episodeAssetRepository;
+	private final DialogueRepository dialogueRepository;
 
 	@Override
 	public SessionSummaryResponse getSessionSummary(UUID memberId) {
@@ -57,7 +69,7 @@ public class GameServiceImpl implements GameService {
 			.build();
 
 		GameSession savedGameSession = gameSessionRepository.save(gameSession);
-		return CreateSessionResponse.of(savedGameSession, createPrologue());
+		return CreateSessionResponse.of(savedGameSession, createPrologue(savedGameSession.getNickname()));
 	}
 
 	private SessionSummaryResponse toSessionSummaryResponse(GameSession gameSession) {
@@ -77,10 +89,26 @@ public class GameServiceImpl implements GameService {
 		}
 	}
 
-	private List<SessionDialogueResponse> createPrologue() {
-		return List.of(
-			SessionDialogueResponse.of(SpeakerType.SYSTEM, "6개월 후, 노트북을 살 수 있을까요?", null, null, null),
-			SessionDialogueResponse.of(SpeakerType.ME, "드디어 첫 월급날이다!", "me_default", "happy", null));
+	private PrologueEpisodeResult createPrologue(String nickname) {
+		Episode prologueEpisode = episodeRepository
+			.findByMonthAndWeekAndEpisodeType(PROLOGUE_MONTH, PROLOGUE_WEEK, EpisodeType.PROLOGUE)
+			.orElseThrow(() -> new BusinessException(EPISODE_NOT_FOUND));
+
+		List<EpisodeAsset> assets = episodeAssetRepository.findByEpisodeIdOrderBySceneOrder(prologueEpisode.getId());
+		List<SceneDto> scenes = assets.stream()
+			.map(asset -> toPrologueScene(asset, nickname))
+			.toList();
+
+		return new PrologueEpisodeResult(prologueEpisode.getId(), prologueEpisode.getTitle(), scenes);
+	}
+
+	private SceneDto toPrologueScene(EpisodeAsset episodeAsset, String nickname) {
+		List<Dialogue> dialogues = dialogueRepository
+			.findByEpisodeAssetIdOrderByOrderIndex(episodeAsset.getId())
+			.stream()
+			.toList();
+
+		return SceneDto.ofPrologue(episodeAsset, dialogues, nickname);
 	}
 
 	private record NextProgress(Integer month, Integer week) {
@@ -89,7 +117,7 @@ public class GameServiceImpl implements GameService {
 				return new NextProgress(currentMonth, currentWeek + 1);
 			}
 			if (currentMonth < LAST_MONTH) {
-				return new NextProgress(currentMonth + 1, 1);
+				return new NextProgress(currentMonth + 1, 0);
 			}
 			return new NextProgress(null, null);
 		}

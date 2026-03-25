@@ -37,7 +37,7 @@ import lombok.NoArgsConstructor;
 public class GameSession extends BaseEntity {
 
 	private static final int INITIAL_MONTH = 1;
-	private static final int INITIAL_WEEK = 1;
+	private static final int INITIAL_WEEK = 0;
 	private static final int INITIAL_BALANCE = 500000;
 
 	@Id
@@ -97,12 +97,18 @@ public class GameSession extends BaseEntity {
 		if (this.status == GameSessionStatus.COMPLETED) {
 			throw new BusinessException(SESSION_ALREADY_COMPLETED);
 		}
+		if (this.status == GameSessionStatus.ABANDONED) {
+			throw new BusinessException(INVALID_SESSION_STATUS_TRANSITION);
+		}
 		this.status = GameSessionStatus.COMPLETED;
 	}
 
 	public void abandon() {
 		if (this.status == GameSessionStatus.ABANDONED) {
 			throw new BusinessException(SESSION_ALREADY_ABANDONED);
+		}
+		if (this.status == GameSessionStatus.COMPLETED) {
+			throw new BusinessException(INVALID_SESSION_STATUS_TRANSITION);
 		}
 		this.status = GameSessionStatus.ABANDONED;
 	}

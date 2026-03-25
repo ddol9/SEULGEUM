@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.*;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,6 +17,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.ssafy.fintech.common.exception.BusinessException;
+import com.ssafy.fintech.domain.episode.dto.response.PrologueEpisodeResult;
+import com.ssafy.fintech.domain.episode.entity.Dialogue;
+import com.ssafy.fintech.domain.episode.entity.Episode;
+import com.ssafy.fintech.domain.episode.entity.EpisodeAsset;
+import com.ssafy.fintech.domain.episode.entity.enums.EpisodeType;
+import com.ssafy.fintech.domain.episode.entity.enums.SpeakerType;
+import com.ssafy.fintech.domain.episode.repository.DialogueRepository;
+import com.ssafy.fintech.domain.episode.repository.EpisodeAssetRepository;
+import com.ssafy.fintech.domain.episode.repository.EpisodeRepository;
 import com.ssafy.fintech.domain.game.dto.request.CreateSessionRequest;
 import com.ssafy.fintech.domain.game.dto.response.CreateSessionResponse;
 import com.ssafy.fintech.domain.game.dto.response.SessionSummaryResponse;
@@ -35,6 +45,15 @@ class GameServiceImplTest {
 
 	@Mock
 	private MemberRepository memberRepository;
+
+	@Mock
+	private EpisodeRepository episodeRepository;
+
+	@Mock
+	private EpisodeAssetRepository episodeAssetRepository;
+
+	@Mock
+	private DialogueRepository dialogueRepository;
 
 	@InjectMocks
 	private GameServiceImpl gameService;
@@ -78,6 +97,30 @@ class GameServiceImplTest {
 	}
 
 	@Test
+	void 사주차_세션이면_다음달_0주차를_다음진행위치로_반환한다() {
+		// given
+		UUID memberId = UUID.randomUUID();
+		GameSession gameSession = GameSession.builder()
+			.memberId(memberId)
+			.nickname("희망이")
+			.gender(Gender.WOMAN)
+			.build();
+		gameSession.advanceTo(1, 4);
+		given(gameSessionRepository.findInProgressByMemberId(memberId)).willReturn(Optional.of(gameSession));
+
+		// when
+		SessionSummaryResponse response = gameService.getSessionSummary(memberId);
+
+		// then
+		assertThat(response.hasActiveSession()).isTrue();
+		assertThat(response.session()).isNotNull();
+		assertThat(response.session().currentMonth()).isEqualTo(1);
+		assertThat(response.session().currentWeek()).isEqualTo(4);
+		assertThat(response.session().nextMonth()).isEqualTo(2);
+		assertThat(response.session().nextWeek()).isEqualTo(0);
+	}
+
+	@Test
 	void 활성세션이_없으면_새게임세션을_생성하고_프롤로그를_반환한다() {
 		// given
 		UUID memberId = UUID.randomUUID();
@@ -85,6 +128,7 @@ class GameServiceImplTest {
 		given(memberRepository.findByIdForUpdate(memberId)).willReturn(Optional.of(member(memberId)));
 		given(gameSessionRepository.findInProgressByMemberId(memberId)).willReturn(Optional.empty());
 		given(gameSessionRepository.save(any(GameSession.class))).willAnswer(invocation -> invocation.getArgument(0));
+		stubPrologue();
 
 		// when
 		CreateSessionResponse response = gameService.createSession(memberId, request);
@@ -97,11 +141,20 @@ class GameServiceImplTest {
 		assertThat(savedSession.getMemberId()).isEqualTo(memberId);
 		assertThat(savedSession.getNickname()).isEqualTo("희망이");
 		assertThat(savedSession.getGender()).isEqualTo(Gender.WOMAN);
+		assertThat(savedSession.getCurrentMonth()).isEqualTo(1);
+		assertThat(savedSession.getCurrentWeek()).isEqualTo(0);
 
 		assertThat(response.nickname()).isEqualTo("희망이");
 		assertThat(response.gender()).isEqualTo(Gender.WOMAN);
-		assertThat(response.prologue()).hasSize(2);
-		assertThat(response.prologue().get(0).speaker().name()).isEqualTo("SYSTEM");
+		PrologueEpisodeResult prologue = response.prologue();
+		assertThat(prologue.episodeId()).isNotNull();
+		assertThat(prologue.title()).isEqualTo("프롤로그");
+		assertThat(prologue.scenes()).hasSize(1);
+		assertThat(prologue.scenes().get(0).sceneOrder()).isEqualTo(1);
+		assertThat(prologue.scenes().get(0).backgroundKey()).isEqualTo("bg-laptop-room");
+		assertThat(prologue.scenes().get(0).dialogues()).hasSize(1);
+		assertThat(prologue.scenes().get(0).dialogues().get(0).speaker()).isEqualTo(SpeakerType.ME);
+		assertThat(prologue.scenes().get(0).dialogues().get(0).talk()).isEqualTo("내 이름은 희망이.");
 	}
 
 	@Test
@@ -117,6 +170,7 @@ class GameServiceImplTest {
 		given(memberRepository.findByIdForUpdate(memberId)).willReturn(Optional.of(member(memberId)));
 		given(gameSessionRepository.findInProgressByMemberId(memberId)).willReturn(Optional.of(gameSession));
 		given(gameSessionRepository.save(any(GameSession.class))).willAnswer(invocation -> invocation.getArgument(0));
+		stubPrologue();
 
 		// when
 		CreateSessionResponse response = gameService.createSession(memberId, request);
@@ -125,7 +179,8 @@ class GameServiceImplTest {
 		assertThat(gameSession.getStatus()).isEqualTo(GameSessionStatus.ABANDONED);
 		then(gameSessionRepository).should().save(any(GameSession.class));
 		assertThat(response.nickname()).isEqualTo("희망이");
-		assertThat(response.prologue()).hasSize(2);
+		assertThat(response.prologue().scenes()).hasSize(1);
+		assertThat(response.prologue().scenes().get(0).dialogues().get(0).talk()).isEqualTo("내 이름은 희망이.");
 	}
 
 	@Test
@@ -166,5 +221,32 @@ class GameServiceImplTest {
 			.build();
 
 		return member;
+	}
+
+	private void stubPrologue() {
+		UUID episodeId = UUID.randomUUID();
+		UUID assetId = UUID.randomUUID();
+
+		Episode episode = mock(Episode.class);
+		given(episode.getId()).willReturn(episodeId);
+		given(episode.getTitle()).willReturn("프롤로그");
+
+		EpisodeAsset asset = mock(EpisodeAsset.class);
+		given(asset.getId()).willReturn(assetId);
+		given(asset.getSceneOrder()).willReturn(1);
+		given(asset.getBackgroundKey()).willReturn("bg-laptop-room");
+		given(asset.getBgmKey()).willReturn("bgm-daily");
+
+		Dialogue dialogue = mock(Dialogue.class);
+		given(dialogue.getSpeaker()).willReturn(SpeakerType.ME);
+		given(dialogue.getTalk()).willReturn("내 이름은 {nickname}.");
+		given(dialogue.getCharacterKey()).willReturn("char-me");
+		given(dialogue.getEmotion()).willReturn("neutral");
+		given(dialogue.getSfxKey()).willReturn(null);
+
+		given(episodeRepository.findByMonthAndWeekAndEpisodeType(1, 0, EpisodeType.PROLOGUE))
+			.willReturn(Optional.of(episode));
+		given(episodeAssetRepository.findByEpisodeIdOrderBySceneOrder(episodeId)).willReturn(List.of(asset));
+		given(dialogueRepository.findByEpisodeAssetIdOrderByOrderIndex(assetId)).willReturn(List.of(dialogue));
 	}
 }
