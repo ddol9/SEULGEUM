@@ -22,6 +22,11 @@ public class QuizChoiceRepositoryImpl implements QuizChoiceRepository {
 	}
 
 	@Override
+	public List<QuizChoice> findAllById(List<UUID> ids) {
+		return quizChoiceJpaRepository.findAllById(ids);
+	}
+
+	@Override
 	public Optional<QuizChoice> findByIdAndQuestionId(UUID id, UUID questionId) {
 		return quizChoiceJpaRepository.findByIdAndQuestionId(id, questionId);
 	}

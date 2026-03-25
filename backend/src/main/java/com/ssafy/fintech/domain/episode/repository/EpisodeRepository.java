@@ -13,5 +13,7 @@ public interface EpisodeRepository {
 
 	List<Episode> findByMonthAndWeek(int month, int week);
 
+	List<Episode> findAllById(List<UUID> ids);
+
 	Optional<Episode> findByMonthAndWeekAndEpisodeType(int month, int week, EpisodeType episodeType);
 }

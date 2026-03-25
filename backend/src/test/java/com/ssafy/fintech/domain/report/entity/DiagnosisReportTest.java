@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import com.ssafy.fintech.domain.report.entity.enums.EndingGrade;
+import com.ssafy.fintech.domain.report.entity.enums.ReportStatus;
 
 class DiagnosisReportTest {
 
@@ -70,6 +71,80 @@ class DiagnosisReportTest {
 		assertThat(report.getFinImpulseFeedback()).isNull();
 		assertThat(report.getFinCheatFeedback()).isEqualTo("올바르게 대응했습니다.");
 		assertThat(report.getFinAllFeedback()).isNull();
+	}
+
+	@Test
+	void 최초_생성_시_status는_PENDING이다() {
+		// when
+		DiagnosisReport report = DiagnosisReport.builder()
+			.sessionId(UUID.randomUUID())
+			.endingGrade(EndingGrade.A)
+			.finalBalance(320000)
+			.impulseCount(0)
+			.fraudCount(0)
+			.financialBehaviorCount(0)
+			.build();
+
+		// then
+		assertThat(report.getStatus()).isEqualTo(ReportStatus.PENDING);
+	}
+
+	@Test
+	void changeFeedback_호출_시_status가_COMPLETED로_변경된다() {
+		// given
+		DiagnosisReport report = DiagnosisReport.builder()
+			.sessionId(UUID.randomUUID())
+			.endingGrade(EndingGrade.A)
+			.finalBalance(320000)
+			.impulseCount(0)
+			.fraudCount(0)
+			.financialBehaviorCount(0)
+			.build();
+
+		// when
+		report.changeFeedback("지식", "행동", "충동", "사기", "종합");
+
+		// then
+		assertThat(report.getStatus()).isEqualTo(ReportStatus.COMPLETED);
+	}
+
+	@Test
+	void markFailed_호출_시_status가_FAILED로_변경된다() {
+		// given
+		DiagnosisReport report = DiagnosisReport.builder()
+			.sessionId(UUID.randomUUID())
+			.endingGrade(EndingGrade.F)
+			.finalBalance(100000)
+			.impulseCount(0)
+			.fraudCount(0)
+			.financialBehaviorCount(0)
+			.build();
+
+		// when
+		report.markFailed();
+
+		// then
+		assertThat(report.getStatus()).isEqualTo(ReportStatus.FAILED);
+	}
+
+	@Test
+	void COMPLETED_상태에서_markFailed_호출_시_상태가_변경되지_않는다() {
+		// given
+		DiagnosisReport report = DiagnosisReport.builder()
+			.sessionId(UUID.randomUUID())
+			.endingGrade(EndingGrade.A)
+			.finalBalance(320000)
+			.impulseCount(0)
+			.fraudCount(0)
+			.financialBehaviorCount(0)
+			.build();
+		report.changeFeedback("지식", "행동", "충동", "사기", "종합");
+
+		// when
+		report.markFailed();
+
+		// then
+		assertThat(report.getStatus()).isEqualTo(ReportStatus.COMPLETED);
 	}
 
 	@Test

@@ -30,4 +30,9 @@ public class StoryChoiceOptionRepositoryImpl implements StoryChoiceOptionReposit
 	public List<StoryChoiceOption> findByEpisodeId(UUID episodeId) {
 		return jpaRepository.findByEpisodeId(episodeId);
 	}
+
+	@Override
+	public List<StoryChoiceOption> findAllById(List<UUID> ids) {
+		return jpaRepository.findAllById(ids);
+	}
 }

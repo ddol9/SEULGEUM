@@ -18,6 +18,7 @@ import org.hibernate.type.SqlTypes;
 
 import com.ssafy.fintech.common.entity.BaseEntity;
 import com.ssafy.fintech.domain.report.entity.enums.EndingGrade;
+import com.ssafy.fintech.domain.report.entity.enums.ReportStatus;
 
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -44,7 +45,7 @@ public class DiagnosisReport extends BaseEntity {
 	private UUID sessionId;
 
 	@Enumerated(EnumType.STRING)
-	@Column(name = "ending_grade", nullable = false, length = 5)
+	@Column(name = "ending_grade", nullable = false)
 	private EndingGrade endingGrade;
 
 	@Column(name = "final_balance", nullable = false)
@@ -74,6 +75,10 @@ public class DiagnosisReport extends BaseEntity {
 	@Column(name = "fin_all_feedback", columnDefinition = "TEXT")
 	private String finAllFeedback;
 
+	@Enumerated(EnumType.STRING)
+	@Column(name = "status", nullable = false)
+	private ReportStatus status = ReportStatus.PENDING;
+
 	@Builder
 	private DiagnosisReport(
 		UUID sessionId,
@@ -98,6 +103,7 @@ public class DiagnosisReport extends BaseEntity {
 		this.finImpulseFeedback = normalizeOptionalText(finImpulseFeedback);
 		this.finCheatFeedback = normalizeOptionalText(finCheatFeedback);
 		this.finAllFeedback = normalizeOptionalText(finAllFeedback);
+		this.status = ReportStatus.PENDING;
 	}
 
 	public void changeFeedback(
@@ -111,6 +117,14 @@ public class DiagnosisReport extends BaseEntity {
 		this.finImpulseFeedback = normalizeOptionalText(finImpulseFeedback);
 		this.finCheatFeedback = normalizeOptionalText(finCheatFeedback);
 		this.finAllFeedback = normalizeOptionalText(finAllFeedback);
+		this.status = ReportStatus.COMPLETED;
+	}
+
+	public void markFailed() {
+		if (this.status == ReportStatus.COMPLETED) {
+			return;
+		}
+		this.status = ReportStatus.FAILED;
 	}
 
 	private static int validateCount(int value, String fieldName) {

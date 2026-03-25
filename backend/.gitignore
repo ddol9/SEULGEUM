@@ -42,6 +42,10 @@ src/main/generated
 ### .env ###
 .env
 
+### Dev dummy data (local only) ###
+src/main/resources/data-report-test.sql
+
+
 ### macOS ###
 .DS_Store
 .AppleDouble
