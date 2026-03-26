@@ -36,7 +36,7 @@ public interface EpisodeControllerDocs {
 				        {
 				          "sceneOrder": 1,
 				          "backgroundKey": "office_day",
-				          "bgmKey": "bgm_intro",
+				          "backgroundSubKey": null,
 				          "dialogues": [
 				            {
 				              "dialogueOrder": 1,
@@ -66,7 +66,7 @@ public interface EpisodeControllerDocs {
 				        {
 				          "sceneOrder": 1,
 				          "backgroundKey": "home_morning",
-				          "bgmKey": "bgm_home_morning",
+				          "backgroundSubKey": null,
 				          "dialogues": [
 				            {
 				              "dialogueOrder": 1,

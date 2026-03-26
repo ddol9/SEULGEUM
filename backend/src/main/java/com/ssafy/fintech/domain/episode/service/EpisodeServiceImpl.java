@@ -43,6 +43,7 @@ import com.ssafy.fintech.domain.episode.repository.SeminarRepository;
 import com.ssafy.fintech.domain.episode.repository.StoryChoiceOptionRepository;
 import com.ssafy.fintech.domain.game.entity.GameSession;
 import com.ssafy.fintech.domain.game.entity.enums.GameSessionStatus;
+import com.ssafy.fintech.domain.game.entity.enums.Gender;
 import com.ssafy.fintech.domain.game.repository.GameSessionRepository;
 import com.ssafy.fintech.domain.quiz.entity.QuizChoice;
 import com.ssafy.fintech.domain.quiz.entity.QuizQuestion;
@@ -98,22 +99,25 @@ public class EpisodeServiceImpl implements EpisodeService {
 		Episode episode = episodes.get(0);
 
 		// 4. 타입별 분기
+		Gender gender = session.getGender();
+		String nickname = session.getNickname();
 		return switch (episode.getEpisodeType()) {
 			case PROLOGUE ->
-				new EpisodeResponse(EpisodeType.PROLOGUE, buildPrologueResult(episode, session.getNickname()));
-			case STORY -> new EpisodeResponse(EpisodeType.STORY, buildStoryResult(episode));
+				new EpisodeResponse(EpisodeType.PROLOGUE, buildPrologueResult(episode, nickname, gender));
+			case STORY -> new EpisodeResponse(EpisodeType.STORY, buildStoryResult(episode, gender, nickname));
 			case QUIZ -> new EpisodeResponse(EpisodeType.QUIZ, buildQuizResult(sessionId, episode));
 			case SEMINAR -> new EpisodeResponse(EpisodeType.SEMINAR, buildSeminarResult(episode));
 		};
 	}
 
-	private PrologueEpisodeResult buildPrologueResult(Episode episode, String nickname) {
+	private PrologueEpisodeResult buildPrologueResult(Episode episode, String nickname, Gender gender) {
 		List<EpisodeAsset> assets = episodeAssetRepository.findByEpisodeId(episode.getId());
 
 		List<UUID> assetIds = assets.stream().map(EpisodeAsset::getId).toList();
 		Map<UUID, List<Dialogue>> dialoguesByAsset = dialogueRepository
 			.findByEpisodeAssetIdInOrderByOrderIndex(assetIds)
 			.stream()
+			.filter(d -> isDialogueIncluded(d, gender))
 			.collect(Collectors.groupingBy(Dialogue::getEpisodeAssetId));
 
 		List<SceneDto> scenes = assets.stream()
@@ -123,17 +127,18 @@ public class EpisodeServiceImpl implements EpisodeService {
 		return new PrologueEpisodeResult(episode.getId(), episode.getTitle(), scenes);
 	}
 
-	private StoryEpisodeResult buildStoryResult(Episode episode) {
+	private StoryEpisodeResult buildStoryResult(Episode episode, Gender gender, String nickname) {
 		List<EpisodeAsset> assets = episodeAssetRepository.findByEpisodeId(episode.getId());
 
 		List<UUID> assetIds = assets.stream().map(EpisodeAsset::getId).toList();
 		Map<UUID, List<Dialogue>> dialoguesByAsset = dialogueRepository
 			.findByEpisodeAssetIdInOrderByOrderIndex(assetIds)
 			.stream()
+			.filter(d -> isDialogueIncluded(d, gender))
 			.collect(Collectors.groupingBy(Dialogue::getEpisodeAssetId));
 
 		List<SceneDto> scenes = assets.stream()
-			.map(asset -> SceneDto.of(asset, dialoguesByAsset.getOrDefault(asset.getId(), List.of())))
+			.map(asset -> SceneDto.of(asset, dialoguesByAsset.getOrDefault(asset.getId(), List.of()), nickname))
 			.toList();
 
 		List<StoryChoiceDto> choices = storyChoiceOptionRepository.findByEpisodeId(episode.getId())
@@ -142,6 +147,24 @@ public class EpisodeServiceImpl implements EpisodeService {
 			.toList();
 
 		return new StoryEpisodeResult(episode.getId(), episode.getTitle(), scenes, choices);
+	}
+
+	private static boolean isDialogueIncluded(Dialogue dialogue, Gender gender) {
+		String characterKey = dialogue.getCharacterKey();
+		if ("girl_friend".equals(characterKey))
+			return gender == Gender.MAN;
+		if ("boy_friend".equals(characterKey))
+			return gender == Gender.WOMAN;
+		return true;
+	}
+
+	private static boolean isChoiceDialogueIncluded(ChoiceResultDialogue dialogue, Gender gender) {
+		String characterKey = dialogue.getCharacterKey();
+		if ("girl_friend".equals(characterKey))
+			return gender == Gender.MAN;
+		if ("boy_friend".equals(characterKey))
+			return gender == Gender.WOMAN;
+		return true;
 	}
 
 	private QuizEpisodeResult buildQuizResult(UUID sessionId, Episode episode) {
@@ -271,10 +294,15 @@ public class EpisodeServiceImpl implements EpisodeService {
 		log.info("[Write-Behind] 선택 완료 (DB 쓰기 없음) - sessionId={}, episodeId={}, balanceAfter={}",
 			sessionId, episodeId, balanceAfter);
 
-		// 7. 결과 대사 조회 (읽기 전용 DB 쿼리)
+		// 7. 결과 대사 조회 (읽기 전용 DB 쿼리) — gender 기반 필터링
+		Gender gender = session.getGender();
+		String nickname = session.getNickname();
 		List<ChoiceResultDialogue> resultDialogues = choiceResultDialogueRepository
-			.findByStoryChoiceOptionIdOrderByOrderIndex(choice.getId());
+			.findByStoryChoiceOptionIdOrderByOrderIndex(choice.getId())
+			.stream()
+			.filter(d -> isChoiceDialogueIncluded(d, gender))
+			.toList();
 
-		return ChoiceResultResponse.of(choice.getBalanceDelta(), balanceAfter, resultDialogues);
+		return ChoiceResultResponse.of(choice.getBalanceDelta(), balanceAfter, resultDialogues, nickname);
 	}
 }
