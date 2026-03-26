@@ -110,12 +110,12 @@ VALUES
 SET @cho_1m1w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_1m1w AND option_label = 'A');
 SET @cho_1m1w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_1m1w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m1w_a, 1, 'ME', '결국 버즈를 샀다!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m1w_a, 2, 'ME', '노래 소리가 엄청 깨끗하게 들리네!! 기분 좋다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m1w_a, 3, 'ME', '근데 남아있는 돈이 별로 없네.. 줄 이어폰으로도 충분했으려나?', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m1w_b, 1, 'ME', '줄 이어폰으로 음악을 듣는 것도 생각보다 괜찮네~', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m1w_b, 2, 'ME', '돈 아껴서 마음도 편해!', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m1w_a, 1, 'ME', '결국 버즈를 샀다!', NULL, NULL, NULL, 'room', 'buds', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m1w_a, 2, 'ME', '노래 소리가 엄청 깨끗하게 들리네!! 기분 좋다.', NULL, NULL, NULL, 'room', 'buds', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m1w_a, 3, 'ME', '근데 남아있는 돈이 별로 없네.. 줄 이어폰으로도 충분했으려나?', NULL, NULL, NULL, 'room', 'buds', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m1w_b, 1, 'ME', '줄 이어폰으로 음악을 듣는 것도 생각보다 괜찮네~', NULL, NULL, NULL, 'room', 'wired_earphones', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m1w_b, 2, 'ME', '돈 아껴서 마음도 편해!', NULL, NULL, NULL, 'room', 'wired_earphones', NOW(), NOW());
 
 -- ============================================================
 -- [1월 2주차] 엄마 생일 선물
@@ -128,8 +128,8 @@ SET @ep_1m2w = (SELECT id FROM episodes WHERE episode_key = 'episode-1m-2w-birth
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m2w, 'scene-1', 1, 'company', 'birthday_notification', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m2w, 'scene-2', 2, 'living_room', 'cake_search', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m2w, 'scene-3', 3, 'living_room', 'cake_compare', NOW(), NOW());
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m2w, 'scene-2', 2, 'living_room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m2w, 'scene-3', 3, 'living_room', 'cake_comparison', NOW(), NOW());
 
 SET @a_1m2w_1 = (SELECT id FROM episode_assets WHERE episode_id = @ep_1m2w AND scene_key = 'scene-1');
 SET @a_1m2w_2 = (SELECT id FROM episode_assets WHERE episode_id = @ep_1m2w AND scene_key = 'scene-2');
@@ -154,13 +154,13 @@ VALUES
 SET @cho_1m2w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_1m2w AND option_label = 'A');
 SET @cho_1m2w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_1m2w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_a, 1, 'MOM', '고맙긴 한데… 왜 이렇게 비싼 걸 샀어?', 'mom', 'uncomfortable', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_a, 2, 'MOM', '너 돈 아껴야 하지 않니?', 'mom', 'uncomfortable', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_a, 3, 'ME', '아.. 괜히 너무 비싼 걸 샀나.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_b, 1, 'MOM', '고마워 {nickname}아', 'mom', 'joy', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_b, 2, 'MOM', '엄마가 좋아하는 케이크네.', 'mom', 'joy', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_b, 3, 'ME', '엄마가 좋아하셔서 다행이에요!', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_a, 1, 'MOM', '고맙긴 한데… 왜 이렇게 비싼 걸 샀어?', 'mom', 'uncomfortable', NULL, 'living_room', 'morning', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_a, 2, 'MOM', '너 돈 아껴야 하지 않니?', 'mom', 'uncomfortable', NULL, 'living_room', 'morning', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_a, 3, 'ME', '아.. 괜히 너무 비싼 걸 샀나.', NULL, NULL, NULL, 'living_room', 'morning', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_b, 1, 'MOM', '고마워 {nickname}아', 'mom', 'joy', NULL, 'living_room', 'morning', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_b, 2, 'MOM', '엄마가 좋아하는 케이크네.', 'mom', 'joy', NULL, 'living_room', 'morning', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m2w_b, 3, 'ME', '엄마가 좋아하셔서 다행이에요!', NULL, NULL, NULL, 'living_room', 'morning', NOW(), NOW());
 
 -- ============================================================
 -- [1월 3주차] 국세청 환급금 스미싱
@@ -199,13 +199,13 @@ VALUES
 SET @cho_1m3w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_1m3w AND option_label = 'A');
 SET @cho_1m3w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_1m3w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_a, 1, 'ME', '일단 링크 눌러 보자!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_a, 2, 'ME', '어? 갑자기 휴대폰이 이상해졌는데?!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_a, 3, 'ME', '계좌에서 돈이 빠져나갔어!!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_b, 1, 'ME', '문자를 삭제해야겠다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_b, 2, 'ME', '요즘 이런 사기가 많다던데.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_b, 3, 'ME', '앞으로도 조심해야겠다.', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_a, 1, 'ME', '일단 링크 눌러 보자!', NULL, NULL, NULL, 'company', 'default', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_a, 2, 'ME', '어? 갑자기 휴대폰이 이상해졌는데?!', NULL, NULL, NULL, 'company', 'hacked', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_a, 3, 'ME', '계좌에서 돈이 빠져나갔어!!', NULL, NULL, NULL, 'company', 'hacked', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_b, 1, 'ME', '문자를 삭제해야겠다.', NULL, NULL, NULL, 'company', 'message_deleted', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_b, 2, 'ME', '요즘 이런 사기가 많다던데.', NULL, NULL, NULL, 'company', 'message_deleted', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_1m3w_b, 3, 'ME', '앞으로도 조심해야겠다.', NULL, NULL, NULL, 'company', 'message_deleted', NOW(), NOW());
 
 -- ============================================================
 -- [2월 1주차] 배달 음식 충동 소비
@@ -247,12 +247,12 @@ VALUES
 SET @cho_2m1w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_2m1w AND option_label = 'A');
 SET @cho_2m1w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_2m1w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m1w_a, 1, 'ME', '오늘은 그냥 맛있게 먹자!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m1w_a, 2, 'ME', '아 배부르다!!! 맛있게 먹긴 했는데 조금 남았네.. 좀 아깝다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m1w_a, 3, 'ME', '헉 남은 불고기는 어떻게 해야 되지.. 엄마한테 혼나겠다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m1w_b, 1, 'ME', '생각보다 맛있는데?? 그냥 불고기 먹기를 잘했네', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m1w_b, 2, 'ME', '돈도 아꼈고, 엄마랑 약속도 지켰고, 기분 좋다!', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m1w_a, 1, 'ME', '오늘은 그냥 맛있게 먹자!', NULL, NULL, NULL, 'kitchen', 'before_eating_chicken', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m1w_a, 2, 'ME', '아 배부르다!!! 맛있게 먹긴 했는데 조금 남았네.. 좀 아깝다.', NULL, NULL, NULL, 'kitchen', 'after_eating_chicken', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m1w_a, 3, 'ME', '헉 남은 불고기는 어떻게 해야 되지.. 엄마한테 혼나겠다.', NULL, NULL, NULL, 'kitchen', 'after_eating_chicken', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m1w_b, 1, 'ME', '생각보다 맛있는데?? 그냥 불고기 먹기를 잘했네', NULL, NULL, NULL, 'kitchen', 'bulgogi', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m1w_b, 2, 'ME', '돈도 아꼈고, 엄마랑 약속도 지켰고, 기분 좋다!', NULL, NULL, NULL, 'kitchen', 'bulgogi', NOW(), NOW());
 
 -- ============================================================
 -- [2월 2주차] 회식 후 2차
@@ -290,13 +290,13 @@ VALUES
 SET @cho_2m2w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_2m2w AND option_label = 'A');
 SET @cho_2m2w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_2m2w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_a, 1, 'ME', '너무 재미있었다!!!!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_a, 2, 'ME', '근데 벌써 새벽 1시네.. 시간이 너무 늦어서 지하철은 안 다니고.. 택시 얼른 타야겠다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_a, 3, 'ME', '택시비가 5만원이나 나왔네???? 예상한 것 보다 더 많이 나왔어..!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_b, 1, 'ME', '죄송하지만 시간이 너무 늦어서 먼저 들어가보겠습니다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_b, 2, 'ME', '휴 다행히 지하철은 아직 탈 수 있네', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_b, 3, 'ME', '돈도 아끼고 마음 편하다!', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_a, 1, 'ME', '너무 재미있었다!!!!', NULL, NULL, NULL, 'road', 'night_road', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_a, 2, 'ME', '근데 벌써 새벽 1시네.. 시간이 너무 늦어서 지하철은 안 다니고.. 택시 얼른 타야겠다.', NULL, NULL, NULL, 'road', 'night_road', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_a, 3, 'ME', '택시비가 5만원이나 나왔네???? 예상한 것 보다 더 많이 나왔어..!', NULL, NULL, NULL, 'room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_b, 1, 'ME', '죄송하지만 시간이 너무 늦어서 먼저 들어가보겠습니다.', NULL, NULL, NULL, 'road', 'in_front_of_bbq_restaurant', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_b, 2, 'ME', '휴 다행히 지하철은 아직 탈 수 있네', NULL, NULL, NULL, 'road', 'in_front_of_bbq_restaurant', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m2w_b, 3, 'ME', '돈도 아끼고 마음 편하다!', NULL, NULL, NULL, 'room', 'evening', NOW(), NOW());
 
 -- ============================================================
 -- [2월 3주차] 로맨스 스캠 (통관비)
@@ -338,13 +338,13 @@ VALUES
 SET @cho_2m3w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_2m3w AND option_label = 'A');
 SET @cho_2m3w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_2m3w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_a, 1, 'ME', '돈 송금하자!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_a, 2, 'ME', '어..? 왜 아무 말도 없지? 선물도 안 오고…', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_a, 3, 'ME', '어?? 계정이 사라졌네???', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_a, 4, 'ME', '그럼 나 30만원 그냥 없어진거야? 내 돈 어떡해…', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_b, 1, 'ME', '모르는 사람한테 돈을 보내면 안 된다고 들었던 것 같아.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_b, 2, 'ME', '휴 더 이상 연락이 없는 것 보니까 역시 이상한 사람이었어.', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_a, 1, 'ME', '돈 송금하자!', NULL, NULL, NULL, 'room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_a, 2, 'ME', '어..? 왜 아무 말도 없지? 선물도 안 오고…', NULL, NULL, NULL, 'room', 'morning', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_a, 3, 'ME', '어?? 계정이 사라졌네???', NULL, NULL, NULL, 'room', 'morning', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_a, 4, 'ME', '그럼 나 30만원 그냥 없어진거야? 내 돈 어떡해…', NULL, NULL, NULL, 'room', 'morning', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_b, 1, 'ME', '모르는 사람한테 돈을 보내면 안 된다고 들었던 것 같아.', NULL, NULL, NULL, 'room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_2m3w_b, 2, 'ME', '휴 더 이상 연락이 없는 것 보니까 역시 이상한 사람이었어.', NULL, NULL, NULL, 'room', 'morning', NOW(), NOW());
 
 -- ============================================================
 -- [3월 1주차] 스마트워치 충동 구매
@@ -385,13 +385,13 @@ VALUES
 SET @cho_3m1w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_3m1w AND option_label = 'A');
 SET @cho_3m1w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_3m1w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_a, 1, 'ME', '오, 워치가 도착했다!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_a, 2, 'ME', '와, 디자인은 정말 멋있다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_a, 3, 'ME', '하지만 통장 잔고가 많이 줄었네...', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_b, 1, 'ME', '쇼핑 앱을 꺼버려야지.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_b, 2, 'ME', '지금은 꼭 필요한 물건이 아니니까.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_b, 3, 'ME', '돈을 아껴서 마음이 편하다.', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_a, 1, 'ME', '오, 워치가 도착했다!', NULL, NULL, NULL, 'room', 'watch_closeup', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_a, 2, 'ME', '와, 디자인은 정말 멋있다.', NULL, NULL, NULL, 'room', 'watch_closeup', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_a, 3, 'ME', '하지만 통장 잔고가 많이 줄었네...', NULL, NULL, NULL, 'room', 'watch_closeup', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_b, 1, 'ME', '쇼핑 앱을 꺼버려야지.', NULL, NULL, NULL, 'living_room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_b, 2, 'ME', '지금은 꼭 필요한 물건이 아니니까.', NULL, NULL, NULL, 'living_room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m1w_b, 3, 'ME', '돈을 아껴서 마음이 편하다.', NULL, NULL, NULL, 'living_room', 'evening', NOW(), NOW());
 
 -- ============================================================
 -- [3월 2주차] OTT 자동 결제
@@ -428,13 +428,13 @@ VALUES
 SET @cho_3m2w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_3m2w AND option_label = 'A');
 SET @cho_3m2w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_3m2w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_a, 1, 'ME', '자동 결제 됐네.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_a, 2, 'ME', '하지만 여전히 거의 보지 않는 것 같은데.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_a, 3, 'ME', '돈이 조금 아까운 것 같아.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_b, 1, 'ME', '구독을 바로 해지 해야지.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_b, 2, 'ME', '필요하면 다시 가입하면 되지 뭐.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_b, 3, 'ME', '돈을 아껴서 기분이 좋다.', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_a, 1, 'ME', '자동 결제 됐네.', NULL, NULL, NULL, 'living_room', 'netflix_screen', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_a, 2, 'ME', '하지만 여전히 거의 보지 않는 것 같은데.', NULL, NULL, NULL, 'living_room', 'netflix_screen', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_a, 3, 'ME', '돈이 조금 아까운 것 같아.', NULL, NULL, NULL, 'living_room', 'netflix_screen', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_b, 1, 'ME', '구독을 바로 해지 해야지.', NULL, NULL, NULL, 'living_room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_b, 2, 'ME', '필요하면 다시 가입하면 되지 뭐.', NULL, NULL, NULL, 'living_room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m2w_b, 3, 'ME', '돈을 아껴서 기분이 좋다.', NULL, NULL, NULL, 'living_room', 'evening', NOW(), NOW());
 
 -- ============================================================
 -- [3월 3주차] 지인 돈 빌려달라 (예산 관련)
@@ -471,13 +471,13 @@ VALUES
 SET @cho_3m3w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_3m3w AND option_label = 'A');
 SET @cho_3m3w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_3m3w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_a, 1, 'ME', '그래 돈 빌려줄게….', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_a, 2, 'ME', '왜 답장이 없지?', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_a, 3, 'ME', '며칠이 지나도 연락이 없다고?', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_b, 1, 'ME', '미안 돈 못 빌려줄 것 같아.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_b, 2, 'ME', '요즘 지인 사기도 많다던데.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_b, 3, 'ME', '조심하는 게 좋겠어..', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_a, 1, 'ME', '그래 돈 빌려줄게….', NULL, NULL, NULL, 'living_room', 'transfer_screen', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_a, 2, 'ME', '왜 답장이 없지?', NULL, NULL, NULL, 'room', 'morning', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_a, 3, 'ME', '며칠이 지나도 연락이 없다고?', NULL, NULL, NULL, 'room', 'morning', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_b, 1, 'ME', '미안 돈 못 빌려줄 것 같아.', NULL, NULL, NULL, 'living_room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_b, 2, 'ME', '요즘 지인 사기도 많다던데.', NULL, NULL, NULL, 'living_room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_3m3w_b, 3, 'ME', '조심하는 게 좋겠어..', NULL, NULL, NULL, 'living_room', 'evening', NOW(), NOW());
 
 -- ============================================================
 -- [4월 1주차] 결혼식 옷 구매
@@ -526,12 +526,12 @@ VALUES
 SET @cho_4m1w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_4m1w AND option_label = 'A');
 SET @cho_4m1w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_4m1w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m1w_a, 1, 'MOM', '{nickname}아 옷 너무 예쁘다~', 'mom', 'festive', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m1w_a, 2, 'ME', '돈을 더 쓰기 잘했다. 칭찬을 받으니 기분이 매우 좋다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m1w_a, 3, 'ME', '하지만 내 예산보다 더 많은 지출이 생겼어…', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m1w_b, 1, 'ME', '아무도 내 옷을 크게 신경 쓰지 않네', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m1w_b, 2, 'ME', '돈을 아껴서 마음이 편하다. 옷도 나쁘지 않아!', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m1w_a, 1, 'MOM', '{nickname}아 옷 너무 예쁘다~', 'mom', 'festive', NULL, 'wedding', 'default', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m1w_a, 2, 'ME', '돈을 더 쓰기 잘했다. 칭찬을 받으니 기분이 매우 좋다.', NULL, NULL, NULL, 'wedding', 'default', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m1w_a, 3, 'ME', '하지만 내 예산보다 더 많은 지출이 생겼어…', NULL, NULL, NULL, 'wedding', 'default', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m1w_b, 1, 'ME', '아무도 내 옷을 크게 신경 쓰지 않네', NULL, NULL, NULL, 'wedding', 'default', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m1w_b, 2, 'ME', '돈을 아껴서 마음이 편하다. 옷도 나쁘지 않아!', NULL, NULL, NULL, 'wedding', 'default', NOW(), NOW());
 
 -- ============================================================
 -- [4월 2주차] 콘서트 티켓 충동 구매
@@ -568,12 +568,12 @@ VALUES
 SET @cho_4m2w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_4m2w AND option_label = 'A');
 SET @cho_4m2w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_4m2w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m2w_a, 1, 'ME', '콘서트 분위기가 정말 좋다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m2w_a, 2, 'ME', '노래도 들으니 감동이야.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m2w_a, 3, 'ME', '하지만 이번 달은 돈을 아껴야겠다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m2w_b, 1, 'ME', '콘서트 가고 싶었는데 조금 아쉽다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m2w_b, 2, 'ME', '그래도 노트북을 사려면 아껴야지!', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m2w_a, 1, 'ME', '콘서트 분위기가 정말 좋다.', NULL, NULL, NULL, 'concert', 'concert_hall', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m2w_a, 2, 'ME', '노래도 들으니 감동이야.', NULL, NULL, NULL, 'concert', 'concert_hall', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m2w_a, 3, 'ME', '하지만 이번 달은 돈을 아껴야겠다.', NULL, NULL, NULL, 'concert', 'concert_hall', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m2w_b, 1, 'ME', '콘서트 가고 싶었는데 조금 아쉽다.', NULL, NULL, NULL, 'room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m2w_b, 2, 'ME', '그래도 노트북을 사려면 아껴야지!', NULL, NULL, NULL, 'room', 'evening', NOW(), NOW());
 
 -- ============================================================
 -- [4월 3주차] 기관 사칭 보이스피싱
@@ -611,11 +611,11 @@ VALUES
 SET @cho_4m3w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_4m3w AND option_label = 'A');
 SET @cho_4m3w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_4m3w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m3w_a, 1, 'ME', '돈을 보냈는데 왜 전화를 다시 안 받지?', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m3w_a, 2, 'ME', '사기였잖아..!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m3w_b, 1, 'ME', '역시 사기 전화였구나', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m3w_b, 2, 'ME', '속지 않고 돈을 지켰어!', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m3w_a, 1, 'ME', '돈을 보냈는데 왜 전화를 다시 안 받지?', NULL, NULL, NULL, 'room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m3w_a, 2, 'ME', '사기였잖아..!', NULL, NULL, NULL, 'room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m3w_b, 1, 'ME', '역시 사기 전화였구나', NULL, NULL, NULL, 'room', 'evening', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_4m3w_b, 2, 'ME', '속지 않고 돈을 지켰어!', NULL, NULL, NULL, 'room', 'evening', NOW(), NOW());
 
 -- ============================================================
 -- [5월 1주차] 인형 뽑기 충동 소비
@@ -653,13 +653,13 @@ VALUES
 SET @cho_5m1w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_5m1w AND option_label = 'A');
 SET @cho_5m1w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_5m1w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_a, 1, 'ME', '계속 돈 넣어 봐야지.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_a, 2, 'ME', '아, 왜 인형이 안 뽑히지?', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_a, 3, 'ME', '3만 원이나 썼네….', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_b, 1, 'ME', '에이, 그냥 포기할래.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_b, 2, 'ME', '괜히 돈 쓸 뻔했다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_b, 3, 'ME', '돈 아껴야지.', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_a, 1, 'ME', '계속 돈 넣어 봐야지.', NULL, NULL, NULL, 'road', 'claw_machine_wallet_closeup', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_a, 2, 'ME', '아, 왜 인형이 안 뽑히지?', NULL, NULL, NULL, 'road', 'claw_machine_wallet_closeup', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_a, 3, 'ME', '3만 원이나 썼네….', NULL, NULL, NULL, 'road', 'claw_machine_wallet_closeup', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_b, 1, 'ME', '에이, 그냥 포기할래.', NULL, NULL, NULL, 'road', 'in_front_of_arcade', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_b, 2, 'ME', '괜히 돈 쓸 뻔했다.', NULL, NULL, NULL, 'road', 'in_front_of_arcade', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m1w_b, 3, 'ME', '돈 아껴야지.', NULL, NULL, NULL, 'road', 'in_front_of_arcade', NOW(), NOW());
 
 -- ============================================================
 -- [5월 2주차] 어버이날 선물 고민
@@ -698,13 +698,13 @@ VALUES
 SET @cho_5m2w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_5m2w AND option_label = 'A');
 SET @cho_5m2w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_5m2w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_a, 1, 'ME', '안마기 쓰시라고 샀어요.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_a, 2, 'MOM', '이게 20만 원이라고?', 'mom', 'uncomfortable', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_a, 3, 'ME', '어라, 괜히 너무 비싼 걸 샀나.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_b, 1, 'ME', '카네이션과 케이크예요.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_b, 2, 'MOM', '정말 고맙다.', 'mom', 'joy', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_b, 3, 'ME', '엄마가 웃어서 다행이다.', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_a, 1, 'ME', '안마기 쓰시라고 샀어요.', NULL, NULL, NULL, 'living_room', 'massager', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_a, 2, 'MOM', '이게 20만 원이라고?', 'mom', 'uncomfortable', NULL, 'living_room', 'massager', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_a, 3, 'ME', '어라, 괜히 너무 비싼 걸 샀나.', NULL, NULL, NULL, 'living_room', 'massager', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_b, 1, 'ME', '카네이션과 케이크예요.', NULL, NULL, NULL, 'living_room', 'carnation', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_b, 2, 'MOM', '정말 고맙다.', 'mom', 'joy', NULL, 'living_room', 'carnation', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m2w_b, 3, 'ME', '엄마가 웃어서 다행이다.', NULL, NULL, NULL, 'living_room', 'carnation', NOW(), NOW());
 
 -- ============================================================
 -- [5월 3주차] 투자 사기
@@ -743,13 +743,13 @@ VALUES
 SET @cho_5m3w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_5m3w AND option_label = 'A');
 SET @cho_5m3w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_5m3w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_a, 1, 'ME', '돈 보낼게요.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_a, 2, 'ME', '어라, 왜 연락 안 되지?', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_a, 3, 'ME', '사기였어?!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_b, 1, 'ME', '투자는 못 할 것 같아요.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_b, 2, 'ME', '조금 아쉽긴 한데.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_b, 3, 'ME', '괜히 돈 잃었을 수도 있을 거니까.', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_a, 1, 'ME', '돈 보낼게요.', NULL, NULL, NULL, 'living_room', 'transfer_screen', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_a, 2, 'ME', '어라, 왜 연락 안 되지?', NULL, NULL, NULL, 'living_room', 'message_screen', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_a, 3, 'ME', '사기였어?!', NULL, NULL, NULL, 'living_room', 'message_screen', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_b, 1, 'ME', '투자는 못 할 것 같아요.', NULL, NULL, NULL, 'living_room', 'message_screen', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_b, 2, 'ME', '조금 아쉽긴 한데.', NULL, NULL, NULL, 'living_room', 'message_screen', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_5m3w_b, 3, 'ME', '괜히 돈 잃었을 수도 있을 거니까.', NULL, NULL, NULL, 'living_room', 'message_screen', NOW(), NOW());
 
 -- ============================================================
 -- [6월 1주차] 여름 옷 쇼핑
@@ -786,13 +786,13 @@ VALUES
 SET @cho_6m1w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_6m1w AND option_label = 'A');
 SET @cho_6m1w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_6m1w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_a, 1, 'ME', '여러 벌 옷을 샀다. 옷장이 풍성해졌다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_a, 2, 'ME', '주변에서 옷 이쁘다고 칭찬해준다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_a, 3, 'ME', '하지만 돈이 많이 줄었다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_b, 1, 'ME', '셔츠 한 벌만 샀다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_b, 2, 'ME', '이거 하나면 충분하다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_b, 3, 'ME', '노트북 목표에 더 가까워졌다.', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_a, 1, 'ME', '여러 벌 옷을 샀다. 옷장이 풍성해졌다.', NULL, NULL, NULL, 'wardrobe', 'wardrobe_full', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_a, 2, 'ME', '주변에서 옷 이쁘다고 칭찬해준다.', NULL, NULL, NULL, 'wardrobe', 'wardrobe_full', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_a, 3, 'ME', '하지만 돈이 많이 줄었다.', NULL, NULL, NULL, 'wardrobe', 'wardrobe_full', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_b, 1, 'ME', '셔츠 한 벌만 샀다.', NULL, NULL, NULL, 'wardrobe', 'wardrobe_sparse', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_b, 2, 'ME', '이거 하나면 충분하다.', NULL, NULL, NULL, 'wardrobe', 'wardrobe_sparse', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m1w_b, 3, 'ME', '노트북 목표에 더 가까워졌다.', NULL, NULL, NULL, 'wardrobe', 'wardrobe_sparse', NOW(), NOW());
 
 -- ============================================================
 -- [6월 2주차] 100일 기념 선물 (gender 분기 포함)
@@ -832,26 +832,26 @@ SET @cho_6m2w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_6m
 SET @cho_6m2w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_6m2w AND option_label = 'B');
 
 -- 선택지 A 결과 — 여자친구 버전 (gender = 'MAN')
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 1, 'ME', '향수를 선물했다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 2, 'PARTNER', '고마워…', 'girl_friend', 'uncomfortable', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 3, 'ME', '표정이 조금 애매하다. 향이 별로였나..', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 1, 'ME', '향수를 선물했다.', NULL, NULL, NULL, 'road', 'daytime', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 2, 'PARTNER', '고마워…', 'girl_friend', 'uncomfortable', NULL, 'road', 'daytime', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 3, 'ME', '표정이 조금 애매하다. 향이 별로였나..', NULL, NULL, NULL, 'road', 'daytime', NOW(), NOW());
 -- 선택지 A 결과 — 남자친구 버전 (gender = 'WOMAN')
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 1, 'ME', '향수를 선물했다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 2, 'PARTNER', '고마워…', 'boy_friend', 'uncomfortable', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 3, 'ME', '표정이 조금 애매하다. 향이 별로였나..', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 1, 'ME', '향수를 선물했다.', NULL, NULL, NULL, 'road', 'daytime', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 2, 'PARTNER', '고마워…', 'boy_friend', 'uncomfortable', NULL, 'road', 'daytime', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_a, 3, 'ME', '표정이 조금 애매하다. 향이 별로였나..', NULL, NULL, NULL, 'road', 'daytime', NOW(), NOW());
 
 -- 선택지 B 결과 — 여자친구 버전 (gender = 'MAN')
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 1, 'ME', '향수와 편지를 선물했다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 2, 'PARTNER', '어? 향 너무 좋다! 편지도 감동이야!', 'girl_friend', 'joy', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 3, 'ME', '다행이다. 기분 좋다 ㅎㅎ', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 1, 'ME', '향수와 편지를 선물했다.', NULL, NULL, NULL, 'road', 'daytime', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 2, 'PARTNER', '어? 향 너무 좋다! 편지도 감동이야!', 'girl_friend', 'joy', NULL, 'road', 'daytime', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 3, 'ME', '다행이다. 기분 좋다 ㅎㅎ', NULL, NULL, NULL, 'road', 'daytime', NOW(), NOW());
 -- 선택지 B 결과 — 남자친구 버전 (gender = 'WOMAN')
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 1, 'ME', '향수와 편지를 선물했다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 2, 'PARTNER', '어? 향 너무 좋다! 편지도 감동이야!', 'boy_friend', 'joy', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 3, 'ME', '다행이다. 기분 좋다 ㅎㅎ', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 1, 'ME', '향수와 편지를 선물했다.', NULL, NULL, NULL, 'road', 'daytime', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 2, 'PARTNER', '어? 향 너무 좋다! 편지도 감동이야!', 'boy_friend', 'joy', NULL, 'road', 'daytime', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m2w_b, 3, 'ME', '다행이다. 기분 좋다 ㅎㅎ', NULL, NULL, NULL, 'road', 'daytime', NOW(), NOW());
 
 -- ============================================================
 -- [6월 3주차] 메신저 피싱
@@ -889,15 +889,15 @@ VALUES
 SET @cho_6m3w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_6m3w AND option_label = 'A');
 SET @cho_6m3w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_6m3w AND option_label = 'B');
 
-INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 1, 'ME', '돈 보냈어.', NULL, NULL, 'mom_phone_ringtone', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 2, 'MOM', '무슨 돈?', 'mom', 'default', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 3, 'ME', '휴대폰 고장 났다고 했잖아!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 4, 'MOM', '나 그런 문자 보낸 적 없는데? 어디에 돈 보낸거니?', 'mom', 'uncomfortable', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 5, 'ME', '사기였구나..!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_b, 1, 'ME', '엄마, 핸드폰 고장났어? 문자 보냈길래', NULL, NULL, 'mom_phone_ringtone', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_b, 2, 'MOM', '나는 그런 문자 보낸 적 없다.', 'mom', 'default', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_b, 3, 'ME', '왠지 사기 같았어! 다행이다', NULL, NULL, NULL, NOW(), NOW());
+INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, speaker, talk, character_key, emotion, sfx_key, background_key, background_sub_key, created_at, updated_at) VALUES
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 1, 'ME', '돈 보냈어.', NULL, NULL, 'mom_phone_ringtone', 'room', 'incoming_call', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 2, 'MOM', '무슨 돈?', 'mom', 'default', NULL, 'room', 'incoming_call', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 3, 'ME', '휴대폰 고장 났다고 했잖아!', NULL, NULL, NULL, 'room', 'incoming_call', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 4, 'MOM', '나 그런 문자 보낸 적 없는데? 어디에 돈 보낸거니?', 'mom', 'uncomfortable', NULL, 'room', 'incoming_call', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 5, 'ME', '사기였구나..!', NULL, NULL, NULL, 'room', 'incoming_call', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_b, 1, 'ME', '엄마, 핸드폰 고장났어? 문자 보냈길래', NULL, NULL, 'mom_phone_ringtone', 'room', 'incoming_call', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_b, 2, 'MOM', '나는 그런 문자 보낸 적 없다.', 'mom', 'default', NULL, 'room', 'incoming_call', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_b, 3, 'ME', '왠지 사기 같았어! 다행이다', NULL, NULL, NULL, 'room', 'incoming_call', NOW(), NOW());
 
 -- ============================================================
 -- episode_fixed_events
