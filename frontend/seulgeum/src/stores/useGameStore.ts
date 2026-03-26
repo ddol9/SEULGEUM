@@ -205,12 +205,12 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
         set({ isLoading: false });
         return;
       }
-      const { sessionId, currentMonth, currentWeek } = resp.session;
+      const { sessionId, currentMonth, currentWeek, balance } = resp.session;
       set({
         sessionId,
         month: currentMonth,
         week: currentWeek,
-        balance: 0,
+        balance,
         phase: 'playing',
         prologueScenes: [],
         currentEpisode: null,
