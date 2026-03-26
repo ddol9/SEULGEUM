@@ -69,6 +69,8 @@ interface GameState {
 
   subPhase: GameSubPhase;
   isLoading: boolean;
+  /** 게임 종료 후 보고서 생성 API 호출 진행 중 여부 */
+  isGeneratingReport: boolean;
   error: string | null;
 }
 
@@ -136,6 +138,7 @@ const initialState: GameState = {
   subPhase: 'episode',
 
   isLoading: false,
+  isGeneratingReport: false,
   error: null,
 };
 
@@ -336,27 +339,29 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
   },
 
   finalizeQuiz: () => {
-    const { quizCorrectCount } = get();
+    const { quizCorrectCount, balance } = get();
+    const bonusAmount = quizCorrectCount * 50000;
     set({
       quizSummary: {
         correctCount: quizCorrectCount,
-        bonusAmount: quizCorrectCount * 50000,
-        balanceAfter: 0,
+        bonusAmount,
+        balanceAfter: balance + bonusAmount,
       },
       subPhase: 'quiz-result',
     });
   },
 
   advanceFromQuizResult: async () => {
-    const { sessionId, month } = get();
+    const { sessionId } = get();
     if (!sessionId) return;
     set({ isLoading: true, error: null });
     try {
       const sp = await gameService.savePoint(sessionId);
       set({ balance: sp.balance, isLoading: false });
       if (sp.nextMonth === null || sp.nextWeek === null) {
+        set({ phase: 'ended', isGeneratingReport: true });
         try { await gameService.createReport(sessionId); } catch { /* no-op */ }
-        set({ phase: 'ended' });
+        set({ isGeneratingReport: false });
       } else {
         await get().loadEpisode(sp.nextMonth, sp.nextWeek);
       }
@@ -387,8 +392,9 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     const { sessionId, nextMonth, nextWeek } = get();
     if (!sessionId) return;
     if (nextMonth === null || nextWeek === null) {
+      set({ phase: 'ended', isGeneratingReport: true });
       try { await gameService.createReport(sessionId); } catch { /* no-op */ }
-      set({ phase: 'ended' });
+      set({ isGeneratingReport: false });
       return;
     }
     set({ nextMonth: null, nextWeek: null });

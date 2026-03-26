@@ -30,6 +30,9 @@ export const WeekCompletePage = () => {
 
   const formattedBalance = new Intl.NumberFormat('ko-KR').format(Math.abs(displayBalance));
   const isPositive = displayBalance >= 0;
+  // 1주차 완료 = 이번 달 월급이 잔액에 반영된 시점
+  const isSalaryWeek = displayWeek === 1;
+  const SALARY_AMOUNT = 1_800_000;
 
   return (
     <GameLayout hideHeader hideSideButtons>
@@ -53,6 +56,23 @@ export const WeekCompletePage = () => {
                 : '이번 주 에피소드를 완료했어요.'}
             </p>
           </div>
+
+          {/* 1주차 월급 안내 */}
+          {isSalaryWeek && (
+            <div className="bg-green-50 border border-green-200 rounded-2xl px-4 py-3 flex items-center gap-3">
+              <span className="text-xl">💰</span>
+              <div>
+                <p className="text-xs font-bold text-green-700">월급 입금</p>
+                <p className="text-sm text-green-600">
+                  이번 달 월급{' '}
+                  <span className="font-black">
+                    +{new Intl.NumberFormat('ko-KR').format(SALARY_AMOUNT)}원
+                  </span>
+                  이 입금됐어요.
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* 잔액 */}
           <div className="bg-gray-50 rounded-2xl px-5 py-4">

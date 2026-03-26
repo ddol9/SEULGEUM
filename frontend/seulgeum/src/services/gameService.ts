@@ -15,6 +15,9 @@ import type {
   ApiQuizSingleAnswerResponse,
   ApiSavePointResponse,
   ApiAccountBookResponse,
+  ApiReportListResponse,
+  ApiReportDetail,
+  ApiDashboardResponse,
   Gender,
 } from '@/types/game';
 
@@ -167,6 +170,33 @@ export async function savePoint(
  */
 export async function createReport(sessionId: string): Promise<void> {
   await apiFetch<null>(`/sessions/${sessionId}/reports`, { method: 'POST' });
+}
+
+/**
+ * 7-2. 보고서 목록 조회
+ * GET /reports
+ * PENDING 상태는 목록에 포함되지 않음.
+ */
+export async function getReports(): Promise<ApiReportListResponse> {
+  return apiFetch<ApiReportListResponse>('/reports');
+}
+
+/**
+ * 7-3. 보고서 상세 조회
+ * GET /reports/{reportId}
+ * 200: 완료, 202: 아직 생성 중, 409: 생성 실패
+ */
+export async function getReport(reportId: string): Promise<ApiReportDetail> {
+  return apiFetch<ApiReportDetail>(`/reports/${reportId}`);
+}
+
+/**
+ * 7-4. 최근 7회 보고서 대시보드
+ * GET /reports/dashboard
+ * 생성일 오름차순으로 최대 7개 반환
+ */
+export async function getDashboard(): Promise<ApiDashboardResponse> {
+  return apiFetch<ApiDashboardResponse>('/reports/dashboard');
 }
 
 // ──────────────────────────────────────────────────────────

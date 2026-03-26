@@ -93,7 +93,7 @@ export const QuizPage = () => {
               <div className="bg-gray-50 rounded-2xl px-5 py-4">
                 <p className="text-xs font-semibold text-gray-400 mb-1">현재 잔액</p>
                 <p className="text-2xl font-black text-gray-900">
-                  {new Intl.NumberFormat('ko-KR').format(balance)}원
+                  {new Intl.NumberFormat('ko-KR').format(quizSummary.balanceAfter)}원
                 </p>
               </div>
             </div>

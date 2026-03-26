@@ -1,15 +1,25 @@
+import { useEffect } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useGameStore } from '@/stores/useGameStore';
+import { getActiveSession } from '@/services/gameService';
 
 type OutletCtx = { openLogin: () => void };
 
 export const Home = () => {
-  const { isLoggedIn, hasActiveSession } = useAuthStore();
+  const { isLoggedIn, hasActiveSession, setHasActiveSession } = useAuthStore();
   const startIntro = useGameStore((s) => s.startIntro);
   const resumeGame = useGameStore((s) => s.resumeGame);
   const navigate = useNavigate();
   const { openLogin } = useOutletContext<OutletCtx>();
+
+  // 홈 진입 시마다 세션 상태 재조회 (게임 중 나올 때 이어하기 버튼 갱신)
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    getActiveSession()
+      .then((resp) => setHasActiveSession(resp.hasActiveSession))
+      .catch(() => {/* 실패 시 기존 상태 유지 */});
+  }, [isLoggedIn, setHasActiveSession]);
 
   const handleNewGame = () => { startIntro(); navigate('/intro'); };
   const handleResumeGame = async () => { await resumeGame(); navigate('/game'); };

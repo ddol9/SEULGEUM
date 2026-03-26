@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate } from 'rea
 import { Navbar } from '@/components/common/Navbar.tsx';
 import { Home } from '@/pages/Home.tsx';
 import { ReportList } from '@/pages/ReportList.tsx';
+import { ReportDetail } from '@/pages/ReportDetail';
 import { LoginModal } from '@/components/modal/LoginModal.tsx';
 import { GameIntro } from '@/pages/GameIntro.tsx';
 import { GamePlay } from '@/pages/GamePlay.tsx';
@@ -37,23 +38,77 @@ const IntroRoute = () => {
 /** /game 라우트: playing/ended 상태 처리 */
 const GameRoute = () => {
   const phase = useGameStore((s) => s.phase);
+  const isGeneratingReport = useGameStore((s) => s.isGeneratingReport);
   const resetGame = useGameStore((s) => s.resetGame);
   const navigate = useNavigate();
 
+  // API 완료 여부 + 최소 5초 딜레이 모두 충족해야 로딩 종료
+  const [minDelayDone, setMinDelayDone] = useState(false);
+  const [showResult, setShowResult] = useState(false);
+
+  useEffect(() => {
+    if (phase !== 'ended') return;
+    setMinDelayDone(false);
+    setShowResult(false);
+    const timer = setTimeout(() => setMinDelayDone(true), 5000);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === 'ended' && minDelayDone && !isGeneratingReport) {
+      setShowResult(true);
+    }
+  }, [phase, minDelayDone, isGeneratingReport]);
+
   if (phase === 'ended') {
+    // 로딩 완료 → 안내 화면
+    if (showResult) {
+      return (
+        <div className="min-h-screen bg-[#1B2847] flex flex-col items-center justify-center gap-8 px-6">
+          <div className="text-center space-y-3">
+            <div className="text-7xl">🏆</div>
+            <h2 className="text-white text-3xl font-black">6개월 완주!</h2>
+            <p className="text-white/70 text-base">모든 에피소드를 클리어했어요.</p>
+          </div>
+          <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-6 max-w-sm w-full text-center space-y-3">
+            <div className="text-3xl">📊</div>
+            <p className="text-white font-bold text-base">AI 보고서가 생성됐어요</p>
+            <p className="text-white/60 text-sm leading-relaxed">
+              6개월간의 금융 습관을 AI가 분석했어요.
+              <br />
+              최근 7회 플레이 기록과 함께 비교해 보세요.
+            </p>
+            <button
+              onClick={() => { navigate('/report'); resetGame(); }}
+              className="w-full mt-2 bg-seulgeum-blue text-white font-bold py-3 rounded-2xl hover:bg-blue-500 transition-all"
+            >
+              내 리포트 보러가기 →
+            </button>
+          </div>
+          <button
+            onClick={() => { navigate('/'); resetGame(); }}
+            className="text-white/40 text-sm hover:text-white/70 transition-colors"
+          >
+            홈으로 돌아가기
+          </button>
+        </div>
+      );
+    }
+
+    // 로딩 중 화면 (최소 5초 + API 완료 대기)
     return (
       <div className="min-h-screen bg-[#1B2847] flex flex-col items-center justify-center gap-6 px-6">
         <div className="text-center space-y-4">
-          <div className="text-6xl">🏆</div>
+          <div className="text-6xl animate-bounce">🏆</div>
           <h2 className="text-white text-3xl font-black">6개월 완주!</h2>
-          <p className="text-white/60 text-sm">모든 에피소드를 완료했어요. 보고서를 확인해 보세요.</p>
+          <p className="text-white/60 text-sm">AI가 보고서를 만들고 있어요...</p>
+          <p className="text-white/40 text-xs">잠시만 기다려 주세요</p>
+          <div className="flex items-center justify-center gap-2 mt-4">
+            <div className="w-2 h-2 rounded-full bg-seulgeum-blue animate-ping" />
+            <div className="w-2 h-2 rounded-full bg-seulgeum-blue animate-ping [animation-delay:0.2s]" />
+            <div className="w-2 h-2 rounded-full bg-seulgeum-blue animate-ping [animation-delay:0.4s]" />
+          </div>
         </div>
-        <button
-          onClick={() => { resetGame(); navigate('/'); }}
-          className="bg-seulgeum-blue text-white font-bold px-8 py-3 rounded-2xl hover:bg-blue-600 transition-all"
-        >
-          홈으로 돌아가기
-        </button>
       </div>
     );
   }
@@ -87,6 +142,7 @@ function App() {
         <Route path="/" element={<MainLayout />}>
           <Route index element={<Home />} />
           <Route path="report" element={<ReportList />} />
+          <Route path="report/:reportId" element={<ReportDetail />} />
         </Route>
         <Route path="/intro" element={<IntroRoute />} />
         <Route path="/game" element={<GameRoute />} />

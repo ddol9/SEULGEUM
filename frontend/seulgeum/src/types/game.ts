@@ -201,3 +201,55 @@ export interface ApiAccountBookResponse {
   totalExpense: number;
   entries: ApiAccountEntry[];
 }
+
+// ──────────────────────────────────────────────────────────
+// 보고서
+// ──────────────────────────────────────────────────────────
+
+export type ReportStatus = 'COMPLETED' | 'FAILED_AI_ERROR' | 'FAILED_DATA_ERROR' | 'FAILED';
+
+export interface ApiReportListItem {
+  reportId: string;
+  sessionId: string;
+  endingGrade: string;
+  finalBalance: number;
+  impulseCount: number;
+  fraudCount: number;
+  financialBehaviorCount: number;
+  reportStatus: ReportStatus;
+  createdAt: string;
+}
+
+export interface ApiReportListResponse {
+  reports: ApiReportListItem[];
+}
+
+export interface ApiReportFeedback {
+  finKnow: string;
+  finAct: string;
+  finImpulse: string;
+  finCheat: string;
+  finAll: string;
+}
+
+export interface ApiReportDetail extends ApiReportListItem {
+  feedback: ApiReportFeedback;
+}
+
+/** 대시보드용 보고서 항목 (최근 7회, 생성일 오름차순) */
+export interface ApiDashboardReport {
+  reportId: string;
+  sessionId: string;
+  endingGrade: string;
+  finalBalance: number;
+  impulseCount: number;
+  fraudCount: number;
+  financialBehaviorCount: number;
+  /** 대시보드 API는 FinAll만 포함 (대문자) */
+  feedback: { FinAll: string };
+  createdAt: string;
+}
+
+export interface ApiDashboardResponse {
+  reports: ApiDashboardReport[];
+}
