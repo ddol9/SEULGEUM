@@ -907,24 +907,29 @@ INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, sp
 -- ============================================================
 INSERT INTO episode_fixed_events (id, episode_id, entry_type, title, description, amount, apply_order, created_at, updated_at) VALUES
 -- 1월
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_1m1w, 'INCOME',        '월급',       '첫 번째 월급',          1800000,  1, NOW(), NOW()),
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_1m3w, 'FIXED_EXPENSE', '월세',       '이번 달 월세',          -500000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_1m1w, 'INCOME',        '월급',    '첫 번째 월급',          1800000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_1m3w, 'FIXED_EXPENSE', '월세',    '이번 달 월세',          -500000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_1m3w, 'FIXED_EXPENSE', '생활비',  '이번 달 생활비',        -700000,  2, NOW(), NOW()),
 -- 2월
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_2m1w, 'INCOME',        '월급',       '두 번째 월급',          1800000,  1, NOW(), NOW()),
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_2m3w, 'FIXED_EXPENSE', '월세',       '이번 달 월세',          -500000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_2m1w, 'INCOME',        '월급',    '두 번째 월급',          1800000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_2m3w, 'FIXED_EXPENSE', '월세',    '이번 달 월세',          -500000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_2m3w, 'FIXED_EXPENSE', '생활비',  '이번 달 생활비',        -700000,  2, NOW(), NOW()),
 -- 3월
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_3m1w, 'INCOME',        '월급',       '세 번째 월급',          1800000,  1, NOW(), NOW()),
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_3m3w, 'FIXED_EXPENSE', '월세',       '이번 달 월세',          -500000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_3m1w, 'INCOME',        '월급',    '세 번째 월급',          1800000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_3m3w, 'FIXED_EXPENSE', '월세',    '이번 달 월세',          -500000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_3m3w, 'FIXED_EXPENSE', '생활비',  '이번 달 생활비',        -700000,  2, NOW(), NOW()),
 -- 4월
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_4m1w, 'INCOME',        '월급',       '네 번째 월급',          1800000,  1, NOW(), NOW()),
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_4m3w, 'FIXED_EXPENSE', '월세',       '이번 달 월세',          -500000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_4m1w, 'INCOME',        '월급',    '네 번째 월급',          1800000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_4m3w, 'FIXED_EXPENSE', '월세',    '이번 달 월세',          -500000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_4m3w, 'FIXED_EXPENSE', '생활비',  '이번 달 생활비',        -700000,  2, NOW(), NOW()),
 -- 5월
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_5m1w, 'INCOME',        '월급',       '다섯 번째 월급',        1800000,  1, NOW(), NOW()),
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_5m3w, 'FIXED_EXPENSE', '월세',       '이번 달 월세',          -500000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_5m1w, 'INCOME',        '월급',    '다섯 번째 월급',        1800000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_5m3w, 'FIXED_EXPENSE', '월세',    '이번 달 월세',          -500000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_5m3w, 'FIXED_EXPENSE', '생활비',  '이번 달 생활비',        -700000,  2, NOW(), NOW()),
 -- 6월
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_6m1w, 'INCOME',        '월급',       '여섯 번째 월급',        1800000,  1, NOW(), NOW()),
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_6m3w, 'FIXED_EXPENSE', '월세',       '이번 달 월세',          -500000,  1, NOW(), NOW()),
-(UNHEX(REPLACE(UUID(), '-', '')), @ep_6m3w, 'ADJUSTMENT',    '노트북 구매','목표 달성! 노트북 구매', -800000,  2, NOW(), NOW());
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_6m1w, 'INCOME',        '월급',    '여섯 번째 월급',        1800000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_6m3w, 'FIXED_EXPENSE', '월세',    '이번 달 월세',          -500000,  1, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_6m3w, 'FIXED_EXPENSE', '생활비',  '이번 달 생활비',        -700000,  2, NOW(), NOW()),
 
 -- ============================================================
 -- 7. 퀴즈 에피소드 episodes (6개 — 2월~6월 퀴즈, episode_week=0)
