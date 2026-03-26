@@ -354,9 +354,12 @@ class ReportServiceImplTest {
 			then(reportRedisRepository).should().pushToInputQueue(captor.capture());
 			ReportInputPayload payload = objectMapper.readValue(captor.getValue(), ReportInputPayload.class);
 
-			assertThat(payload.storyChoices().stream().filter(c -> "IMPULSE".equals(c.reportCategory())).count()).isEqualTo(1);
-			assertThat(payload.storyChoices().stream().filter(c -> "FRAUD".equals(c.reportCategory())).count()).isEqualTo(1);
-			assertThat(payload.storyChoices().stream().filter(c -> "FINANCIAL".equals(c.reportCategory())).count()).isEqualTo(1);
+			assertThat(payload.storyChoices().stream().filter(c -> "IMPULSE".equals(c.reportCategory())).count())
+				.isEqualTo(1);
+			assertThat(payload.storyChoices().stream().filter(c -> "FRAUD".equals(c.reportCategory())).count())
+				.isEqualTo(1);
+			assertThat(payload.storyChoices().stream().filter(c -> "FINANCIAL".equals(c.reportCategory())).count())
+				.isEqualTo(1);
 			assertThat(payload.storyChoices()).hasSize(3);
 		}
 

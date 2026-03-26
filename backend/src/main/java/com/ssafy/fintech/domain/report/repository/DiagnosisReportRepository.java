@@ -15,4 +15,6 @@ public interface DiagnosisReportRepository {
 	Optional<DiagnosisReport> findBySessionId(UUID sessionId);
 
 	List<DiagnosisReport> findAllCompletedByMemberIdOrderByCreatedAtDesc(UUID memberId);
+
+	List<DiagnosisReport> findAllVisibleByMemberIdOrderByCreatedAtDesc(UUID memberId);
 }
