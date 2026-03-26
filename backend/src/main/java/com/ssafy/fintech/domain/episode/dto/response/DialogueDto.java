@@ -10,7 +10,9 @@ public record DialogueDto(
 	String talk,
 	String characterKey,
 	String emotion,
-	String sfxKey) {
+	String sfxKey,
+	String backgroundKey,
+	String backgroundSubKey) {
 
 	public static DialogueDto from(Dialogue dialogue, String nickname) {
 		return new DialogueDto(
@@ -19,7 +21,9 @@ public record DialogueDto(
 			dialogue.getTalk().replace("{nickname}", nickname),
 			dialogue.getCharacterKey(),
 			dialogue.getEmotion(),
-			dialogue.getSfxKey());
+			dialogue.getSfxKey(),
+			null,
+			null);
 	}
 
 	public static DialogueDto from(ChoiceResultDialogue dialogue, String nickname) {
@@ -29,7 +33,9 @@ public record DialogueDto(
 			dialogue.getTalk().replace("{nickname}", nickname),
 			dialogue.getCharacterKey(),
 			dialogue.getEmotion(),
-			dialogue.getSfxKey());
+			dialogue.getSfxKey(),
+			dialogue.getBackgroundKey(),
+			dialogue.getBackgroundSubKey());
 	}
 
 	private static String resolveDisplaySpeaker(SpeakerType speaker, String characterKey, String nickname) {

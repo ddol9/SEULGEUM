@@ -28,7 +28,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "episode_assets", indexes = {
 	@Index(name = "idx_episode_assets_episode", columnList = "episode_id")
 }, uniqueConstraints = {
-	@UniqueConstraint(name = "uq_episode_assets_episode_scene", columnNames = {"episode_id", "scene_key"})
+	@UniqueConstraint(name = "uq_episode_assets_episode_scene", columnNames = {"episode_id", "scene_key", "gender"})
 })
 public class EpisodeAsset extends BaseEntity {
 
@@ -55,18 +55,23 @@ public class EpisodeAsset extends BaseEntity {
 	@Column(name = "background_sub_key", length = 100)
 	private String backgroundSubKey;
 
+	@Column(name = "gender", length = 10)
+	private String gender;
+
 	@Builder
 	private EpisodeAsset(
 		UUID episodeId,
 		String sceneKey,
 		int sceneOrder,
 		String backgroundKey,
-		String backgroundSubKey) {
+		String backgroundSubKey,
+		String gender) {
 		this.episodeId = Objects.requireNonNull(episodeId, "episodeId must not be null");
 		this.sceneKey = requireText(sceneKey, "sceneKey");
 		this.sceneOrder = validateSceneOrder(sceneOrder);
 		this.backgroundKey = requireText(backgroundKey, "backgroundKey");
 		this.backgroundSubKey = normalizeOptionalText(backgroundSubKey);
+		this.gender = normalizeOptionalText(gender);
 	}
 
 	private static int validateSceneOrder(int sceneOrder) {

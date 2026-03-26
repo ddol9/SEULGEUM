@@ -213,7 +213,9 @@ public interface EpisodeControllerDocs {
 			        "talk": "결국 스마트워치를 샀다. 30만원이 사라졌어.",
 			        "characterKey": "me_default",
 			        "emotion": "sad",
-			        "sfxKey": "sfx_money_out"
+			        "sfxKey": "sfx_money_out",
+			        "backgroundKey": "room",
+			        "backgroundSubKey": "after_buy"
 			      }
 			    ]
 			  }
