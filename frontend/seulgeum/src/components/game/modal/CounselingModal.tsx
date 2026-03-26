@@ -49,19 +49,52 @@ interface Message {
 }
 
 // ──────────────────────────────────────────────────────────
+// localStorage 유틸
+// ──────────────────────────────────────────────────────────
+const STORAGE_KEY = (id: number) => `chat_prev_${id}`;
+
+const loadSavedMessages = (id: number): Message[] => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY(id));
+    return raw ? (JSON.parse(raw) as Message[]) : [];
+  } catch {
+    return [];
+  }
+};
+
+const persistMessages = (id: number, msgs: Message[]) => {
+  // greeting(id:0) 제외하고 마지막 2개 저장
+  const toSave = msgs.filter((m) => m.id !== 0).slice(-2);
+  if (toSave.length > 0) {
+    localStorage.setItem(STORAGE_KEY(id), JSON.stringify(toSave));
+  }
+};
+
+// ──────────────────────────────────────────────────────────
 // 메인 컴포넌트
 // ──────────────────────────────────────────────────────────
 export const CounselingModal = ({ onClose }: CounselingModalProps) => {
   const [selectedCounselor, setSelectedCounselor] = useState<Counselor | null>(null);
-  // 각 상대방별 메시지 히스토리 (id → Message[])
+
+  // 이전 세션에서 복원한 메시지 수 (상담사별)
+  const [prevCountMap] = useState<Record<number, number>>(() =>
+    Object.fromEntries(COUNSELORS.map((c) => [c.id, loadSavedMessages(c.id).length]))
+  );
+
+  // 각 상대방별 메시지 히스토리 (이전 저장 메시지 + greeting)
   const [historyMap, setHistoryMap] = useState<Record<number, Message[]>>(() =>
     Object.fromEntries(
-      COUNSELORS.map((c) => [c.id, [{ id: 0, from: 'counselor' as const, text: c.greeting }]])
+      COUNSELORS.map((c) => {
+        const saved = loadSavedMessages(c.id);
+        const greeting = { id: 0, from: 'counselor' as const, text: c.greeting };
+        return [c.id, [...saved, greeting]];
+      })
     )
   );
 
   const updateHistory = (counselorId: number, msgs: Message[]) => {
     setHistoryMap((prev) => ({ ...prev, [counselorId]: msgs }));
+    persistMessages(counselorId, msgs);
   };
 
   const lastMessageOf = (c: Counselor) => {
@@ -81,6 +114,7 @@ export const CounselingModal = ({ onClose }: CounselingModalProps) => {
         <ChatScreen
           counselor={selectedCounselor}
           messages={historyMap[selectedCounselor.id]}
+          prevCount={prevCountMap[selectedCounselor.id]}
           onMessagesChange={(msgs) => updateHistory(selectedCounselor.id, msgs)}
           onBack={() => setSelectedCounselor(null)}
         />
@@ -131,13 +165,14 @@ const CounselorList = ({ counselors, lastMessageOf, onSelect }: CounselorListPro
 interface ChatScreenProps {
   counselor: Counselor;
   messages: Message[];
+  prevCount: number;
   onMessagesChange: (msgs: Message[]) => void;
   onBack: () => void;
 }
 
 const AI_API_BASE = 'https://controllably-copacetic-johan.ngrok-free.dev';
 
-const ChatScreen = ({ counselor, messages, onMessagesChange, onBack }: ChatScreenProps) => {
+const ChatScreen = ({ counselor, messages, prevCount, onMessagesChange, onBack }: ChatScreenProps) => {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -204,30 +239,67 @@ const ChatScreen = ({ counselor, messages, onMessagesChange, onBack }: ChatScree
       </div>
 
       {/* 메시지 목록 */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
-        {messages.map((msg) => (
-          <div
-            key={msg.id}
-            className={`flex gap-2 ${msg.from === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
-          >
-            {msg.from === 'counselor' && (
-              <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-base shrink-0 self-end">
-                {counselor.avatar}
+      <div className="flex-1 overflow-y-auto px-4 py-3">
+        {/* 이전 세션 메시지 */}
+        {prevCount > 0 && (
+          <div className="space-y-3 opacity-40 mb-3">
+            {messages.slice(0, prevCount).map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex gap-2 ${msg.from === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
+              >
+                {msg.from === 'counselor' && (
+                  <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-base shrink-0 self-end">
+                    {counselor.avatar}
+                  </div>
+                )}
+                <div
+                  className={`max-w-[75%] px-3 py-2 rounded-2xl text-sm leading-relaxed ${
+                    msg.from === 'user'
+                      ? 'bg-seulgeum-blue text-white rounded-br-sm'
+                      : 'bg-gray-100 text-gray-800 rounded-bl-sm'
+                  }`}
+                >
+                  {msg.text}
+                </div>
               </div>
-            )}
-            <div
-              className={`
-                max-w-[75%] px-3 py-2 rounded-2xl text-sm leading-relaxed
-                ${msg.from === 'user'
-                  ? 'bg-seulgeum-blue text-white rounded-br-sm'
-                  : 'bg-gray-100 text-gray-800 rounded-bl-sm'
-                }
-              `}
-            >
-              {msg.text}
-            </div>
+            ))}
           </div>
-        ))}
+        )}
+
+        {/* 구분선 */}
+        {prevCount > 0 && (
+          <div className="flex items-center gap-2 my-3">
+            <hr className="flex-1 border-dashed border-gray-200" />
+            <span className="text-xs text-gray-400 shrink-0">새 대화 시작</span>
+            <hr className="flex-1 border-dashed border-gray-200" />
+          </div>
+        )}
+
+        {/* 현재 세션 메시지 */}
+        <div className="space-y-3">
+          {messages.slice(prevCount).map((msg) => (
+            <div
+              key={msg.id}
+              className={`flex gap-2 ${msg.from === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
+            >
+              {msg.from === 'counselor' && (
+                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-base shrink-0 self-end">
+                  {counselor.avatar}
+                </div>
+              )}
+              <div
+                className={`max-w-[75%] px-3 py-2 rounded-2xl text-sm leading-relaxed ${
+                  msg.from === 'user'
+                    ? 'bg-seulgeum-blue text-white rounded-br-sm'
+                    : 'bg-gray-100 text-gray-800 rounded-bl-sm'
+                }`}
+              >
+                {msg.text}
+              </div>
+            </div>
+          ))}
+        </div>
         <div ref={bottomRef} />
       </div>
 
@@ -238,7 +310,7 @@ const ChatScreen = ({ counselor, messages, onMessagesChange, onBack }: ChatScree
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-          placeholder={isLoading ? 'AI가 답변 중...' : '메시지를 입력하세요...'}
+          placeholder={isLoading ? '상대방이 입력 중입니다...' : '메시지를 입력하세요...'}
           disabled={isLoading}
           className="flex-1 bg-gray-50 border border-gray-200 rounded-full px-4 py-2 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-blue-400 disabled:opacity-60"
         />

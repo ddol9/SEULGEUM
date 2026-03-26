@@ -30,10 +30,10 @@ export const QuizPage = () => {
   // 현재 문제 인덱스
   const [questionIndex, setQuestionIndex] = useState(0);
 
-  const handleAnswer = async (choiceId: string): Promise<{ isCorrect: boolean; description: string }> => {
+  const handleAnswer = async (choiceId: string, isFirstAttempt: boolean): Promise<{ isCorrect: boolean; description: string }> => {
     if (!currentQuiz) return { isCorrect: false, description: '' };
     const questionId = currentQuiz.questions[questionIndex].questionId;
-    const result = await submitQuizAnswer(questionId, choiceId);
+    const result = await submitQuizAnswer(questionId, choiceId, isFirstAttempt);
     return result ?? { isCorrect: false, description: '' };
   };
 
@@ -133,7 +133,7 @@ export const QuizPage = () => {
           <p className="text-seulgeum-blue/80 text-sm font-semibold uppercase tracking-widest">월간 퀴즈</p>
           <h2 className="text-seulgeum-blue text-xl font-black mt-0.5">{month}월 금융 상식 확인</h2>
           <p className="text-gray-500 text-base mt-0.5">지금까지 배운 내용을 확인해보세요!</p>
-          <p className="text-xs text-amber-600 font-semibold mt-1.5">💡 처음 맞히면 문제당 +5만원 보너스!</p>
+          <p className="text-xs text-amber-600 font-semibold mt-1.5">💡 첫 시도에 맞히면 문제당 +5만원 보너스!</p>
         </div>
 
         <div className="flex-1 overflow-hidden px-6 pb-3">
