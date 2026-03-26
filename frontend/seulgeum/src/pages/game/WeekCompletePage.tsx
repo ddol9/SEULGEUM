@@ -9,12 +9,13 @@ import { useGameStore } from '@/stores/useGameStore';
 import { GameLayout } from '@/components/game/common/GameLayout';
 
 export const WeekCompletePage = () => {
-  const { month, week, balance, nextMonth, nextWeek, goToNext, isLoading } = useGameStore();
+  const { month, week, balance, nextMonth, nextWeek, goToNext, isLoading, choiceResult } = useGameStore();
 
   // 버튼 클릭 시 store 값이 갱신되어 텍스트가 바뀌는 것을 방지
   const [displayMonth] = useState(month);
   const [displayWeek] = useState(week);
   const [displayBalance] = useState(balance);
+  const [displayDelta] = useState(choiceResult?.balanceDelta ?? null);
 
   const isLastWeek = nextMonth === null || nextWeek === null;
 
@@ -32,7 +33,10 @@ export const WeekCompletePage = () => {
   const isPositive = displayBalance >= 0;
   // 1주차 완료 = 이번 달 월급이 잔액에 반영된 시점
   const isSalaryWeek = displayWeek === 1;
-  const SALARY_AMOUNT = 120; //120만원
+  const SALARY_AMOUNT = 180; //180만원
+  // 3주차 완료 = 고정 지출(월세 등) 120만원이 빠지는 시점
+  const isFixedExpenseWeek = displayWeek === 3;
+  const FIXED_EXPENSE_AMOUNT = 120; //120만원
 
   return (
     <GameLayout hideHeader hideSideButtons>
@@ -69,6 +73,44 @@ export const WeekCompletePage = () => {
                     {new Intl.NumberFormat('ko-KR').format(SALARY_AMOUNT)}만 원
                   </span>
                   이 입금됐어요.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* 3주차 고정 지출 안내 */}
+          {isFixedExpenseWeek && (
+            <div className="bg-orange-50 border border-orange-200 rounded-2xl px-4 py-3 flex items-center gap-3">
+              <span className="text-xl">🏠</span>
+              <div>
+                <p className="text-xs font-bold text-orange-700">고정 지출</p>
+                <p className="text-sm text-orange-600">
+                  월세 등 고정 지출{' '}
+                  <span className="font-black">
+                    {new Intl.NumberFormat('ko-KR').format(FIXED_EXPENSE_AMOUNT)}만 원
+                  </span>
+                  이 빠져나갔어요.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* 이번 주 선택 지출/수입 */}
+          {displayDelta !== null && displayDelta !== 0 && (
+            <div
+              className={`border rounded-2xl px-4 py-3 flex items-center gap-3 ${
+                displayDelta < 0
+                  ? 'bg-red-50 border-red-200'
+                  : 'bg-blue-50 border-blue-200'
+              }`}
+            >
+              <span className="text-xl">{displayDelta < 0 ? '💸' : '💵'}</span>
+              <div>
+                <p className={`text-xs font-bold ${displayDelta < 0 ? 'text-red-700' : 'text-blue-700'}`}>
+                  {displayDelta < 0 ? '이번 주 지출' : '이번 주 수입'}
+                </p>
+                <p className={`text-sm font-black ${displayDelta < 0 ? 'text-red-600' : 'text-blue-600'}`}>
+                  {displayDelta < 0 ? '-' : '+'}{new Intl.NumberFormat('ko-KR').format(Math.abs(displayDelta))}만 원
                 </p>
               </div>
             </div>

@@ -3,7 +3,6 @@
  * 게임 내 공통 모달 기반 컴포넌트.
  * 게임 화면(GameLayout) 내부에 오버레이로 표시된다.
  */
-import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 interface ModalProps {
@@ -25,7 +24,7 @@ export const Modal = ({ title, onClose, children, size = 'md' }: ModalProps) => 
   return (
     /* 오버레이 */
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm text-seulgeum-blue"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -36,14 +35,8 @@ export const Modal = ({ title, onClose, children, size = 'md' }: ModalProps) => 
         `}
       >
         {/* 헤더 */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h2 className="text-gray-900 text-base font-bold">{title}</h2>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-gray-100 transition-colors"
-          >
-            <X size={18} className="text-gray-500" />
-          </button>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-blue-100 bg-linear-to-r from-blue-50 to-white">
+          <h2 className="text-seulgeum-blue text-base font-bold">{title}</h2>
         </div>
 
         {/* 콘텐츠 */}

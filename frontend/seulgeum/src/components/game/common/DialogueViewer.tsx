@@ -63,18 +63,17 @@ export const DialogueViewer = ({
   return (
     /* 전체 클릭 시 다음으로 */
     <div
-      className="cursor-pointer select-none"
+      className="cursor-pointer select-none relative"
       onClick={handleAdvance}
     >
       {/* 대화 내용 */}
       <DialogueBox line={currentLine} />
 
-      {/* 하단 컨트롤 바 */}
+      {/* 다음/완료 버튼 — 대사 박스 오른쪽 하단에 절대 배치 */}
       <div
-        className="flex items-center justify-between px-5 py-2 bg-black/45 backdrop-blur-sm border-t border-white/10"
+        className="absolute bottom-4 right-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="text-xs text-white/40">{progress}</span>
         <button
           onClick={handleAdvance}
           className={`
