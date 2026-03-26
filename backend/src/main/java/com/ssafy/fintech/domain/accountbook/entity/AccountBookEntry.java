@@ -1,5 +1,7 @@
 package com.ssafy.fintech.domain.accountbook.entity;
 
+import static com.ssafy.fintech.common.exception.value.ErrorCode.*;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
@@ -20,6 +22,7 @@ import org.hibernate.type.SqlTypes;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.ssafy.fintech.common.exception.BusinessException;
 import com.ssafy.fintech.domain.accountbook.entity.enums.AccountBookEntryType;
 
 import lombok.AccessLevel;
@@ -32,7 +35,7 @@ import lombok.NoArgsConstructor;
 @EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "account_book_entries", indexes = {
-	@Index(name = "idx_account_entries_session_time", columnList = "session_id, created_at")
+	@Index(name = "idx_account_entries_session_month_time", columnList = "session_id, month, created_at")
 })
 public class AccountBookEntry {
 
@@ -47,8 +50,15 @@ public class AccountBookEntry {
 	@JdbcTypeCode(SqlTypes.BINARY)
 	private UUID sessionId;
 
-	@Column(name = "episode_key", length = 100)
-	private String episodeKey;
+	@Column(name = "episode_id", nullable = false, columnDefinition = "BINARY(16)")
+	@JdbcTypeCode(SqlTypes.BINARY)
+	private UUID episodeId;
+
+	@Column(name = "month", nullable = false, columnDefinition = "TINYINT")
+	private int month;
+
+	@Column(name = "week", nullable = false, columnDefinition = "TINYINT")
+	private int week;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "entry_type", nullable = false, length = 20)
@@ -70,17 +80,43 @@ public class AccountBookEntry {
 	@Builder
 	private AccountBookEntry(
 		UUID sessionId,
-		String episodeKey,
+		UUID episodeId,
+		int month,
+		int week,
 		AccountBookEntryType entryType,
 		String title,
 		String description,
 		int amount) {
 		this.sessionId = Objects.requireNonNull(sessionId, "sessionId must not be null");
-		this.episodeKey = normalizeOptionalText(episodeKey);
+		this.episodeId = Objects.requireNonNull(episodeId, "episodeId must not be null");
+		this.month = validateMonth(month);
+		this.week = validateWeek(week);
 		this.entryType = Objects.requireNonNull(entryType, "entryType must not be null");
 		this.title = requireText(title, "title");
 		this.description = normalizeOptionalText(description);
 		this.amount = amount;
+	}
+
+	private static int validateMonth(int month) {
+		if (month < 1 || month > 6) {
+			throw new BusinessException(INVALID_SESSION_MONTH);
+		}
+		return month;
+	}
+
+	private static int validateWeek(int week) {
+		if (week < 0 || week > 4) {
+			throw new BusinessException(INVALID_SESSION_WEEK);
+		}
+		return week;
+	}
+
+	private static String normalizeOptionalText(String value) {
+		if (value == null) {
+			return null;
+		}
+		String normalized = value.trim();
+		return normalized.isEmpty() ? null : normalized;
 	}
 
 	private static String requireText(String value, String fieldName) {
@@ -92,13 +128,5 @@ public class AccountBookEntry {
 			throw new IllegalArgumentException(fieldName + " must not be blank");
 		}
 		return normalized;
-	}
-
-	private static String normalizeOptionalText(String value) {
-		if (value == null) {
-			return null;
-		}
-		String normalized = value.trim();
-		return normalized.isEmpty() ? null : normalized;
 	}
 }

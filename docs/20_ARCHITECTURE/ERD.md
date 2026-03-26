@@ -148,7 +148,9 @@
 |------|------|------|
 | `id` | BINARY(16) PK | UUID |
 | `session_id` | BINARY(16) FK | game_sessions.id |
-| `episode_key` | VARCHAR(100) NULL | 역추적용 (FK 없음) |
+| `episode_id` | BINARY(16) NULL | episodes.id 참조용 |
+| `month` | TINYINT | 가계부 항목이 기록된 월 (1~6) |
+| `week` | TINYINT | 가계부 항목이 기록된 주차 (0~4) |
 | `entry_type` | ENUM | `CHOICE`, `FIXED_EXPENSE`, `INCOME`, `ADJUSTMENT` |
 | `title` | VARCHAR(100) | 예: 이어폰 구매, 월세, 월급 |
 | `description` | VARCHAR(255) NULL | |

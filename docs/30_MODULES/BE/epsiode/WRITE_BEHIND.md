@@ -148,7 +148,7 @@ POST /api/sessions/{sessionId}/save-point
   ↓
 4. 고정 이벤트 조회 (이번 주차 에피소드의 episode_fixed_events)
   ↓
-5. [DB Write] batch INSERT account_book_entries (선택 + 고정 이벤트 합산)
+5. [DB Write] batch INSERT account_book_entries (선택 + 고정 이벤트 합산, month/week 포함)
   ↓
 6. [DB Write] UPDATE game_sessions (finalBalance, nextMonth, nextWeek)
   ↓
@@ -189,7 +189,7 @@ backend:
 
 **잔액 불일치 가능성:**
 - 세이브 포인트 호출 전까지 `game_sessions.balance`(DB)와 Redis 잔액이 다름
-- 가계부 API는 세이브 포인트 이후 데이터만 조회하므로 현재는 문제 없음
+- 가계부 엔트리는 세이브 포인트 시 `month/week`와 함께 기록되므로 월별 조회는 저장된 엔트리 기준으로 동작
 
 **중복 플러시 방지:**
 - 세이브 포인트는 `session.currentMonth/Week`와 요청 month/week가 일치해야만 실행
