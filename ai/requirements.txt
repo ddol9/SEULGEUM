@@ -1,0 +1,6 @@
+# Runtime for Redis + LangGraph + OpenAI worker
+openai>=1.108.1
+langgraph>=0.6.0
+redis>=6.4.0
+python-dotenv>=1.1.1
+pydantic>=2.11.7
