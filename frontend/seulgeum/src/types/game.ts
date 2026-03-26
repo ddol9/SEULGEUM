@@ -266,8 +266,7 @@ export interface ApiDashboardReport {
   impulseCount: number;
   fraudCount: number;
   financialBehaviorCount: number;
-  /** 대시보드 API는 FinAll만 포함 (대문자) */
-  feedback: { FinAll: string };
+  feedback: { finAll: string };
   createdAt: string;
 }
 

@@ -254,7 +254,7 @@ const DashboardView = ({ reports }: { reports: ApiDashboardReport[] }) => {
       <BalanceChart reports={reports} />
       {reports.length >= 2 && <StatsComparison first={first} latest={latest} />}
       <AILatestComment
-        text={latest.feedback.FinAll}
+        text={latest.feedback.finAll}
         grade={latest.endingGrade}
         date={latest.createdAt}
       />

@@ -61,13 +61,13 @@ export const GameLayout = ({
             )}
           </div>
 
-          {/* ─── 케릭터 ─── */}
+          {/* ─── 캐릭터 (배경 위, 대화창 뒤) ─── */}
           {asset?.character && !charError && (
             <img
               key={asset.character}
               src={asset.character}
-              alt="케릭터"
-              className="absolute bottom-[28%] left-1/2 -translate-x-1/2 h-[65%] object-contain z-10"
+              alt="캐릭터"
+              className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[78%] object-contain object-bottom z-10"
               onError={() => setCharError(true)}
             />
           )}
