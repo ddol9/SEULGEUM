@@ -260,9 +260,8 @@ class ReportServiceImplTest {
 			assertThat(payload.sessionId()).isEqualTo(sessionId.toString());
 			assertThat(payload.retryCount()).isEqualTo(0);
 			assertThat(payload.finalBalance()).isEqualTo(500_000);
-			assertThat(payload.endingGrade()).isEqualTo("F"); // 500,000 < 1,000,000
 			assertThat(payload.storyChoices()).isEmpty();
-			assertThat(payload.quizResults()).isEmpty();
+			assertThat(payload.quizSummary().wrongQuestions()).isEmpty();
 		}
 	}
 
@@ -313,10 +312,10 @@ class ReportServiceImplTest {
 
 			reportService.requestReport(memberId, sessionId);
 
-			ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
-			then(reportRedisRepository).should(atLeastOnce()).pushToInputQueue(captor.capture());
-			ReportInputPayload payload = objectMapper.readValue(captor.getValue(), ReportInputPayload.class);
-			assertThat(payload.endingGrade()).isEqualTo(expectedGrade);
+			ArgumentCaptor<DiagnosisReport> reportCaptor = ArgumentCaptor.forClass(DiagnosisReport.class);
+			then(diagnosisReportRepository).should(atLeastOnce()).save(reportCaptor.capture());
+			DiagnosisReport saved = reportCaptor.getValue();
+			assertThat(saved.getEndingGrade().name()).isEqualTo(expectedGrade);
 		}
 	}
 
@@ -355,9 +354,9 @@ class ReportServiceImplTest {
 			then(reportRedisRepository).should().pushToInputQueue(captor.capture());
 			ReportInputPayload payload = objectMapper.readValue(captor.getValue(), ReportInputPayload.class);
 
-			assertThat(payload.impulseCount()).isEqualTo(1);
-			assertThat(payload.fraudCount()).isEqualTo(1);
-			assertThat(payload.financialBehaviorCount()).isEqualTo(1);
+			assertThat(payload.storyChoices().stream().filter(c -> "IMPULSE".equals(c.reportCategory())).count()).isEqualTo(1);
+			assertThat(payload.storyChoices().stream().filter(c -> "FRAUD".equals(c.reportCategory())).count()).isEqualTo(1);
+			assertThat(payload.storyChoices().stream().filter(c -> "FINANCIAL".equals(c.reportCategory())).count()).isEqualTo(1);
 			assertThat(payload.storyChoices()).hasSize(3);
 		}
 

@@ -120,11 +120,34 @@ public class DiagnosisReport extends BaseEntity {
 		this.status = ReportStatus.COMPLETED;
 	}
 
+	public void resetToPending() {
+		this.status = ReportStatus.PENDING;
+		this.finKnowFeedback = null;
+		this.finActFeedback = null;
+		this.finImpulseFeedback = null;
+		this.finCheatFeedback = null;
+		this.finAllFeedback = null;
+	}
+
 	public void markFailed() {
 		if (this.status == ReportStatus.COMPLETED) {
 			return;
 		}
 		this.status = ReportStatus.FAILED;
+	}
+
+	public void markFailedAiError() {
+		if (this.status == ReportStatus.COMPLETED) {
+			return;
+		}
+		this.status = ReportStatus.FAILED_AI_ERROR;
+	}
+
+	public void markFailedDataError() {
+		if (this.status == ReportStatus.COMPLETED) {
+			return;
+		}
+		this.status = ReportStatus.FAILED_DATA_ERROR;
 	}
 
 	public boolean isCompleted() {
@@ -136,7 +159,9 @@ public class DiagnosisReport extends BaseEntity {
 	}
 
 	public boolean isFailed() {
-		return this.status == ReportStatus.FAILED;
+		return this.status == ReportStatus.FAILED
+			|| this.status == ReportStatus.FAILED_AI_ERROR
+			|| this.status == ReportStatus.FAILED_DATA_ERROR;
 	}
 
 	public boolean isReadable() {
