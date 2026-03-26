@@ -111,7 +111,10 @@ public class EpisodeServiceImpl implements EpisodeService {
 	}
 
 	private PrologueEpisodeResult buildPrologueResult(Episode episode, String nickname, Gender gender) {
-		List<EpisodeAsset> assets = episodeAssetRepository.findByEpisodeId(episode.getId());
+		List<EpisodeAsset> assets = episodeAssetRepository.findByEpisodeId(episode.getId())
+			.stream()
+			.filter(a -> isAssetIncluded(a, gender))
+			.toList();
 
 		List<UUID> assetIds = assets.stream().map(EpisodeAsset::getId).toList();
 		Map<UUID, List<Dialogue>> dialoguesByAsset = dialogueRepository
@@ -128,7 +131,10 @@ public class EpisodeServiceImpl implements EpisodeService {
 	}
 
 	private StoryEpisodeResult buildStoryResult(Episode episode, Gender gender, String nickname) {
-		List<EpisodeAsset> assets = episodeAssetRepository.findByEpisodeId(episode.getId());
+		List<EpisodeAsset> assets = episodeAssetRepository.findByEpisodeId(episode.getId())
+			.stream()
+			.filter(a -> isAssetIncluded(a, gender))
+			.toList();
 
 		List<UUID> assetIds = assets.stream().map(EpisodeAsset::getId).toList();
 		Map<UUID, List<Dialogue>> dialoguesByAsset = dialogueRepository
@@ -147,6 +153,13 @@ public class EpisodeServiceImpl implements EpisodeService {
 			.toList();
 
 		return new StoryEpisodeResult(episode.getId(), episode.getTitle(), scenes, choices);
+	}
+
+	private static boolean isAssetIncluded(EpisodeAsset asset, Gender gender) {
+		String assetGender = asset.getGender();
+		if (assetGender == null)
+			return true;
+		return assetGender.equals(gender.name());
 	}
 
 	private static boolean isDialogueIncluded(Dialogue dialogue, Gender gender) {

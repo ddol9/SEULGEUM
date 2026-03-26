@@ -62,6 +62,12 @@ public class ChoiceResultDialogue extends BaseEntity {
 	@Column(name = "sfx_key", length = 100)
 	private String sfxKey;
 
+	@Column(name = "background_key", length = 100)
+	private String backgroundKey;
+
+	@Column(name = "background_sub_key", length = 100)
+	private String backgroundSubKey;
+
 	@Builder
 	private ChoiceResultDialogue(
 		UUID storyChoiceOptionId,
@@ -70,7 +76,9 @@ public class ChoiceResultDialogue extends BaseEntity {
 		String talk,
 		String characterKey,
 		String emotion,
-		String sfxKey) {
+		String sfxKey,
+		String backgroundKey,
+		String backgroundSubKey) {
 		this.storyChoiceOptionId = Objects.requireNonNull(
 			storyChoiceOptionId,
 			"storyChoiceOptionId must not be null");
@@ -80,6 +88,8 @@ public class ChoiceResultDialogue extends BaseEntity {
 		this.characterKey = normalizeOptionalText(characterKey);
 		this.emotion = normalizeOptionalText(emotion);
 		this.sfxKey = normalizeOptionalText(sfxKey);
+		this.backgroundKey = normalizeOptionalText(backgroundKey);
+		this.backgroundSubKey = normalizeOptionalText(backgroundSubKey);
 	}
 
 	private static int validateOrderIndex(int orderIndex) {

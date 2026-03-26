@@ -705,7 +705,9 @@ POST /api/sessions/{sessionId}/episodes/{episodeId}/choices
         "talk": "결국 스마트워치를 샀다. 30만원이 사라졌어.",
         "characterKey": "me_default",
         "emotion": "sad",
-        "sfxKey": "sfx_money_out"
+        "sfxKey": "sfx_money_out",
+        "backgroundKey": "room",
+        "backgroundSubKey": "after_buy"
       }
     ]
   }
@@ -719,6 +721,14 @@ POST /api/sessions/{sessionId}/episodes/{episodeId}/choices
 | `balanceDelta` | 이번 선택으로 변화한 금액. 음수=지출, 양수=수입 |
 | `balanceAfter` | 차감 후 현재 잔액. 결과 대사를 모두 보여준 뒤 화면에 반영 |
 | `resultDialogues` | 선택 후 순서대로 재생할 결과 대사 목록 |
+| `resultDialogues[].dialogueOrder` | 결과 대사 재생 순서. 오름차순으로 재생 |
+| `resultDialogues[].speaker` | 화자. `ME`, `MOM`, `FRIEND`, `PARTNER`, `NPC`, `SYSTEM` 중 하나 |
+| `resultDialogues[].talk` | 화면에 표시할 대사 텍스트 |
+| `resultDialogues[].characterKey` | 대사 재생 시 표시할 캐릭터 이미지 에셋 키. 없으면 `null` |
+| `resultDialogues[].emotion` | 캐릭터 표정 에셋 키. `characterKey`가 `null`이면 함께 `null` |
+| `resultDialogues[].sfxKey` | 대사 재생 시 함께 출력할 효과음 에셋 키. 없으면 `null` |
+| `resultDialogues[].backgroundKey` | 대사 재생 시 전환할 배경 이미지 에셋 키. 없으면 `null` (직전 배경 유지) |
+| `resultDialogues[].backgroundSubKey` | 배경 보조 키. `backgroundKey`가 `null`이면 함께 `null` |
 
 **에러**
 

@@ -21,8 +21,8 @@ VALUES (UNHEX(REPLACE('6044c0ef-28b0-11f1-829e-3aeafcfb5dcd', '-', '')),
 -- episode_assets
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), UNHEX(REPLACE('6044c0ef-28b0-11f1-829e-3aeafcfb5dcd', '-', '')), 'scene-1', 1, 'room', 'before_coffee_spill', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), UNHEX(REPLACE('6044c0ef-28b0-11f1-829e-3aeafcfb5dcd', '-', '')), 'scene-2', 2, 'room', 'coffee_spill', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), UNHEX(REPLACE('6044c0ef-28b0-11f1-829e-3aeafcfb5dcd', '-', '')), 'scene-1', 1, 'room', 'before_drop_coffee', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), UNHEX(REPLACE('6044c0ef-28b0-11f1-829e-3aeafcfb5dcd', '-', '')), 'scene-2', 2, 'room', 'after_drop_coffee', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), UNHEX(REPLACE('6044c0ef-28b0-11f1-829e-3aeafcfb5dcd', '-', '')), 'scene-3', 3, 'room', 'broken_laptop', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), UNHEX(REPLACE('6044c0ef-28b0-11f1-829e-3aeafcfb5dcd', '-', '')), 'scene-4', 4, 'room', 'laptop_search', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), UNHEX(REPLACE('6044c0ef-28b0-11f1-829e-3aeafcfb5dcd', '-', '')), 'scene-5', 5, 'room', 'laptop_search', NOW(), NOW());
@@ -85,7 +85,7 @@ INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_k
 VALUES
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m1w, 'scene-1', 1, 'bus', 'default', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m1w, 'scene-2', 2, 'bus', 'buds_search', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m1w, 'scene-3', 3, 'bus', 'wired_earphone', NOW(), NOW());
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m1w, 'scene-3', 3, 'bus', 'wired_earphones', NOW(), NOW());
 
 SET @a_1m1w_1 = (SELECT id FROM episode_assets WHERE episode_id = @ep_1m1w AND scene_key = 'scene-1');
 SET @a_1m1w_2 = (SELECT id FROM episode_assets WHERE episode_id = @ep_1m1w AND scene_key = 'scene-2');
@@ -127,7 +127,7 @@ SET @ep_1m2w = (SELECT id FROM episodes WHERE episode_key = 'episode-1m-2w-birth
 
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m2w, 'scene-1', 1, 'company', 'birthday_alert', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m2w, 'scene-1', 1, 'company', 'birthday_notification', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m2w, 'scene-2', 2, 'living_room', 'cake_search', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m2w, 'scene-3', 3, 'living_room', 'cake_compare', NOW(), NOW());
 
@@ -172,7 +172,7 @@ SET @ep_1m3w = (SELECT id FROM episodes WHERE episode_key = 'episode-1m-3w-smish
 
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m3w, 'scene-1', 1, 'bus', 'tax_refund_message', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m3w, 'scene-1', 1, 'bus', 'tax_office', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m3w, 'scene-2', 2, 'company', 'phone_closeup', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m3w, 'scene-3', 3, 'company', 'default', NOW(), NOW());
 
@@ -264,9 +264,9 @@ SET @ep_2m2w = (SELECT id FROM episodes WHERE episode_key = 'episode-2m-2w-after
 
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_2m2w, 'scene-1', 1, 'road', 'grill_restaurant_front', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_2m2w, 'scene-1', 1, 'road', 'in_front_of_bbq_restaurant', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_2m2w, 'scene-2', 2, 'road', 'checking_time', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_2m2w, 'scene-3', 3, 'road', 'grill_restaurant_front', NOW(), NOW());
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_2m2w, 'scene-3', 3, 'road', 'in_front_of_bbq_restaurant', NOW(), NOW());
 
 SET @a_2m2w_1 = (SELECT id FROM episode_assets WHERE episode_id = @ep_2m2w AND scene_key = 'scene-1');
 SET @a_2m2w_2 = (SELECT id FROM episode_assets WHERE episode_id = @ep_2m2w AND scene_key = 'scene-2');
@@ -308,8 +308,8 @@ SET @ep_2m3w = (SELECT id FROM episodes WHERE episode_key = 'episode-2m-3w-roman
 
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_2m3w, 'scene-1', 1, 'room', 'sns_message', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_2m3w, 'scene-2', 2, 'room', 'message_daytime', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_2m3w, 'scene-1', 1, 'room', 'evening_message', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_2m3w, 'scene-2', 2, 'room', 'morning_message', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_2m3w, 'scene-3', 3, 'room', 'video_call', NOW(), NOW());
 
 SET @a_2m3w_1 = (SELECT id FROM episode_assets WHERE episode_id = @ep_2m3w AND scene_key = 'scene-1');
@@ -403,8 +403,8 @@ SET @ep_3m2w = (SELECT id FROM episodes WHERE episode_key = 'episode-3m-2w-ott')
 
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_3m2w, 'scene-1', 1, 'living_room', 'ott_notification', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_3m2w, 'scene-2', 2, 'living_room', 'ott_home_screen', NOW(), NOW());
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_3m2w, 'scene-1', 1, 'living_room', 'netflix_notification', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_3m2w, 'scene-2', 2, 'living_room', 'netflix_home', NOW(), NOW());
 
 SET @a_3m2w_1 = (SELECT id FROM episode_assets WHERE episode_id = @ep_3m2w AND scene_key = 'scene-1');
 SET @a_3m2w_2 = (SELECT id FROM episode_assets WHERE episode_id = @ep_3m2w AND scene_key = 'scene-2');
@@ -447,7 +447,7 @@ SET @ep_3m3w = (SELECT id FROM episodes WHERE episode_key = 'episode-3m-3w-loan'
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_3m3w, 'scene-1', 1, 'living_room', 'message_screen', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_3m3w, 'scene-2', 2, 'living_room', 'default', NOW(), NOW());
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_3m3w, 'scene-2', 2, 'living_room', 'evening', NOW(), NOW());
 
 SET @a_3m3w_1 = (SELECT id FROM episode_assets WHERE episode_id = @ep_3m3w AND scene_key = 'scene-1');
 SET @a_3m3w_2 = (SELECT id FROM episode_assets WHERE episode_id = @ep_3m3w AND scene_key = 'scene-2');
@@ -487,26 +487,36 @@ VALUES (UNHEX(REPLACE(UUID(), '-', '')), 'episode-4m-1w-wedding-outfit', 4, 1, '
 
 SET @ep_4m1w = (SELECT id FROM episodes WHERE episode_key = 'episode-4m-1w-wedding-outfit');
 
-INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
+INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, gender, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m1w, 'scene-1', 1, 'room', 'invitation_card', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m1w, 'scene-2', 2, 'department_store', 'expensive_outfit', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m1w, 'scene-3', 3, 'department_store', 'cheap_outfit', NOW(), NOW());
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m1w, 'scene-1', 1, 'room', 'wedding_invitation_closeup', NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m1w, 'scene-2-woman', 2, 'department_store', 'female_outfit_400k_closeup', 'WOMAN', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m1w, 'scene-2-man', 2, 'department_store', 'male_outfit_400k_closeup', 'MAN', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m1w, 'scene-3-woman', 3, 'department_store', 'female_outfit_150k_closeup', 'WOMAN', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m1w, 'scene-3-man', 3, 'department_store', 'male_outfit_150k_closeup', 'MAN', NOW(), NOW());
 
-SET @a_4m1w_1 = (SELECT id FROM episode_assets WHERE episode_id = @ep_4m1w AND scene_key = 'scene-1');
-SET @a_4m1w_2 = (SELECT id FROM episode_assets WHERE episode_id = @ep_4m1w AND scene_key = 'scene-2');
-SET @a_4m1w_3 = (SELECT id FROM episode_assets WHERE episode_id = @ep_4m1w AND scene_key = 'scene-3');
+SET @a_4m1w_1   = (SELECT id FROM episode_assets WHERE episode_id = @ep_4m1w AND scene_key = 'scene-1');
+SET @a_4m1w_2_w = (SELECT id FROM episode_assets WHERE episode_id = @ep_4m1w AND scene_key = 'scene-2-woman');
+SET @a_4m1w_2_m = (SELECT id FROM episode_assets WHERE episode_id = @ep_4m1w AND scene_key = 'scene-2-man');
+SET @a_4m1w_3_w = (SELECT id FROM episode_assets WHERE episode_id = @ep_4m1w AND scene_key = 'scene-3-woman');
+SET @a_4m1w_3_m = (SELECT id FROM episode_assets WHERE episode_id = @ep_4m1w AND scene_key = 'scene-3-man');
 
 INSERT INTO dialogues (id, episode_asset_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_1, 1, 'ME', '이번 주말에 사촌 결혼식이네', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_1, 2, 'ME', '오랜만에 친척들도 보겠다!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_1, 3, 'ME', '깔끔하게 입고 가야지~', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_2, 1, 'ME', '이 옷 정말 멋있다!', NULL, NULL, 'clothes_shopping', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_2, 2, 'ME', '헉 근데 가격이 40만 원이잖아..!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_2, 3, 'ME', '내 예산으로 괜찮을까..?', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_3, 1, 'ME', '이 옷도 괜찮다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_3, 2, 'ME', '가격은 15만 원이네 이정도면 가격도 괜찮은 것 같아', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_3, 3, 'ME', '어떤 옷을 사야 할까?', NULL, NULL, NULL, NOW(), NOW());
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_1,   1, 'ME', '이번 주말에 사촌 결혼식이네', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_1,   2, 'ME', '오랜만에 친척들도 보겠다!', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_1,   3, 'ME', '깔끔하게 입고 가야지~', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_2_w, 1, 'ME', '이 옷 정말 멋있다!', NULL, NULL, 'clothes_shopping', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_2_w, 2, 'ME', '헉 근데 가격이 40만 원이잖아..!', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_2_w, 3, 'ME', '내 예산으로 괜찮을까..?', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_2_m, 1, 'ME', '이 옷 정말 멋있다!', NULL, NULL, 'clothes_shopping', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_2_m, 2, 'ME', '헉 근데 가격이 40만 원이잖아..!', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_2_m, 3, 'ME', '내 예산으로 괜찮을까..?', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_3_w, 1, 'ME', '이 옷도 괜찮다.', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_3_w, 2, 'ME', '가격은 15만 원이네 이정도면 가격도 괜찮은 것 같아', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_3_w, 3, 'ME', '어떤 옷을 사야 할까?', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_3_m, 1, 'ME', '이 옷도 괜찮다.', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_3_m, 2, 'ME', '가격은 15만 원이네 이정도면 가격도 괜찮은 것 같아', NULL, NULL, NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_4m1w_3_m, 3, 'ME', '어떤 옷을 사야 할까?', NULL, NULL, NULL, NOW(), NOW());
 
 INSERT INTO story_choice_options (id, episode_id, option_label, display_cost, description, balance_delta, report_category, created_at, updated_at)
 VALUES
@@ -533,9 +543,9 @@ SET @ep_4m2w = (SELECT id FROM episodes WHERE episode_key = 'episode-4m-2w-conce
 
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m2w, 'scene-1', 1, 'concert', 'poster', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m2w, 'scene-2', 2, 'concert', 'poster', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m2w, 'scene-3', 3, 'concert', 'poster', NOW(), NOW());
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m2w, 'scene-1', 1, 'concert', 'concert_poster', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m2w, 'scene-2', 2, 'concert', 'concert_poster', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_4m2w, 'scene-3', 3, 'concert', 'concert_poster', NOW(), NOW());
 
 SET @a_4m2w_1 = (SELECT id FROM episode_assets WHERE episode_id = @ep_4m2w AND scene_key = 'scene-1');
 SET @a_4m2w_2 = (SELECT id FROM episode_assets WHERE episode_id = @ep_4m2w AND scene_key = 'scene-2');
@@ -617,7 +627,7 @@ SET @ep_5m1w = (SELECT id FROM episodes WHERE episode_key = 'episode-5m-1w-claw-
 
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_5m1w, 'scene-1', 1, 'road', 'arcade_front', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_5m1w, 'scene-1', 1, 'road', 'in_front_of_arcade', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_5m1w, 'scene-2', 2, 'road', 'claw_machine_closeup', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @ep_5m1w, 'scene-3', 3, 'road', 'wallet_closeup', NOW(), NOW());
 
@@ -661,9 +671,9 @@ SET @ep_5m2w = (SELECT id FROM episodes WHERE episode_key = 'episode-5m-2w-paren
 
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_5m2w, 'scene-1', 1, 'living_room', 'calendar_check', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_5m2w, 'scene-2', 2, 'living_room', 'massager_search', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_5m2w, 'scene-3', 3, 'living_room', 'massager_carnation_compare', NOW(), NOW());
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_5m2w, 'scene-1', 1, 'living_room', 'calendar_view', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_5m2w, 'scene-2', 2, 'living_room', 'massager_view', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_5m2w, 'scene-3', 3, 'living_room', 'massager_carnation_comparison', NOW(), NOW());
 
 SET @a_5m2w_1 = (SELECT id FROM episode_assets WHERE episode_id = @ep_5m2w AND scene_key = 'scene-1');
 SET @a_5m2w_2 = (SELECT id FROM episode_assets WHERE episode_id = @ep_5m2w AND scene_key = 'scene-2');
@@ -794,9 +804,9 @@ SET @ep_6m2w = (SELECT id FROM episodes WHERE episode_key = 'episode-6m-2w-anniv
 
 INSERT INTO episode_assets (id, episode_id, scene_key, scene_order, background_key, background_sub_key, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m2w, 'scene-1', 1, 'living_room', 'calendar_check', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m2w, 'scene-2', 2, 'living_room', 'luxury_perfume', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m2w, 'scene-3', 3, 'living_room', 'budget_perfume', NOW(), NOW());
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m2w, 'scene-1', 1, 'living_room', 'calendar_view', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m2w, 'scene-2', 2, 'wardrobe', 'luxury_perfume', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m2w, 'scene-3', 3, 'wardrobe', 'budget_perfume', NOW(), NOW());
 
 SET @a_6m2w_1 = (SELECT id FROM episode_assets WHERE episode_id = @ep_6m2w AND scene_key = 'scene-1');
 SET @a_6m2w_2 = (SELECT id FROM episode_assets WHERE episode_id = @ep_6m2w AND scene_key = 'scene-2');
@@ -883,7 +893,7 @@ INSERT INTO choice_result_dialogues (id, story_choice_option_id, order_index, sp
   (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 1, 'ME', '돈 보냈어.', NULL, NULL, 'mom_phone_ringtone', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 2, 'MOM', '무슨 돈?', 'mom', 'default', NULL, NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 3, 'ME', '휴대폰 고장 났다고 했잖아!', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 4, 'MOM', '나 그런 문자 보낸 적 없는데? 어디에 돈 보낸거니?', 'mom', 'shock', NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 4, 'MOM', '나 그런 문자 보낸 적 없는데? 어디에 돈 보낸거니?', 'mom', 'uncomfortable', NULL, NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_a, 5, 'ME', '사기였구나..!', NULL, NULL, NULL, NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_b, 1, 'ME', '엄마, 핸드폰 고장났어? 문자 보냈길래', NULL, NULL, 'mom_phone_ringtone', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @cho_6m3w_b, 2, 'MOM', '나는 그런 문자 보낸 적 없다.', 'mom', 'default', NULL, NOW(), NOW()),
