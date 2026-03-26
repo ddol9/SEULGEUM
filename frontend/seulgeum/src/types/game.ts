@@ -55,6 +55,8 @@ export interface ApiDialogue {
   characterKey: string | null;
   emotion: string | null;
   sfxKey: string | null;
+  backgroundKey: string | null;
+  backgroundSubKey: string | null;
 }
 
 /** 씬 (배경 + BGM + 대사 목록) */
