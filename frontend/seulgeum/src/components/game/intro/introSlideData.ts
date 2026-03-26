@@ -40,8 +40,8 @@ export function getSlides(name: string): SlideData[] {
       iconBg: 'bg-blue-500',
       title: '상황 설정',
       lines: [
-        { kind: 'simple', text: `${name}님은 자취를 시작했습니다.` },
-        { kind: 'simple', text: '알바도 다니기 시작했습니다.' },
+        { kind: 'simple', text: `${name}님은 직장을 다니고 있습니다.` },
+        { kind: 'simple', text: '바쁜 일상 속에서 하루를 보내고 있습니다.' },
         { kind: 'simple', text: '하지만 문제가 있습니다.' },
       ],
       buttonText: '다음으로',

@@ -30,10 +30,14 @@ export const GameLayout = ({
   const [counselingOpen, setCounselingOpen] = useState(false);
   const [bgError, setBgError] = useState(false);
   const [charError, setCharError] = useState(false);
+  // 크로스페이드: 이전 배경을 새 배경이 로드될 때까지 유지해 깜빡임 방지
+  const [prevBg, setPrevBg] = useState<string | undefined>(undefined);
+  const [bgFadeIn, setBgFadeIn] = useState(false);
 
-  // asset이 바뀔면 에러 상태 초기화
+  // asset 변경 시 에러 상태 및 페이드 초기화
   useEffect(() => {
     setBgError(false);
+    setBgFadeIn(false);
   }, [asset?.background]);
   useEffect(() => {
     setCharError(false);
@@ -68,16 +72,30 @@ export const GameLayout = ({
 
             {/* ─── 배경 이미지 (없으면 그라데이션) ─── */}
             <div className="absolute inset-0">
-              {asset?.background && !bgError ? (
+              {/* 폴백 그라데이션 (항상 최하단) */}
+              <div className="absolute inset-0 bg-linear-to-br from-sky-100 via-blue-50 to-indigo-100" />
+              {/* 이전 배경: 새 배경 로딩 중 깜빡임 방지 */}
+              {prevBg && (
+                <img src={prevBg} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
+              )}
+              {/* 현재 배경: 로드 완료 후 fade-in */}
+              {asset?.background && !bgError && (
                 <img
-                  key={asset.background}
                   src={asset.background}
                   alt="배경"
-                  className="w-full h-full object-cover"
-                  onError={() => { /* console.warn('[GameLayout] 배경 로드 실패:', asset.background); */ setBgError(true); }}
+                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+                    bgFadeIn ? 'opacity-100' : 'opacity-0'
+                  }`}
+                  onLoad={() =>
+                    requestAnimationFrame(() =>
+                      requestAnimationFrame(() => setBgFadeIn(true))
+                    )
+                  }
+                  onTransitionEnd={() => {
+                    if (bgFadeIn) setPrevBg(asset.background);
+                  }}
+                  onError={() => setBgError(true)}
                 />
-              ) : (
-                <div className="w-full h-full bg-linear-to-br from-sky-100 via-blue-50 to-indigo-100" />
               )}
             </div>
 
@@ -87,7 +105,7 @@ export const GameLayout = ({
                 key={asset.character}
                 src={asset.character}
                 alt="캐릭터"
-                className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[78%] object-contain object-bottom z-10"
+                className="absolute bottom-[5%] left-1/2 -translate-x-1/2 h-[78%] object-contain object-bottom z-10"
                 onError={() => { /* console.warn('[GameLayout] 캐릭터 로드 실패:', asset.character); */ setCharError(true); }}
               />
             )}
