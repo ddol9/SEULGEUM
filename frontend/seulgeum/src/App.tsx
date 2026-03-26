@@ -29,6 +29,17 @@ const MainLayout = () => {
 /** /intro 라우트: intro 단계 → game 이동 감지 */
 const IntroRoute = () => {
   const phase = useGameStore((s) => s.phase);
+  const resetGame = useGameStore((s) => s.resetGame);
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const navigate = useNavigate();
+
+  // 인트로/셋업 중 세션 만료(자동 로그아웃) 감지 → 홈으로 이동
+  useEffect(() => {
+    if (!isLoggedIn && phase === 'intro') {
+      resetGame();
+      navigate('/', { replace: true, state: { sessionExpired: true } });
+    }
+  }, [isLoggedIn, phase, navigate, resetGame]);
 
   if (phase === 'playing') return <Navigate to="/game" replace />;
   if (phase !== 'intro') return <Navigate to="/" replace />;
