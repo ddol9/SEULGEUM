@@ -4,7 +4,7 @@
  * 클릭 / Next 버튼으로 다음 대사로 넘어간다.
  * 모든 대화가 끝나면 onComplete 콜백 호출.
  */
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { ApiDialogue } from '@/types/game';
 import { DialogueBox } from './DialogueBox';
@@ -15,6 +15,8 @@ interface DialogueViewerProps {
   completeLabel?: string;
   /** 마지막 대화의 버튼 스타일 */
   completeVariant?: 'default' | 'choice' | 'complete';
+  /** 현재 표시 중인 대사가 바뀔 때마다 호출 (캐릭터/배경 업데이트용) */
+  onDialogueChange?: (dialogue: ApiDialogue) => void;
 }
 
 const COMPLETE_BTN_CLASS: Record<string, string> = {
@@ -28,9 +30,19 @@ export const DialogueViewer = ({
   onComplete,
   completeLabel = '선택하기',
   completeVariant = 'default',
+  onDialogueChange,
 }: DialogueViewerProps) => {
   const [visibleIndex, setVisibleIndex] = useState(0);
   const isLast = visibleIndex >= dialogues.length - 1;
+
+  // 현재 대사가 바뀔 때마다 (마운트 포함) 부모에게 알림
+  useEffect(() => {
+    if (dialogues[visibleIndex]) {
+      onDialogueChange?.(dialogues[visibleIndex]);
+    }
+  // visibleIndex만 의존: key prop으로 씬 변경 시 컴포넌트가 리마운트되어 자동 초기화됨
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleIndex]);
 
   const handleAdvance = () => {
     if (isLast) {

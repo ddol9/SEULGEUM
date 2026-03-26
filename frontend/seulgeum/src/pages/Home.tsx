@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useOutletContext, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useGameStore } from '@/stores/useGameStore';
 import { getActiveSession } from '@/services/gameService';
@@ -11,7 +11,21 @@ export const Home = () => {
   const startIntro = useGameStore((s) => s.startIntro);
   const resumeGame = useGameStore((s) => s.resumeGame);
   const navigate = useNavigate();
+  const location = useLocation();
   const { openLogin } = useOutletContext<OutletCtx>();
+
+  // 게임 중 세션 만료로 강제 귀환한 경우
+  const [showExpiredBanner, setShowExpiredBanner] = useState(
+    (location.state as { sessionExpired?: boolean } | null)?.sessionExpired === true,
+  );
+
+  // 배너 표시 후 history state 클리어
+  useEffect(() => {
+    if (showExpiredBanner) {
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // 홈 진입 시마다 세션 상태 재조회 (게임 중 나올 때 이어하기 버튼 갱신)
   useEffect(() => {
@@ -26,6 +40,27 @@ export const Home = () => {
 
   return (
     <main className="section-fade-in">
+      {/* 세션 만료 안내 배너 */}
+      {showExpiredBanner && (
+        <div className="fixed top-16 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
+          <div className="flex items-center gap-3 bg-amber-50 border border-amber-300 text-amber-800 text-sm font-medium px-5 py-3 rounded-2xl shadow-lg pointer-events-auto max-w-lg w-full">
+            <span className="text-base">⚠️</span>
+            <span className="flex-1">로그인 세션이 만료되었어요. 다시 로그인해 주세요.</span>
+            <button
+              onClick={() => { setShowExpiredBanner(false); openLogin(); }}
+              className="text-amber-700 font-bold underline underline-offset-2 whitespace-nowrap hover:text-amber-900"
+            >
+              로그인
+            </button>
+            <button
+              onClick={() => setShowExpiredBanner(false)}
+              className="text-amber-400 hover:text-amber-600 ml-1"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
       {/* Hero Section */}
       <section className="bg-seulgeum-bg pt-24 pb-28 px-6">
         <div className="max-w-4xl mx-auto text-center">

@@ -6,6 +6,7 @@
 
 import { useGameStore } from '@/stores/useGameStore';
 import { EpisodePage } from './game/EpisodePage';
+import { EpisodeTitlePage } from './game/EpisodeTitlePage';
 import { QuizPage } from './game/QuizPage';
 import { LearningPage } from './game/LearningPage';
 import { WeekCompletePage } from './game/WeekCompletePage';
@@ -19,6 +20,9 @@ export const GamePlay = () => {
     case 'choice':
     case 'choice-result':
       return <EpisodePage />;
+
+    case 'episode-title':
+      return <EpisodeTitlePage />;
 
     case 'quiz':
     case 'quiz-result':

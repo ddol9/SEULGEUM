@@ -6,14 +6,15 @@ export type GamePhase = 'idle' | 'intro' | 'playing' | 'ended';
 export type Gender = 'MAN' | 'WOMAN';
 
 export type GameSubPhase =
-  | 'prologue'       // 새 게임: 프롤로그 재생
-  | 'quiz'           // 0주차 퀴즈 문항 진행
-  | 'quiz-result'    // 퀴즈 결과 요약 화면
-  | 'episode'        // 1~3주차 씬/대사 재생
-  | 'choice'         // 선택지 표시
-  | 'choice-result'  // 선택 결과 대사
-  | 'learning'       // 4주차 세미나 내용
-  | 'week-complete'; // 주차 완료 인터스티셜
+  | 'prologue'        // 새 게임: 프롤로그 재생
+  | 'quiz'            // 0주차 퀴즈 문항 진행
+  | 'quiz-result'     // 퀴즈 결과 요약 화면
+  | 'episode-title'   // STORY 에피소드 타이틀 화면
+  | 'episode'         // 1~3주차 씬/대사 재생
+  | 'choice'          // 선택지 표시
+  | 'choice-result'   // 선택 결과 대사
+  | 'learning'        // 4주차 세미나 내용
+  | 'week-complete';  // 주차 완료 인터스티셜
 
 // ──────────────────────────────────────────────────────────
 // API 응답 타입 — 서버에서 받는 그대로의 구조
@@ -48,10 +49,7 @@ export interface ApiSessionInfo {
  * speaker: ME | MOM | FRIEND | PARTNER | NPC | SYSTEM
  */
 export interface ApiDialogue {
-  /** 씬 내 대사 순서 (씬 대사에 포함) */
-  dialogueIndex?: number;
-  /** 결과 대사 순서 (선택 결과 대사에 포함) */
-  dialogueOrder?: number;
+  dialogueOrder: number;
   speaker: string;
   talk: string;
   characterKey: string | null;
@@ -63,7 +61,8 @@ export interface ApiDialogue {
 export interface ApiScene {
   sceneOrder: number;
   backgroundKey: string;
-  bgmKey: string | null;
+  backgroundSubKey?: string | null;
+  bgmKey?: string | null;
   dialogues: ApiDialogue[];
 }
 
@@ -89,7 +88,6 @@ export interface ApiStoryResult {
 export interface ApiQuizChoice {
   choiceId: string;
   choiceText: string;
-  isAnswer: boolean;
 }
 
 /** QUIZ 문항 */
@@ -97,8 +95,6 @@ export interface ApiQuizQuestion {
   questionId: string;
   questionOrder: number;
   questionText: string;
-  /** 해설 — 정답/오답 피드백 시 표시 */
-  description: string;
   choices: ApiQuizChoice[];
 }
 
@@ -109,12 +105,37 @@ export interface ApiQuizResult {
   questions: ApiQuizQuestion[];
 }
 
+/** SEMINAR 슬라이드 아이템 */
+export interface ApiSeminarSlideItem {
+  id: string;
+  displayOrder: number;
+  content: string;
+}
+
+/** SEMINAR 슬라이드 포인트 */
+export interface ApiSeminarSlidePoint {
+  id: string;
+  displayOrder: number;
+  header: string;
+  description: string | null;
+  slideItems: ApiSeminarSlideItem[];
+}
+
+/** SEMINAR 섹션 */
+export interface ApiSeminarSection {
+  id: string;
+  displayOrder: number;
+  title: string;
+  summary: string | null;
+  slidePoints: ApiSeminarSlidePoint[];
+}
+
 /** SEMINAR 에피소드 응답 */
 export interface ApiSeminarResult {
   episodeId: string;
   seminarTitle: string;
   summary: string | null;
-  content: string;
+  sections: ApiSeminarSection[];
 }
 
 /** 에피소드 조회 통합 응답 (`data` 필드) */

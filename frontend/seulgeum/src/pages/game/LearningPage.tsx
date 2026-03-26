@@ -64,10 +64,42 @@ export const LearningPage = () => {
           </div>
 
           {/* 학습 본문 */}
-          <div className="bg-white rounded-2xl px-5 py-5 shadow-sm border border-gray-100">
-            <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-line">
-              {currentSeminar.content}
-            </p>
+          <div className="space-y-4">
+            {currentSeminar.sections
+              .slice()
+              .sort((a, b) => a.displayOrder - b.displayOrder)
+              .map((section) => (
+                <div key={section.id} className="bg-white rounded-2xl px-5 py-5 shadow-sm border border-gray-100">
+                  <h3 className="text-gray-900 font-bold text-base mb-3">{section.title}</h3>
+                  {section.summary && (
+                    <p className="text-gray-500 text-xs mb-3">{section.summary}</p>
+                  )}
+                  <div className="space-y-3">
+                    {section.slidePoints
+                      .slice()
+                      .sort((a, b) => a.displayOrder - b.displayOrder)
+                      .map((point) => (
+                        <div key={point.id}>
+                          <p className="text-gray-800 font-semibold text-sm mb-1">{point.header}</p>
+                          {point.description && (
+                            <p className="text-gray-500 text-xs mb-1">{point.description}</p>
+                          )}
+                          <ul className="space-y-1">
+                            {point.slideItems
+                              .slice()
+                              .sort((a, b) => a.displayOrder - b.displayOrder)
+                              .map((item) => (
+                                <li key={item.id} className="text-gray-700 text-sm leading-relaxed flex gap-2">
+                                  <span className="text-seulgeum-blue mt-0.5 shrink-0">•</span>
+                                  <span>{item.content}</span>
+                                </li>
+                              ))}
+                          </ul>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              ))}
           </div>
 
           {/* 완료 버튼 */}

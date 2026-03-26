@@ -40,7 +40,16 @@ const GameRoute = () => {
   const phase = useGameStore((s) => s.phase);
   const isGeneratingReport = useGameStore((s) => s.isGeneratingReport);
   const resetGame = useGameStore((s) => s.resetGame);
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const navigate = useNavigate();
+
+  // 게임 도중 세션 만료(자동 로그아웃) 감지 → 홈으로 이동
+  useEffect(() => {
+    if (!isLoggedIn && phase === 'playing') {
+      resetGame();
+      navigate('/', { replace: true, state: { sessionExpired: true } });
+    }
+  }, [isLoggedIn, phase, navigate, resetGame]);
 
   // API 완료 여부 + 최소 5초 딜레이 모두 충족해야 로딩 종료
   const [minDelayDone, setMinDelayDone] = useState(false);

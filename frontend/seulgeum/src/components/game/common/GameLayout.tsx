@@ -3,7 +3,7 @@
  * 게임 플레이 화면의 공통 레이아웃 래퍼.
  * 16:9 가로 비율, 밝은 테마, 상단 정보 바, 사이드 버튼(모달 연결), 하단 콘텐츠 슬롯.
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Book, MessageSquare, ChevronLeft } from 'lucide-react';
 import { useGameStore } from '@/stores/useGameStore';
 import { LedgerModal } from '@/components/game/modal/LedgerModal';
@@ -12,7 +12,7 @@ import { CounselingModal } from '@/components/game/modal/CounselingModal';
 interface GameLayoutProps {
   children: React.ReactNode;
   asset?: {
-    background: string;
+    background?: string;
     character?: string;
   };
   hideHeader?: boolean;
@@ -28,6 +28,16 @@ export const GameLayout = ({
   const { month, week, balance, resetGame } = useGameStore();
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [counselingOpen, setCounselingOpen] = useState(false);
+  const [bgError, setBgError] = useState(false);
+  const [charError, setCharError] = useState(false);
+
+  // asset이 바뀔면 에러 상태 초기화
+  useEffect(() => {
+    setBgError(false);
+  }, [asset?.background]);
+  useEffect(() => {
+    setCharError(false);
+  }, [asset?.character]);
 
   return (
     /* 전체 화면: 밝은 배경 */
@@ -38,19 +48,27 @@ export const GameLayout = ({
 
           {/* ─── 배경 이미지 (없으면 그라데이션) ─── */}
           <div className="absolute inset-0">
-            {asset?.background ? (
-              <img src={asset.background} alt="배경" className="w-full h-full object-cover" />
+            {asset?.background && !bgError ? (
+              <img
+                key={asset.background}
+                src={asset.background}
+                alt="배경"
+                className="w-full h-full object-cover"
+                onError={() => setBgError(true)}
+              />
             ) : (
               <div className="w-full h-full bg-linear-to-br from-sky-100 via-blue-50 to-indigo-100" />
             )}
           </div>
 
-          {/* ─── 캐릭터 ─── */}
-          {asset?.character && (
+          {/* ─── 케릭터 ─── */}
+          {asset?.character && !charError && (
             <img
+              key={asset.character}
               src={asset.character}
-              alt="캐릭터"
+              alt="케릭터"
               className="absolute bottom-[28%] left-1/2 -translate-x-1/2 h-[65%] object-contain z-10"
+              onError={() => setCharError(true)}
             />
           )}
 
