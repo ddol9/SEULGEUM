@@ -35,6 +35,9 @@ import com.ssafy.fintech.domain.report.dto.queue.ReportInputPayload;
 import com.ssafy.fintech.domain.report.dto.queue.StoryChoicePayload;
 import com.ssafy.fintech.domain.report.dto.queue.WrongQuestionPayload;
 import com.ssafy.fintech.domain.report.dto.response.ReportAcceptedResponse;
+import com.ssafy.fintech.domain.report.dto.response.ReportDashboardResponse;
+import com.ssafy.fintech.domain.report.dto.response.ReportDetailResponse;
+import com.ssafy.fintech.domain.report.dto.response.ReportListResponse;
 import com.ssafy.fintech.domain.report.entity.DiagnosisReport;
 import com.ssafy.fintech.domain.report.entity.enums.EndingGrade;
 import com.ssafy.fintech.domain.report.entity.enums.ReportStatus;
@@ -108,6 +111,51 @@ public class ReportServiceImpl implements ReportService {
 		reportRedisRepository.pushToInputQueue(payloadJson);
 
 		return ReportAcceptedResponse.of(sessionId);
+	}
+
+	@Override
+	public ReportListResponse getReports(UUID memberId) {
+		List<DiagnosisReport> reports = diagnosisReportRepository
+			.findAllCompletedByMemberIdOrderByCreatedAtDesc(memberId)
+			.stream()
+			.filter(DiagnosisReport::isReadable)
+			.toList();
+		return ReportListResponse.from(reports);
+	}
+
+	@Override
+	public ReportDashboardResponse getReportDashboard(UUID memberId) {
+		List<DiagnosisReport> reports = diagnosisReportRepository
+			.findAllCompletedByMemberIdOrderByCreatedAtDesc(memberId)
+			.stream()
+			.filter(DiagnosisReport::isReadable)
+			.limit(7)
+			.sorted((left, right) -> left.getCreatedAt().compareTo(right.getCreatedAt()))
+			.toList();
+		return ReportDashboardResponse.from(reports);
+	}
+
+	@Override
+	public Optional<ReportDetailResponse> getReport(UUID memberId, UUID reportId) {
+		DiagnosisReport report = diagnosisReportRepository.findById(reportId)
+			.orElseThrow(() -> new BusinessException(REPORT_NOT_FOUND));
+
+		GameSession session = gameSessionRepository.findById(report.getSessionId())
+			.orElseThrow(() -> new BusinessException(SESSION_NOT_FOUND));
+
+		if (!session.getMemberId().equals(memberId)) {
+			throw new BusinessException(SESSION_ACCESS_DENIED);
+		}
+
+		if (report.isFailed()) {
+			throw new BusinessException(REPORT_GENERATION_FAILED);
+		}
+
+		if (!report.isReadable()) {
+			return Optional.empty();
+		}
+
+		return Optional.of(ReportDetailResponse.from(report));
 	}
 
 	private ReportInputPayload buildInputPayload(UUID sessionId, GameSession session, int retryCount) {
