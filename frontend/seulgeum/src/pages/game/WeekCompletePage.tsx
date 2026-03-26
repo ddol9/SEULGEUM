@@ -32,7 +32,7 @@ export const WeekCompletePage = () => {
   const isPositive = displayBalance >= 0;
   // 1주차 완료 = 이번 달 월급이 잔액에 반영된 시점
   const isSalaryWeek = displayWeek === 1;
-  const SALARY_AMOUNT = 1_200_000;
+  const SALARY_AMOUNT = 120; //120만원
 
   return (
     <GameLayout hideHeader hideSideButtons>
@@ -66,7 +66,7 @@ export const WeekCompletePage = () => {
                 <p className="text-sm text-green-600">
                   이번 달 월급{' '}
                   <span className="font-black">
-                    +{new Intl.NumberFormat('ko-KR').format(SALARY_AMOUNT)}원
+                    {new Intl.NumberFormat('ko-KR').format(SALARY_AMOUNT)}만 원
                   </span>
                   이 입금됐어요.
                 </p>

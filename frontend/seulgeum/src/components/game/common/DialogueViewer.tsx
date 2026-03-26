@@ -71,10 +71,10 @@ export const DialogueViewer = ({
 
       {/* 하단 컨트롤 바 */}
       <div
-        className="flex items-center justify-between px-5 py-2 bg-white border-t border-gray-100"
+        className="flex items-center justify-between px-5 py-2 bg-black/45 backdrop-blur-sm border-t border-white/10"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="text-xs text-gray-400">{progress}</span>
+        <span className="text-xs text-white/40">{progress}</span>
         <button
           onClick={handleAdvance}
           className={`

@@ -1,54 +1,51 @@
 /**
  * DialogueBox.tsx
  * 게임 내 대화 한 줄을 표시하는 컴포넌트.
- * 16:9 가로 레이아웃의 하단 대화창 스타일.
- * 화자 이름 배지 + 대사 텍스트로 구성.
+ * speaker 필드는 서버에서 이미 한국어 표시명으로 내려옴 (닉네임, "엄마", "친구" 등)
  */
+import { useAuthStore } from '@/stores/useAuthStore';
 import type { ApiDialogue } from '@/types/game';
 
 interface DialogueBoxProps {
   line: ApiDialogue;
 }
 
-/** speaker → 한국어 표시명 */
-const SPEAKER_LABEL: Record<string, string> = {
-  ME: '나',
-  MOM: '엄마',
-  FRIEND: '친구',
-  PARTNER: '파트너',
-  NPC: 'NPC',
-  SYSTEM: '내레이터',
-};
-
-const SPEAKER_COLOR: Record<string, string> = {
-  ME: 'bg-blue-500 text-white',
-  MOM: 'bg-pink-400 text-white',
-  FRIEND: 'bg-emerald-500 text-white',
-  PARTNER: 'bg-violet-500 text-white',
-  NPC: 'bg-orange-400 text-white',
-};
+function getSpeakerColor(speaker: string, nickname: string): string {
+  if (speaker === nickname) return 'bg-blue-500 text-white';   // 나(ME)
+  switch (speaker) {
+    case '엄마':                          return 'bg-rose-800 text-white';
+    case '친구':                          return 'bg-emerald-800 text-white';
+    case '여자친구':
+    case '남자친구':                       return 'bg-violet-800 text-white';
+    case '동료':
+    case '동창':
+    case '지인':
+    case '???':                           return 'bg-amber-800 text-white';
+    default:                              return 'bg-indigo-500 text-white';
+  }
+}
 
 export const DialogueBox = ({ line }: DialogueBoxProps) => {
   const { speaker, talk } = line;
+  const nickname = useAuthStore((s) => s.user?.name ?? '');
 
-  // SYSTEM = 내레이터: 반투명 검정 배경의 중앙 텍스트
-  if (speaker === 'SYSTEM') {
+  // 내레이터: 반투명 검정 배경의 중앙 텍스트
+  if (speaker === '내레이터') {
     return (
-      <div className="px-8 py-4 bg-black/60 backdrop-blur-sm border-t border-white/10">
-        <p className="text-white/70 text-sm leading-relaxed italic text-center">{talk}</p>
+      <div className="px-8 py-4 bg-black/50 backdrop-blur-sm border-t border-white/10">
+        <p className="text-white/90 text-sm leading-relaxed italic text-center">{talk}</p>
       </div>
     );
   }
 
-  const label = SPEAKER_LABEL[speaker] ?? speaker;
-  const badgeClass = SPEAKER_COLOR[speaker] ?? 'bg-indigo-500 text-white';
+  const badgeClass = getSpeakerColor(speaker, nickname);
 
   return (
-    <div className="px-5 py-4 bg-white/95 backdrop-blur-sm shadow-sm">
-      <span className={`inline-block text-xs font-bold px-3 py-0.5 rounded-full mb-2 ${badgeClass}`}>
-        {label}
+    <div className="px-5 py-3 bg-black/55 backdrop-blur-sm border-t border-white/10">
+      <span className={`inline-block text-xs font-bold px-3 py-0.5 rounded-full mb-1.5 ${badgeClass}`}>
+        {speaker}
       </span>
-      <p className="text-gray-900 text-sm leading-relaxed">{talk}</p>
+      <p className="text-white text-base leading-relaxed">{talk}</p>
     </div>
   );
 };
