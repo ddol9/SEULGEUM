@@ -32,7 +32,7 @@ export const WeekCompletePage = () => {
   const isPositive = displayBalance >= 0;
   // 1주차 완료 = 이번 달 월급이 잔액에 반영된 시점
   const isSalaryWeek = displayWeek === 1;
-  const SALARY_AMOUNT = 1_800_000;
+  const SALARY_AMOUNT = 1_200_000;
 
   return (
     <GameLayout hideHeader hideSideButtons>
