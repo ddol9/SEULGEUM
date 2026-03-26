@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ssafy.fintech.common.exception.BusinessException;
 import com.ssafy.fintech.domain.episode.dto.request.StoryChoiceRequest;
+import com.ssafy.fintech.domain.episode.dto.response.CachedStoryAnswerDto;
 import com.ssafy.fintech.domain.episode.dto.response.ChoiceResultResponse;
 import com.ssafy.fintech.domain.episode.dto.response.EpisodeResponse;
 import com.ssafy.fintech.domain.episode.dto.response.PrologueEpisodeResult;
@@ -298,7 +299,14 @@ public class EpisodeServiceImpl implements EpisodeService {
 			choice.getDescription());
 
 		if (!saved) {
-			throw new BusinessException(ALREADY_ANSWERED);
+			// 이탈 후 재시도: Redis에 기존 선택이 남아있는 경우 → 새 선택으로 교체
+			CachedStoryAnswerDto existing = episodeCacheService.findAnswer(sessionId, episodeId)
+				.orElseThrow(() -> new BusinessException(ALREADY_ANSWERED));
+			episodeCacheService.applyBalanceDelta(sessionId, -existing.balanceDelta());
+			episodeCacheService.overwriteCachedStoryAnswer(
+				sessionId, episodeId, choice.getId(), choice.getBalanceDelta(),
+				choice.getReportCategory(), episode.getEpisodeKey(), choice.getDescription());
+			log.info("[Write-Behind] 선택 교체 (이탈 후 재시도) - sessionId={}, episodeId={}", sessionId, episodeId);
 		}
 
 		// 6. [Write-Behind 핵심] 잔액 변경 → Redis에만 반영, DB 쓰기 없음

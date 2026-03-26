@@ -2,6 +2,7 @@ package com.ssafy.fintech.domain.episode.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -69,6 +70,27 @@ public class EpisodeCacheServiceImpl implements EpisodeCacheService {
 	@Override
 	public boolean hasAnswer(UUID sessionId, UUID episodeId) {
 		return storyAnswerRedisRepository.hasAnswer(answerKey(sessionId, episodeId));
+	}
+
+	@Override
+	public Optional<CachedStoryAnswerDto> findAnswer(UUID sessionId, UUID episodeId) {
+		return storyAnswerRedisRepository.findAnswer(answerKey(sessionId, episodeId), episodeId);
+	}
+
+	@Override
+	public void overwriteCachedStoryAnswer(
+		UUID sessionId,
+		UUID episodeId,
+		UUID choiceId,
+		int balanceDelta,
+		ReportCategory reportCategory,
+		String episodeKey,
+		String description) {
+
+		storyAnswerRedisRepository.overwriteStoryAnswer(
+			answerKey(sessionId, episodeId), choiceId, balanceDelta, reportCategory, episodeKey, description);
+		log.debug("[Write-Behind] 선택 캐시 덮어쓰기 - sessionId={}, episodeId={}, balanceDelta={}",
+			sessionId, episodeId, balanceDelta);
 	}
 
 	@Override

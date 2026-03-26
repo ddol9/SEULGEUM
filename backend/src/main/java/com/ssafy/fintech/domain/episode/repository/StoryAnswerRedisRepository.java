@@ -67,6 +67,27 @@ public class StoryAnswerRedisRepository {
 		return true;
 	}
 
+	/**
+	 * 이미 존재하는 answerKey를 HSET으로 덮어쓴다.
+	 * pending 리스트에는 추가하지 않는다 (이미 존재하므로 중복 방지).
+	 */
+	public void overwriteStoryAnswer(
+		String answerKey,
+		UUID choiceId,
+		int balanceDelta,
+		ReportCategory reportCategory,
+		String episodeKey,
+		String description) {
+
+		redisTemplate.<String, String>opsForHash().putAll(answerKey, Map.of(
+			FIELD_CHOICE_ID, choiceId.toString(),
+			FIELD_BALANCE_DELTA, String.valueOf(balanceDelta),
+			FIELD_REPORT_CATEGORY, reportCategory.name(),
+			FIELD_EPISODE_KEY, episodeKey != null ? episodeKey : "",
+			FIELD_DESCRIPTION, description != null ? description : ""));
+		redisTemplate.expire(answerKey, TTL_SECONDS, TimeUnit.SECONDS);
+	}
+
 	public boolean hasAnswer(String answerKey) {
 		return Boolean.TRUE.equals(redisTemplate.hasKey(answerKey));
 	}
