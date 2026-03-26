@@ -12,5 +12,5 @@ interface StoryChoiceOptionJpaRepository extends JpaRepository<StoryChoiceOption
 
 	Optional<StoryChoiceOption> findByIdAndEpisodeId(UUID id, UUID episodeId);
 
-	List<StoryChoiceOption> findByEpisodeId(UUID episodeId);
+	List<StoryChoiceOption> findByEpisodeIdOrderByOptionLabel(UUID episodeId);
 }
