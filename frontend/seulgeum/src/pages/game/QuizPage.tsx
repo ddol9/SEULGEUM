@@ -127,16 +127,16 @@ export const QuizPage = () => {
 
   return (
     <GameLayout>
-      <div className="absolute inset-0 flex flex-col pt-12 overflow-hidden">
+      <div className="absolute inset-0 flex flex-col overflow-y-scroll">
         {/* 퀴즈 헤더 */}
-        <div className="shrink-0 px-6 pt-7 pb-5">
+        <div className="shrink-0 px-6 pt-4 pb-3">
           <p className="text-seulgeum-blue/80 text-sm font-semibold uppercase tracking-widest">월간 퀴즈</p>
           <h2 className="text-seulgeum-blue text-xl font-black mt-0.5">{month}월 금융 상식 확인</h2>
           <p className="text-gray-500 text-base mt-0.5">지금까지 배운 내용을 확인해보세요!</p>
           <p className="text-xs text-amber-600 font-semibold mt-1.5">💡 첫 시도에 맞히면 문제당 +5만원 보너스!</p>
         </div>
 
-        <div className="flex-1 overflow-hidden px-6 pb-3">
+        <div className="px-6 pb-3">
           {currentQuestion ? (
             <QuizCard
               key={questionIndex}

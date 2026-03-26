@@ -6,22 +6,31 @@
  *   public/assets/
  *     backgrounds/
  *       {key}/              ← backgroundKey
- *         {subKey}.png      ← backgroundSubKey (없으면 default.png)
+ *         {subKey}.png|jpg  ← backgroundSubKey (없으면 default.png)
  *     characters/
  *       {key}/              ← characterKey
  *         {emotion}.png     ← emotion (없으면 default.png)
- *
- * 예시:
- *   getBgUrl('room', 'before_drop_coffee') → '/assets/backgrounds/room/before_drop_coffee.png'
- *   getBgUrl('home_morning')               → '/assets/backgrounds/home_morning/default.png'
- *   getCharUrl('mom', 'happy')             → '/assets/characters/mom/happy.png'
- *   getCharUrl('me_default', 'neutral')    → '/assets/characters/me_default/neutral.png'
- *   getCharUrl(null)                       → '' (캐릭터 없음)
  */
+
+/** .jpg로 저장된 배경 파일 목록 (key/subKey 형태) */
+const JPG_BG_SET = new Set<string>([
+  'concert/concert_poster',
+  'concert/concert_hall',
+  'department_store/default',
+  'department_store/clothing_closeup',
+  'department_store/shoes_closeup',
+  'department_store/bag_closeup',
+  'department_store/jewelry_closeup',
+  'room/wedding_invitation_closeup',
+  'wedding/default',
+  'living_room/carnation',
+]);
 
 export function getBgUrl(key: string, subKey?: string | null): string {
   const sub = subKey ?? 'default';
-  return `/assets/backgrounds/${key}/${sub}.png`;
+  const id = `${key}/${sub}`;
+  const ext = JPG_BG_SET.has(id) ? 'jpg' : 'png';
+  return `/assets/backgrounds/${id}.${ext}`;
 }
 
 export function getCharUrl(key: string | null | undefined, emotion?: string | null): string {

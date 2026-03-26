@@ -46,8 +46,8 @@ export const GameLayout = ({
   return (
     /* 전체 화면: 밝은 배경 */
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-      {/* 게임 뷰포트: 16:9 비율 고정 */}
-      <div className="relative w-full max-w-5xl" style={{ aspectRatio: '16/9' }}>
+      {/* 게임 뷰포트: 가로 최대 유지, 세로는 화면 꽉 채움 */}
+      <div className="relative w-full max-w-5xl" style={{ height: 'calc(100vh - 2rem)' }}>
         <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-2xl bg-sky-50 flex flex-col">
 
           {/* ─── 상단 헤더 (배경 밖, 독립 영역) ─── */}
