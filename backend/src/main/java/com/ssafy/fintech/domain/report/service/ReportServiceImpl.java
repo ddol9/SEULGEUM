@@ -136,16 +136,16 @@ public class ReportServiceImpl implements ReportService {
 	}
 
 	@Override
-	public Optional<ReportDetailResponse> getReport(UUID memberId, UUID sessionId) {
-		GameSession session = gameSessionRepository.findById(sessionId)
+	public Optional<ReportDetailResponse> getReport(UUID memberId, UUID reportId) {
+		DiagnosisReport report = diagnosisReportRepository.findById(reportId)
+			.orElseThrow(() -> new BusinessException(REPORT_NOT_FOUND));
+
+		GameSession session = gameSessionRepository.findById(report.getSessionId())
 			.orElseThrow(() -> new BusinessException(SESSION_NOT_FOUND));
 
 		if (!session.getMemberId().equals(memberId)) {
 			throw new BusinessException(SESSION_ACCESS_DENIED);
 		}
-
-		DiagnosisReport report = diagnosisReportRepository.findBySessionId(sessionId)
-			.orElseThrow(() -> new BusinessException(REPORT_NOT_FOUND));
 
 		if (report.isFailed()) {
 			throw new BusinessException(REPORT_GENERATION_FAILED);

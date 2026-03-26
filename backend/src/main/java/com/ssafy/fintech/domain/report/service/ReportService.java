@@ -16,5 +16,5 @@ public interface ReportService {
 
 	ReportDashboardResponse getReportDashboard(UUID memberId);
 
-	Optional<ReportDetailResponse> getReport(UUID memberId, UUID sessionId);
+	Optional<ReportDetailResponse> getReport(UUID memberId, UUID reportId);
 }

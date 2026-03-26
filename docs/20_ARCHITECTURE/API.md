@@ -934,9 +934,6 @@ GET /api/v1/reports
         "impulseCount": 2,
         "fraudCount": 0,
         "financialBehaviorCount": 4,
-        "feedback": {
-          "FinAll": "전반적으로 안정적인 금융 생활을 영위하고 있습니다."
-        },
         "createdAt": "2025-06-30T18:00:00"
       }
     ]
@@ -948,19 +945,22 @@ GET /api/v1/reports
 
 | 필드 | 설명 |
 | --- | --- |
+| `reports` | 보고서 목록. 생성일 내림차순 정렬 |
+| `reports[].reportId` | 보고서 고유 ID. 상세 조회 API 호출 시 사용 |
+| `reports[].sessionId` | 해당 보고서가 속한 게임 세션 ID |
 | `endingGrade` | 백엔드가 별도 계산하여 저장한 최종 등급. `S`, `A`, `B`, `F` 중 하나 |
 | `finalBalance` | 게임 종료 시 최종 잔액 |
 | `impulseCount` | 백엔드가 집계하여 저장한 충동소비 선택 횟수 |
 | `fraudCount` | 백엔드가 집계하여 저장한 사기 피해 선택 횟수 |
 | `financialBehaviorCount` | 백엔드가 집계하여 저장한 올바른 금융 행동 횟수 |
-| `feedback.FinAll` | AI가 생성한 종합 피드백 요약 |
+| `createdAt` | 보고서 생성 일시 (ISO 8601) |
 
 ---
 
 ### 6-3. 보고서 상세 조회
 
 ```
-GET /api/reports/{reportId}
+GET /api/v1/reports/{reportId}
 ```
 
 **응답 예시**
@@ -978,16 +978,22 @@ GET /api/reports/{reportId}
     "fraudCount": 0,
     "financialBehaviorCount": 4,
     "feedback": {
-      "FinKnow": "퀴즈 10문제 중 7문제를 맞혔습니다.",
-      "FinAct": "고정지출을 꼬박꼬박 납부하는 안정적인 금융 습관을 보여줬습니다.",
-      "FinImpulse": "충동구매 상황에서 2회 즉각 소비를 선택했습니다.",
-      "FinCheat": "스미싱 문자 상황에서 올바르게 대응했습니다.",
-      "FinAll": "전반적으로 안정적인 금융 생활을 영위하고 있습니다."
+      "finKnow": "퀴즈 10문제 중 7문제를 맞혔습니다.",
+      "finAct": "고정지출을 꼬박꼬박 납부하는 안정적인 금융 습관을 보여줬습니다.",
+      "finImpulse": "충동구매 상황에서 2회 즉각 소비를 선택했습니다.",
+      "finCheat": "스미싱 문자 상황에서 올바르게 대응했습니다.",
+      "finAll": "전반적으로 안정적인 금융 생활을 영위하고 있습니다."
     },
     "createdAt": "2025-06-30T18:00:00"
   }
 }
 ```
+
+**Path Variable**
+
+| 이름 | 유형 | 설명 |
+| --- | --- | --- |
+| `reportId` | String (UUID) | 보고서 고유 ID |
 
 **응답 필드 설명**
 
@@ -997,18 +1003,20 @@ GET /api/reports/{reportId}
 | `impulseCount` | 백엔드가 집계하여 저장한 충동소비 선택 횟수 |
 | `fraudCount` | 백엔드가 집계하여 저장한 사기 피해 선택 횟수 |
 | `financialBehaviorCount` | 백엔드가 집계하여 저장한 올바른 금융 행동 횟수 |
-| `feedback.FinKnow` | 금융 지식 퀴즈 결과 기반 피드백 |
-| `feedback.FinAct` | 금융 행동 전반에 대한 피드백 |
-| `feedback.FinImpulse` | 충동소비 성향 관련 피드백 |
-| `feedback.FinCheat` | 금융사기 대응 관련 피드백 |
-| `feedback.FinAll` | AI가 생성한 종합 피드백 |
+| `feedback.finKnow` | 금융 지식 퀴즈 결과 기반 피드백 |
+| `feedback.finAct` | 금융 행동 전반에 대한 피드백 |
+| `feedback.finImpulse` | 충동소비 성향 관련 피드백 |
+| `feedback.finCheat` | 금융사기 대응 관련 피드백 |
+| `feedback.finAll` | AI가 생성한 종합 피드백 |
 
 **에러**
 
 | HTTP 상태 | 코드 | 설명 |
 | --- | --- | --- |
-| 403 | `FORBIDDEN` | 본인 보고서가 아님 |
+| 403 | `SESSION_ACCESS_DENIED` | 본인 세션이 아님 |
+| 404 | `SESSION_NOT_FOUND` | 세션을 찾을 수 없음 |
 | 404 | `REPORT_NOT_FOUND` | 보고서를 찾을 수 없음 |
+| 500 | `REPORT_GENERATION_FAILED` | AI 분석 중 오류 발생 |
 
 ---
 

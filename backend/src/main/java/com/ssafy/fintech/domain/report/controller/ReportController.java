@@ -41,13 +41,13 @@ public class ReportController implements ReportControllerDocs {
 	}
 
 	@Override
-	@GetMapping("/sessions/{sessionId}/reports")
+	@GetMapping("/reports/{reportId}")
 	public ResponseEntity<?> getReport(
 		@Login
 		UUID memberId,
 		@PathVariable
-		UUID sessionId) {
-		return reportService.getReport(memberId, sessionId)
+		UUID reportId) {
+		return reportService.getReport(memberId, reportId)
 			.<ResponseEntity<?>>map(report -> Response.ok("보고서 조회 성공", report))
 			.orElseGet(() -> Response.accepted("보고서 생성 중입니다.", Map.of()));
 	}

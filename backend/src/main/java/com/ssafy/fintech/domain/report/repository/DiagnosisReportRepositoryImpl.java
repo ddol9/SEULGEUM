@@ -23,6 +23,11 @@ public class DiagnosisReportRepositoryImpl implements DiagnosisReportRepository 
 	}
 
 	@Override
+	public Optional<DiagnosisReport> findById(UUID reportId) {
+		return jpaRepository.findById(reportId);
+	}
+
+	@Override
 	public Optional<DiagnosisReport> findBySessionId(UUID sessionId) {
 		return jpaRepository.findBySessionId(sessionId);
 	}

@@ -25,9 +25,9 @@ public interface ReportControllerDocs {
 	ResponseEntity<Response<ReportDashboardResponse>> getReportDashboard(@Parameter(hidden = true) @Login
 	UUID memberId);
 
-	@Operation(summary = "보고서 상세 조회", description = "특정 세션의 보고서를 조회합니다. 생성 중이면 202를 반환합니다.")
+	@Operation(summary = "보고서 상세 조회", description = "특정 보고서를 조회합니다. 생성 중이면 202를 반환합니다.")
 	ResponseEntity<?> getReport(@Parameter(hidden = true) @Login
-	UUID memberId, UUID sessionId);
+	UUID memberId, UUID reportId);
 
 	@Operation(summary = "보고서 생성 요청", description = "완료된 세션의 AI 진단 보고서 생성을 요청합니다. 비동기로 처리되며 202를 반환합니다.")
 	ResponseEntity<Response<ReportAcceptedResponse>> requestReport(@Parameter(hidden = true) @Login
