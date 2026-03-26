@@ -193,8 +193,8 @@ INSERT INTO dialogues (id, episode_asset_id, order_index, speaker, talk, charact
 
 INSERT INTO story_choice_options (id, episode_id, option_label, display_cost, description, balance_delta, report_category, created_at, updated_at)
 VALUES
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m3w, 'A', '피해 발생', '확인만 해 보면 되지 않을까?', -150000, 'FRAUD', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m3w, 'B', '0원', '이상한 문자 같아. 그냥 삭제하자.', 0, 'FINANCIAL', NOW(), NOW());
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m3w, 'A', '링크 클릭', '확인만 해 보면 되지 않을까?', -150000, 'FRAUD', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @ep_1m3w, 'B', '문자 삭제', '이상한 문자 같아. 그냥 삭제하자.', 0, 'FINANCIAL', NOW(), NOW());
 
 SET @cho_1m3w_a = (SELECT id FROM story_choice_options WHERE episode_id = @ep_1m3w AND option_label = 'A');
 SET @cho_1m3w_b = (SELECT id FROM story_choice_options WHERE episode_id = @ep_1m3w AND option_label = 'B');
@@ -925,3 +925,366 @@ INSERT INTO episode_fixed_events (id, episode_id, entry_type, title, description
 (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m1w, 'INCOME',        '월급',       '여섯 번째 월급',        1800000,  1, NOW(), NOW()),
 (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m3w, 'FIXED_EXPENSE', '월세',       '이번 달 월세',          -500000,  1, NOW(), NOW()),
 (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m3w, 'ADJUSTMENT',    '노트북 구매','목표 달성! 노트북 구매', -800000,  2, NOW(), NOW());
+
+-- ============================================================
+-- 7. 퀴즈 에피소드 episodes (6개 — 2월~6월 퀴즈, episode_week=0)
+--    게임 구조: 매월 0주차 = 전달 학습 복습 퀴즈
+-- ============================================================
+INSERT INTO episodes (id, episode_key, episode_month, episode_week, title, episode_type, created_at, updated_at) VALUES
+-- 2월 퀴즈 (1월 학습 복습: 돈의 기본 개념)
+(RANDOM_UUID(), 'episode-2m-0w-quiz', 2, 0, '돈이 무엇인지 알아요?',     'QUIZ', NOW(), NOW()),
+-- 3월 퀴즈 (2월 학습 복습: 예산/계획)
+(RANDOM_UUID(), 'episode-3m-0w-quiz', 3, 0, '돈 계획을 세울 수 있어요?', 'QUIZ', NOW(), NOW()),
+-- 4월 퀴즈 (3월 학습 복습: 소비 판단)
+(RANDOM_UUID(), 'episode-4m-0w-quiz', 4, 0, '필요한 것을 고를 수 있어요?','QUIZ', NOW(), NOW()),
+-- 5월 퀴즈 (4월 학습 복습: 금융 사기 기초)
+(RANDOM_UUID(), 'episode-5m-0w-quiz', 5, 0, '내 정보를 지킬 수 있어요?', 'QUIZ', NOW(), NOW()),
+-- 6월 퀴즈 (5월 학습 복습: 메신저/보이스피싱)
+(RANDOM_UUID(), 'episode-6m-0w-quiz', 6, 0, '사기 문자를 알아챌 수 있어요?','QUIZ', NOW(), NOW());
+
+
+-- ============================================================
+-- 8. quiz_questions (5개월 × 4문항 = 20개)
+--    episode_id : episodes.episode_key 서브쿼리
+-- ============================================================
+INSERT INTO quiz_questions (id, episode_id, question_number, question_text, explanation, created_at, updated_at) VALUES
+-- [2월 퀴즈] 1월 학습 복습
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-2m-0w-quiz'), 1, '돈은 무엇에 사용하나요?',       '돈은 물건을 사기 위해 사용해요. 음식, 옷, 필요한 물건을 살 수 있어요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-2m-0w-quiz'), 2, '왜 돈이 필요할까요?',           '우리는 필요한 물건을 사기 위해 돈이 필요해요. 돈이 있어야 생활이 편해져요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-2m-0w-quiz'), 3, '옛날에는 돈 대신 무엇을 했나요?', '옛날에는 돈이 없어서 물건과 물건을 바꿨어요. 이것을 "물물교환"이라고 해요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-2m-0w-quiz'), 4, '돈이 있으면 좋은 점은 무엇인가요?', '돈이 있으면 원하는 물건을 쉽게 살 수 있어요. 그래서 생활이 더 편해져요.', NOW(), NOW()),
+-- [3월 퀴즈] 2월 학습 복습
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-3m-0w-quiz'), 1, '돈을 사용할 때 어떻게 해야 할까요?', '내가 가진 돈 안에서 써야 해요. 돈보다 많이 쓰면 문제가 생겨요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-3m-0w-quiz'), 2, '돈이 부족할 때는 어떻게 해야 할까요?', '돈이 부족하면 하나만 골라야 해요. 꼭 필요한 것을 먼저 선택해요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-3m-0w-quiz'), 3, '돈이 없으면 어떤 일이 생길까요?',  '돈이 없으면 물건을 살 수 없어요. 그래서 불편해질 수 있어요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-3m-0w-quiz'), 4, '돈을 쓰기 전에 해야 할 일은?',    '먼저 계획을 세우고 돈을 써야 해요. 생각하고 쓰면 돈을 아낄 수 있어요.', NOW(), NOW()),
+-- [4월 퀴즈] 3월 학습 복습
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-4m-0w-quiz'), 1, '물건을 살 때 먼저 해야 할 것은?',  '꼭 필요한 것을 먼저 사야 해요. 그래야 돈을 아낄 수 있어요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-4m-0w-quiz'), 2, '충동구매를 하면 어떻게 될까요?',   '생각 없이 사면 나중에 후회해요. 돈도 금방 없어질 수 있어요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-4m-0w-quiz'), 3, '돈을 쓰기 전에 해야 할 일은?',    '먼저 계획을 세우고 돈을 써야 해요. 계획하면 돈을 잘 쓸 수 있어요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-4m-0w-quiz'), 4, '가계부를 쓰는 이유는 무엇인가요?', '가계부를 쓰면 어디에 돈을 썼는지 알 수 있어요. 다음에 더 잘 쓸 수 있어요.', NOW(), NOW()),
+-- [5월 퀴즈] 4월 학습 복습
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-5m-0w-quiz'), 1, '다음 중 절대 알려주면 안 되는 것은?',         '카드번호는 매우 중요한 정보예요. 알려주면 다른 사람이 돈을 쓸 수 있어요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-5m-0w-quiz'), 2, '모르는 사람이 메시지로 돈을 보내달라고 하면 어떻게 해야 할까요?', '모르는 사람의 메시지는 사기일 수 있어요. 돈은 절대 바로 보내면 안 돼요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-5m-0w-quiz'), 3, '전화로 "돈 보내세요"라고 하면 어떻게 해야 할까요?', '돈을 요구하는 전화는 사기일 수 있어요. 전화를 끊고 다시 확인해야 안전해요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-5m-0w-quiz'), 4, '이상한 상황이 생기면 어떻게 해야 할까요?',     '혼자 판단하면 실수할 수 있어요. 꼭 믿을 수 있는 어른에게 물어보세요.', NOW(), NOW()),
+-- [6월 퀴즈] 5월 학습 복습
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-6m-0w-quiz'), 1, '카톡으로 "나야, 돈 보내줘"라고 하면 어떻게 해야 할까요?', '카톡 메시지는 다른 사람이 보낸 것일 수도 있어요. 꼭 전화해서 진짜인지 확인해야 해요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-6m-0w-quiz'), 2, '모르는 문자에 있는 링크는 어떻게 해야 할까요?', '모르는 링크는 위험할 수 있어요. 누르면 휴대폰이나 돈에 피해가 생길 수 있어요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-6m-0w-quiz'), 3, '"쉽게 돈 빌려드립니다"라는 말은 어떻게 해야 할까요?', '쉽게 돈을 빌려준다는 말은 사기일 수 있어요. 바로 믿지 말고 꼭 확인해야 해요.', NOW(), NOW()),
+(RANDOM_UUID(), (SELECT id FROM episodes WHERE episode_key='episode-6m-0w-quiz'), 4, '이상한 상황이 생기면 어떻게 해야 할까요?',     '이상한 상황은 혼자 해결하면 위험할 수 있어요. 믿을 수 있는 어른에게 바로 말해야 해요.', NOW(), NOW());
+
+
+-- ============================================================
+-- 9. quiz_choices (20문항 × 4보기 = 80개)
+--    question_id : quiz_questions 서브쿼리
+--                  (episode_key + question_number 조합으로 참조)
+-- ============================================================
+INSERT INTO quiz_choices (id, question_id, choice_text, is_correct, created_at, updated_at) VALUES
+-- [2월Q1] 돈은 무엇에 사용하나요?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=1), '친구와 놀 때',     FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=1), '물건을 살 때',     TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=1), '잠을 잘 때',       FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=1), '운동할 때',        FALSE, NOW(), NOW()),
+-- [2월Q2] 왜 돈이 필요할까요?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=2), '게임을 하기 위해', FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=2), '물건을 사기 위해', TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=2), '잠을 자기 위해',   FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=2), '노래를 부르기 위해', FALSE, NOW(), NOW()),
+-- [2월Q3] 옛날에는 돈 대신 무엇을 했나요?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=3), '게임을 했다',        FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=3), '물건을 버렸다',      FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=3), '물건을 서로 바꿨다', TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=3), '돈을 숨겼다',        FALSE, NOW(), NOW()),
+-- [2월Q4] 돈이 있으면 좋은 점은?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=4), '물건을 쉽게 살 수 있다', TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=4), '물건을 못 산다',       FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=4), '친구가 없어진다',      FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-2m-0w-quiz' AND qq.question_number=4), '더 불편해진다',        FALSE, NOW(), NOW()),
+-- [3월Q1] 돈을 사용할 때 어떻게 해야 할까요?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=1), '마음대로 다 쓴다',        FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=1), '돈보다 많이 쓴다',        FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=1), '정해진 돈 안에서 쓴다',   TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=1), '친구 돈을 쓴다',          FALSE, NOW(), NOW()),
+-- [3월Q2] 돈이 부족할 때는 어떻게 해야 할까요?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=2), '모두 다 산다',     FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=2), '아무것도 안 한다', FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=2), '하나만 선택한다',  TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=2), '친구에게 맡긴다',  FALSE, NOW(), NOW()),
+-- [3월Q3] 돈이 없으면 어떤 일이 생길까요?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=3), '더 많은 것을 산다', FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=3), '원하는 것을 못 산다', TRUE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=3), '돈이 늘어난다',     FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=3), '더 편해진다',       FALSE, NOW(), NOW()),
+-- [3월Q4] 돈을 쓰기 전에 해야 할 일은?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=4), '바로 쓴다',            FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=4), '아무 생각 없이 산다',  FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=4), '먼저 계획한다',        TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-3m-0w-quiz' AND qq.question_number=4), '친구 따라 산다',       FALSE, NOW(), NOW()),
+-- [4월Q1] 물건을 살 때 먼저 해야 할 것은?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=1), '사고 싶은 것을 먼저 산다',    FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=1), '친구가 사는 것을 따라 산다',  FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=1), '필요한 것을 먼저 생각한다',   TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=1), '아무거나 고른다',            FALSE, NOW(), NOW()),
+-- [4월Q2] 충동구매를 하면 어떻게 될까요?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=2), '돈이 더 많아진다', FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=2), '후회할 수 있다',   TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=2), '돈이 늘어난다',    FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=2), '더 편해진다',      FALSE, NOW(), NOW()),
+-- [4월Q3] 돈을 쓰기 전에 해야 할 일은?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=3), '바로 사용한다',      FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=3), '계획을 세운다',      TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=3), '친구에게 맡긴다',    FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=3), '아무 생각 없이 쓴다', FALSE, NOW(), NOW()),
+-- [4월Q4] 가계부를 쓰는 이유는?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=4), '돈을 숨기기 위해',        FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=4), '돈을 더 쓰기 위해',       FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=4), '내가 쓴 돈을 확인하기 위해', TRUE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-4m-0w-quiz' AND qq.question_number=4), '친구에게 보여주기 위해',  FALSE, NOW(), NOW()),
+-- [5월Q1] 절대 알려주면 안 되는 것은?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=1), '내 이름',      FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=1), '내 취미',      FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=1), '카드번호',      TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=1), '좋아하는 음식', FALSE, NOW(), NOW()),
+-- [5월Q2] 모르는 사람이 메시지로 돈을 보내달라고 하면?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=2), '바로 돈을 보낸다',       FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=2), '친구에게 자랑한다',      FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=2), '의심하고 보내지 않는다', TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=2), '아무 생각 없이 따른다',  FALSE, NOW(), NOW()),
+-- [5월Q3] 전화로 "돈 보내세요"라고 하면?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=3), '바로 돈을 보낸다',       FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=3), '전화를 끊고 확인한다',   TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=3), '화를 낸다',              FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=3), '그냥 무시하고 잔다',     FALSE, NOW(), NOW()),
+-- [5월Q4] 이상한 상황이 생기면?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=4), '혼자 결정한다',           FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=4), '그냥 믿는다',             FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=4), '가족이나 어른에게 물어본다', TRUE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-5m-0w-quiz' AND qq.question_number=4), '바로 돈을 보낸다',        FALSE, NOW(), NOW()),
+-- [6월Q1] 카톡으로 "나야, 돈 보내줘"라고 하면?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=1), '바로 돈을 보낸다',       FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=1), '친구에게 자랑한다',      FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=1), '전화로 확인한다',         TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=1), '아무 생각 없이 따른다',  FALSE, NOW(), NOW()),
+-- [6월Q2] 모르는 문자에 있는 링크는?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=2), '바로 누른다',                  FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=2), '친구에게 대신 눌러달라고 한다', FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=2), '절대 누르지 않는다',           TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=2), '여러 번 눌러본다',             FALSE, NOW(), NOW()),
+-- [6월Q3] "쉽게 돈 빌려드립니다"라는 말은?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=3), '바로 돈을 빌린다',     FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=3), '믿고 신청한다',       FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=3), '의심하고 확인한다',   TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=3), '아무 생각 없이 따른다', FALSE, NOW(), NOW()),
+-- [6월Q4] 이상한 상황이 생기면?
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=4), '혼자 해결한다',              FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=4), '그냥 믿는다',                FALSE, NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=4), '부모님이나 어른에게 말한다', TRUE,  NOW(), NOW()),
+(RANDOM_UUID(), (SELECT qq.id FROM quiz_questions qq JOIN episodes e ON qq.episode_id=e.id WHERE e.episode_key='episode-6m-0w-quiz' AND qq.question_number=4), '바로 돈을 보낸다',           FALSE, NOW(), NOW());
+
+-- ============================================================
+-- 10. 세미나 에피소드 (1월~6월, episode_week=4)
+-- ============================================================
+INSERT INTO episodes (id, episode_key, episode_month, episode_week, title, episode_type, created_at, updated_at) VALUES
+(RANDOM_UUID(), 'episode-1m-4w-seminar', 1, 4, '돈이 무엇인지 알아보기',                 'SEMINAR', NOW(), NOW()),
+(RANDOM_UUID(), 'episode-2m-4w-seminar', 2, 4, '돈을 어떻게 써야 할까?',                 'SEMINAR', NOW(), NOW()),
+(RANDOM_UUID(), 'episode-3m-4w-seminar', 3, 4, '돈을 잘 쓰는 방법',                      'SEMINAR', NOW(), NOW()),
+(RANDOM_UUID(), 'episode-4m-4w-seminar', 4, 4, '금융사기 예방',                          'SEMINAR', NOW(), NOW()),
+(RANDOM_UUID(), 'episode-5m-4w-seminar', 5, 4, '사기 상황에서 안전하게 행동하기',         'SEMINAR', NOW(), NOW()),
+(RANDOM_UUID(), 'episode-6m-4w-seminar', 6, 4, '내 정보와 돈 지키기',                    'SEMINAR', NOW(), NOW());
+
+-- ============================================================
+-- 11. seminars
+-- ============================================================
+INSERT INTO seminars (episode_id, seminar_title, summary, created_at, updated_at) VALUES
+((SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar'), '1월 학습 (돈이 무엇인지 알아보기)',             NULL, NOW(), NOW()),
+((SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar'), '2월 학습 (돈을 어떻게 써야 할까?)',             NULL, NOW(), NOW()),
+((SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar'), '3월 학습 (돈을 잘 쓰는 방법)',                  NULL, NOW(), NOW()),
+((SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar'), '4월 학습 (금융사기 예방)',                      NULL, NOW(), NOW()),
+((SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar'), '5월 학습 (사기 상황에서 안전하게 행동하기)',     NULL, NOW(), NOW()),
+((SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar'), '6월 학습 (내 정보와 돈 지키기)',                NULL, NOW(), NOW());
+
+-- ============================================================
+-- 12. seminar_sections (6개월 × 4섹션 = 24개)
+-- ============================================================
+SET @ss_1_1=UUID(), @ss_1_2=UUID(), @ss_1_3=UUID(), @ss_1_4=UUID();
+SET @ss_2_1=UUID(), @ss_2_2=UUID(), @ss_2_3=UUID(), @ss_2_4=UUID();
+SET @ss_3_1=UUID(), @ss_3_2=UUID(), @ss_3_3=UUID(), @ss_3_4=UUID();
+SET @ss_4_1=UUID(), @ss_4_2=UUID(), @ss_4_3=UUID(), @ss_4_4=UUID();
+SET @ss_5_1=UUID(), @ss_5_2=UUID(), @ss_5_3=UUID(), @ss_5_4=UUID();
+SET @ss_6_1=UUID(), @ss_6_2=UUID(), @ss_6_3=UUID(), @ss_6_4=UUID();
+
+INSERT INTO seminar_sections (id, episode_id, display_order, title, created_at, updated_at) VALUES
+-- 1월
+(UNHEX(REPLACE(@ss_1_1,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar'), 1, '돈은 무엇일까?',              NOW(), NOW()),
+(UNHEX(REPLACE(@ss_1_2,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar'), 2, '왜 돈이 필요할까?',           NOW(), NOW()),
+(UNHEX(REPLACE(@ss_1_3,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar'), 3, '돈이 없을 때는 어땠을까?',    NOW(), NOW()),
+(UNHEX(REPLACE(@ss_1_4,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-1m-4w-seminar'), 4, '돈이 있으면 좋은 점',         NOW(), NOW()),
+-- 2월
+(UNHEX(REPLACE(@ss_2_1,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar'), 1, '돈은 정해서 써야 해요',       NOW(), NOW()),
+(UNHEX(REPLACE(@ss_2_2,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar'), 2, '여러 가지 중에서 고르기',     NOW(), NOW()),
+(UNHEX(REPLACE(@ss_2_3,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar'), 3, '돈이 부족하면 생기는 일',     NOW(), NOW()),
+(UNHEX(REPLACE(@ss_2_4,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-2m-4w-seminar'), 4, '계획하고 쓰기',               NOW(), NOW()),
+-- 3월
+(UNHEX(REPLACE(@ss_3_1,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar'), 1, '사고 싶은 것 vs 필요한 것',   NOW(), NOW()),
+(UNHEX(REPLACE(@ss_3_2,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar'), 2, '충동구매 하지 않기',          NOW(), NOW()),
+(UNHEX(REPLACE(@ss_3_3,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar'), 3, '돈 쓰기 전에 계획하기',       NOW(), NOW()),
+(UNHEX(REPLACE(@ss_3_4,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-3m-4w-seminar'), 4, '가계부로 확인하기',           NOW(), NOW()),
+-- 4월
+(UNHEX(REPLACE(@ss_4_1,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar'), 1, '개인정보는 절대 주면 안 돼요', NOW(), NOW()),
+(UNHEX(REPLACE(@ss_4_2,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar'), 2, '돈을 빌려달라는 메시지 조심', NOW(), NOW()),
+(UNHEX(REPLACE(@ss_4_3,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar'), 3, '전화로 돈 요구하면 의심하기', NOW(), NOW()),
+(UNHEX(REPLACE(@ss_4_4,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-4m-4w-seminar'), 4, '이상하면 바로 확인하기',      NOW(), NOW()),
+-- 5월
+(UNHEX(REPLACE(@ss_5_1,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar'), 1, '가족·지인 사칭 메시지 조심',  NOW(), NOW()),
+(UNHEX(REPLACE(@ss_5_2,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar'), 2, '문자 링크 절대 누르지 않기',  NOW(), NOW()),
+(UNHEX(REPLACE(@ss_5_3,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar'), 3, '돈 빌릴 때는 꼭 확인하기',    NOW(), NOW()),
+(UNHEX(REPLACE(@ss_5_4,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-5m-4w-seminar'), 4, '이상하면 바로 도움 요청',     NOW(), NOW()),
+-- 6월
+(UNHEX(REPLACE(@ss_6_1,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar'), 1, '내 신분증은 절대 빌려주지 않기', NOW(), NOW()),
+(UNHEX(REPLACE(@ss_6_2,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar'), 2, '통장과 비밀번호는 비밀',         NOW(), NOW()),
+(UNHEX(REPLACE(@ss_6_3,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar'), 3, '쉽게 돈 벌 수 있다는 말은 위험', NOW(), NOW()),
+(UNHEX(REPLACE(@ss_6_4,'-','')), (SELECT id FROM episodes WHERE episode_key='episode-6m-4w-seminar'), 4, '의심되면 바로 행동하기',         NOW(), NOW());
+
+-- ============================================================
+-- 13. seminar_slide_points (섹션당 1개 = 24개)
+-- ============================================================
+SET @sp_1_1=UUID(), @sp_1_2=UUID(), @sp_1_3=UUID(), @sp_1_4=UUID();
+SET @sp_2_1=UUID(), @sp_2_2=UUID(), @sp_2_3=UUID(), @sp_2_4=UUID();
+SET @sp_3_1=UUID(), @sp_3_2=UUID(), @sp_3_3=UUID(), @sp_3_4=UUID();
+SET @sp_4_1=UUID(), @sp_4_2=UUID(), @sp_4_3=UUID(), @sp_4_4=UUID();
+SET @sp_5_1=UUID(), @sp_5_2=UUID(), @sp_5_3=UUID(), @sp_5_4=UUID();
+SET @sp_6_1=UUID(), @sp_6_2=UUID(), @sp_6_3=UUID(), @sp_6_4=UUID();
+
+INSERT INTO seminar_slide_points (id, section_id, display_order, header, description, created_at, updated_at) VALUES
+-- 1월
+(UNHEX(REPLACE(@sp_1_1,'-','')), UNHEX(REPLACE(@ss_1_1,'-','')), 1, '돈은 물건을 살 때 쓰는 것',            NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_1_2,'-','')), UNHEX(REPLACE(@ss_1_2,'-','')), 1, '필요한 물건을 사기 위해 필요해요',     NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_1_3,'-','')), UNHEX(REPLACE(@ss_1_3,'-','')), 1, '옛날에는 물건을 서로 바꿨어요',        NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_1_4,'-','')), UNHEX(REPLACE(@ss_1_4,'-','')), 1, '물건을 쉽게 살 수 있어요',             NULL, NOW(), NOW()),
+-- 2월
+(UNHEX(REPLACE(@sp_2_1,'-','')), UNHEX(REPLACE(@ss_2_1,'-','')), 1, '돈은 마음대로 다 쓰면 안 돼요',       NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_2_2,'-','')), UNHEX(REPLACE(@ss_2_2,'-','')), 1, '돈이 부족하면 하나만 선택해요',        NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_2_3,'-','')), UNHEX(REPLACE(@ss_2_3,'-','')), 1, '돈이 없으면 원하는 것을 못 사요',      NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_2_4,'-','')), UNHEX(REPLACE(@ss_2_4,'-','')), 1, '먼저 생각하고 돈을 써요',              NULL, NOW(), NOW()),
+-- 3월
+(UNHEX(REPLACE(@sp_3_1,'-','')), UNHEX(REPLACE(@ss_3_1,'-','')), 1, '꼭 필요한 것부터 사요',                NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_3_2,'-','')), UNHEX(REPLACE(@ss_3_2,'-','')), 1, '갑자기 사고 싶어도 참아요',            NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_3_3,'-','')), UNHEX(REPLACE(@ss_3_3,'-','')), 1, '먼저 계획을 세워요',                   NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_3_4,'-','')), UNHEX(REPLACE(@ss_3_4,'-','')), 1, '내가 쓴 돈을 기록해요',                NULL, NOW(), NOW()),
+-- 4월
+(UNHEX(REPLACE(@sp_4_1,'-','')), UNHEX(REPLACE(@ss_4_1,'-','')), 1, '내 정보는 나만 사용해요',              NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_4_2,'-','')), UNHEX(REPLACE(@ss_4_2,'-','')), 1, 'SNS 메시지는 믿으면 안 돼요',          NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_4_3,'-','')), UNHEX(REPLACE(@ss_4_3,'-','')), 1, '은행, 경찰은 돈을 요구하지 않아요',    NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_4_4,'-','')), UNHEX(REPLACE(@ss_4_4,'-','')), 1, '혼자 결정하지 말아요',                 NULL, NOW(), NOW()),
+-- 5월
+(UNHEX(REPLACE(@sp_5_1,'-','')), UNHEX(REPLACE(@ss_5_1,'-','')), 1, '카톡으로 돈 요구하면 의심해요',        NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_5_2,'-','')), UNHEX(REPLACE(@ss_5_2,'-','')), 1, '이상한 링크는 위험해요',               NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_5_3,'-','')), UNHEX(REPLACE(@ss_5_3,'-','')), 1, '쉽게 빌려주는 돈은 위험해요',          NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_5_4,'-','')), UNHEX(REPLACE(@ss_5_4,'-','')), 1, '혼자 해결하지 않아요',                 NULL, NOW(), NOW()),
+-- 6월
+(UNHEX(REPLACE(@sp_6_1,'-','')), UNHEX(REPLACE(@ss_6_1,'-','')), 1, '주민등록증은 매우 중요한 정보예요',    NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_6_2,'-','')), UNHEX(REPLACE(@ss_6_2,'-','')), 1, '통장은 나만 사용하는 것',              NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_6_3,'-','')), UNHEX(REPLACE(@ss_6_3,'-','')), 1, '"돈 쉽게 벌게 해줄게"는 의심하기',    NULL, NOW(), NOW()),
+(UNHEX(REPLACE(@sp_6_4,'-','')), UNHEX(REPLACE(@ss_6_4,'-','')), 1, '혼자 판단하지 않기',                   NULL, NOW(), NOW());
+
+-- ============================================================
+-- 14. seminar_slide_items (슬라이드 포인트당 3개 = 72개)
+-- ============================================================
+INSERT INTO seminar_slide_items (id, slide_point_id, display_order, content, created_at, updated_at) VALUES
+-- [1월 S1] 돈은 무엇일까?
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_1,'-','')), 1, '돈으로 물건을 살 수 있어요',              NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_1,'-','')), 2, '돈이 없으면 물건을 사기 어려워요',        NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_1,'-','')), 3, '우리는 매일 돈을 사용해요',               NOW(), NOW()),
+-- [1월 S2] 왜 돈이 필요할까?
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_2,'-','')), 1, '음식, 옷, 물건을 살 수 있어요',           NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_2,'-','')), 2, '필요한 것을 쉽게 구할 수 있어요',         NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_2,'-','')), 3, '돈이 있으면 생활이 편해져요',             NOW(), NOW()),
+-- [1월 S3] 돈이 없을 때는 어땠을까?
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_3,'-','')), 1, '물건과 물건을 바꿨어요',                  NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_3,'-','')), 2, '내가 원하는 것을 못 구할 수도 있어요',    NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_3,'-','')), 3, '그래서 불편했어요',                       NOW(), NOW()),
+-- [1월 S4] 돈이 있으면 좋은 점
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_4,'-','')), 1, '원하는 물건을 바로 살 수 있어요',         NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_4,'-','')), 2, '물건을 찾기 쉬워요',                      NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_1_4,'-','')), 3, '생활이 더 편해져요',                      NOW(), NOW()),
+-- [2월 S1] 돈은 정해서 써야 해요
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_1,'-','')), 1, '내가 가진 돈이 있어요',                   NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_1,'-','')), 2, '돈보다 많이 쓰면 안 돼요',                NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_1,'-','')), 3, '돈 안에서 써야 해요',                     NOW(), NOW()),
+-- [2월 S2] 여러 가지 중에서 고르기
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_2,'-','')), 1, '영화, 게임, 음식 중 고르기',              NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_2,'-','')), 2, '다 하고 싶어도 하나만 선택',              NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_2,'-','')), 3, '돈에 맞게 고르기',                        NOW(), NOW()),
+-- [2월 S3] 돈이 부족하면 생기는 일
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_3,'-','')), 1, '음식이나 물건을 못 살 수 있어요',         NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_3,'-','')), 2, '친구와 놀기 어려울 수 있어요',             NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_3,'-','')), 3, '불편해져요',                              NOW(), NOW()),
+-- [2월 S4] 계획하고 쓰기
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_4,'-','')), 1, '무엇을 살지 먼저 생각',                   NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_4,'-','')), 2, '필요한 것부터 사기',                      NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_2_4,'-','')), 3, '돈을 아껴 쓰기',                          NOW(), NOW()),
+-- [3월 S1] 사고 싶은 것 vs 필요한 것
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_1,'-','')), 1, '먹을 것, 생활용품 → 필요',                NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_1,'-','')), 2, '장난감, 취미 물건 → 나중에',              NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_1,'-','')), 3, '필요한 것 먼저 사기',                     NOW(), NOW()),
+-- [3월 S2] 충동구매 하지 않기
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_2,'-','')), 1, '생각 없이 사면 후회해요',                 NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_2,'-','')), 2, '돈이 금방 없어져요',                      NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_2,'-','')), 3, '한 번 더 생각하고 사요',                  NOW(), NOW()),
+-- [3월 S3] 돈 쓰기 전에 계획하기
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_3,'-','')), 1, '얼마 쓸지 정하기',                        NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_3,'-','')), 2, '음식, 교통, 물건 나누기',                 NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_3,'-','')), 3, '계획 안에서 쓰기',                        NOW(), NOW()),
+-- [3월 S4] 가계부로 확인하기
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_4,'-','')), 1, '언제, 무엇을 샀는지 쓰기',                NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_4,'-','')), 2, '남은 돈 확인하기',                        NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_3_4,'-','')), 3, '다음에 더 잘 쓰기',                       NOW(), NOW()),
+-- [4월 S1] 개인정보는 절대 주면 안 돼요
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_1,'-','')), 1, '주민등록번호, 카드번호는 비밀',            NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_1,'-','')), 2, '친구라도 알려주면 안 돼요',                NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_1,'-','')), 3, '다른 사람이 쓰면 돈이 사라질 수 있어요',  NOW(), NOW()),
+-- [4월 S2] 돈을 빌려달라는 메시지 조심
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_2,'-','')), 1, '모르는 사람이 돈을 요구함',                NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_2,'-','')), 2, '급하게 돈 보내라고 함',                    NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_2,'-','')), 3, '대부분 사기일 수 있어요',                  NOW(), NOW()),
+-- [4월 S3] 전화로 돈 요구하면 의심하기
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_3,'-','')), 1, '"돈 보내세요" → 사기 가능성',              NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_3,'-','')), 2, '"계좌 확인해요" → 의심하기',               NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_3,'-','')), 3, '전화를 끊고 확인하기',                     NOW(), NOW()),
+-- [4월 S4] 이상하면 바로 확인하기
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_4,'-','')), 1, '가족, 선생님에게 물어보기',                NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_4,'-','')), 2, '은행이나 경찰에 확인하기',                 NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_4_4,'-','')), 3, '바로 행동하지 않기',                       NOW(), NOW()),
+-- [5월 S1] 가족·지인 사칭 메시지 조심
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_1,'-','')), 1, '"나야, 돈 보내줘" → 바로 믿지 않기',       NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_1,'-','')), 2, '진짜인지 전화로 확인하기',                 NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_1,'-','')), 3, '급하게 보내라고 하면 더 의심하기',         NOW(), NOW()),
+-- [5월 S2] 문자 링크 절대 누르지 않기
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_2,'-','')), 1, '택배, 이벤트 문자 조심',                   NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_2,'-','')), 2, '링크 누르면 돈이 빠질 수 있어요',          NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_2,'-','')), 3, '모르면 절대 클릭하지 않기',                NOW(), NOW()),
+-- [5월 S3] 돈 빌릴 때는 꼭 확인하기
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_3,'-','')), 1, '"바로 돈 빌려줌" → 의심하기',              NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_3,'-','')), 2, '이자가 매우 높을 수 있음',                 NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_3,'-','')), 3, '나중에 더 많은 돈을 갚아야 함',            NOW(), NOW()),
+-- [5월 S4] 이상하면 바로 도움 요청
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_4,'-','')), 1, '부모님, 선생님에게 말하기',                NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_4,'-','')), 2, '경찰(112), 금융기관에 문의',               NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_5_4,'-','')), 3, '빠르게 행동하면 피해 줄일 수 있음',        NOW(), NOW()),
+-- [6월 S1] 내 신분증은 절대 빌려주지 않기
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_1,'-','')), 1, '다른 사람이 카드 만들 수 있음',            NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_1,'-','')), 2, '내 이름으로 돈을 쓸 수 있음',              NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_1,'-','')), 3, '범죄에 사용될 수 있음',                    NOW(), NOW()),
+-- [6월 S2] 통장과 비밀번호는 비밀
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_2,'-','')), 1, '통장 빌려주면 범죄에 사용됨',              NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_2,'-','')), 2, '비밀번호 알려주면 돈을 가져갈 수 있음',    NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_2,'-','')), 3, '절대 다른 사람에게 주지 않기',             NOW(), NOW()),
+-- [6월 S3] 쉽게 돈 벌 수 있다는 말은 위험
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_3,'-','')), 1, '통장 빌려주면 돈 준다고 함',               NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_3,'-','')), 2, '대부분 사기일 가능성 높음',                NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_3,'-','')), 3, '나도 피해자가 될 수 있음',                 NOW(), NOW()),
+-- [6월 S4] 의심되면 바로 행동하기
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_4,'-','')), 1, '가족, 어른에게 말하기',                    NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_4,'-','')), 2, '경찰(112), 금융기관 연락',                 NOW(), NOW()),
+(RANDOM_UUID(), UNHEX(REPLACE(@sp_6_4,'-','')), 3, '전화를 끊고 확인하기',                     NOW(), NOW());
