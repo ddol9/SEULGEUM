@@ -149,8 +149,6 @@ export async function submitQuizAnswer(
  */
 export async function savePoint(
   sessionId: string,
-  month: number,
-  week: number,
 ): Promise<ApiSavePointResponse> {
   return apiFetch<ApiSavePointResponse>(`/sessions/${sessionId}/save-point`, {
     method: 'POST',
