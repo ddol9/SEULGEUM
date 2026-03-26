@@ -64,10 +64,24 @@ export const EpisodePage = () => {
 
     const isLastPrologueScene = prologueSceneIndex >= prologueScenes.length - 1;
 
+    const prologueBgUrl = getBgUrl(currentPrologueScene.backgroundKey, currentPrologueScene.backgroundSubKey);
+    const prologueCharUrl = getCharUrl(currentChar.key, currentChar.emotion);
+
+    // 에셋 디버그 로그
+    console.log('[EpisodePage] PROLOGUE scene', prologueSceneIndex, {
+      backgroundKey: currentPrologueScene.backgroundKey,
+      backgroundSubKey: currentPrologueScene.backgroundSubKey,
+      resolvedBgUrl: prologueBgUrl,
+      characterKey: currentChar.key,
+      emotion: currentChar.emotion,
+      resolvedCharUrl: prologueCharUrl,
+      scene: currentPrologueScene,
+    });
+
     return (
       <GameLayout asset={{
-        background: getBgUrl(currentPrologueScene.backgroundKey, currentPrologueScene.backgroundSubKey),
-        character: getCharUrl(currentChar.key, currentChar.emotion),
+        background: prologueBgUrl,
+        character: prologueCharUrl,
       }}>
         <div className="absolute bottom-0 left-0 right-0">
           <DialogueViewer
@@ -125,11 +139,25 @@ export const EpisodePage = () => {
   };
 
   const backgroundKey = currentScene?.backgroundKey;
+  const backgroundSubKey = currentScene?.backgroundSubKey;
+  const bgUrl = backgroundKey ? getBgUrl(backgroundKey, backgroundSubKey) : '';
+  const charUrl = getCharUrl(currentChar.key, currentChar.emotion);
+
+  // 에셋 디버그 로그
+  console.log('[EpisodePage] STORY scene', sceneIndex, {
+    backgroundKey,
+    backgroundSubKey,
+    resolvedBgUrl: bgUrl,
+    characterKey: currentChar.key,
+    emotion: currentChar.emotion,
+    resolvedCharUrl: charUrl,
+    scene: currentScene,
+  });
 
   return (
     <GameLayout asset={{
-      background: backgroundKey ? getBgUrl(backgroundKey) : '',
-      character: getCharUrl(currentChar.key, currentChar.emotion),
+      background: bgUrl,
+      character: charUrl,
     }}>
       {/* ?????*/}
       {subPhase === 'episode' && currentScene && (

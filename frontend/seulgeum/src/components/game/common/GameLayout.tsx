@@ -54,7 +54,7 @@ export const GameLayout = ({
                 src={asset.background}
                 alt="배경"
                 className="w-full h-full object-cover"
-                onError={() => setBgError(true)}
+                onError={() => { console.warn('[GameLayout] 배경 로드 실패:', asset.background); setBgError(true); }}
               />
             ) : (
               <div className="w-full h-full bg-linear-to-br from-sky-100 via-blue-50 to-indigo-100" />
@@ -68,7 +68,7 @@ export const GameLayout = ({
               src={asset.character}
               alt="캐릭터"
               className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[78%] object-contain object-bottom z-10"
-              onError={() => setCharError(true)}
+              onError={() => { console.warn('[GameLayout] 캐릭터 로드 실패:', asset.character); setCharError(true); }}
             />
           )}
 
