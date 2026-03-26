@@ -70,6 +70,27 @@ services:
     networks:
       - app-network
 
+  # AI Worker
+  ai:
+    build:
+      context: ../ai
+      dockerfile: Dockerfile
+    container_name: ai
+    restart: always
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_MODEL: ${OPENAI_MODEL}
+      OPENAI_TIMEOUT_SECONDS: ${OPENAI_TIMEOUT_SECONDS}
+      REDIS_URL: redis://redis:6379/0
+      INPUT_QUEUE: ${INPUT_QUEUE}
+      OUTPUT_QUEUE: ${OUTPUT_QUEUE}
+      DLQ_QUEUE: ${DLQ_QUEUE}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY}
+      LOG_LEVEL: ${LOG_LEVEL}
+    depends_on:
+      - redis
+    networks:
+      - app-network
 networks:
   app-network:
 
