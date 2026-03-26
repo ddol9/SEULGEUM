@@ -93,6 +93,9 @@ interface GameActions {
   loadEpisode: (month: number, week: number) => Promise<void>;
 
   // ?? ?ㅽ넗由???
+  // 에피소드 타이틀 → 본편 진입
+  startEpisode: () => void;
+
   advanceToChoice: () => void;
   submitChoice: (choiceId: string) => Promise<void>;
   completeChoiceResult: () => Promise<void>;
@@ -262,7 +265,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
       if (resp.type === 'PROLOGUE') {
         set({ prologueScenes: resp.result.scenes, subPhase: 'prologue', isLoading: false });
       } else if (resp.type === 'STORY') {
-        set({ currentEpisode: resp.result, subPhase: 'episode', isLoading: false });
+        set({ currentEpisode: resp.result, subPhase: 'episode-title', isLoading: false });
       } else if (resp.type === 'QUIZ') {
         set({ currentQuiz: resp.result, subPhase: 'quiz', isLoading: false });
       } else {
@@ -273,6 +276,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     }
   },
 
+  startEpisode: () => set({ subPhase: 'episode' }),
   advanceToChoice: () => set({ subPhase: 'choice' }),
 
   submitChoice: async (choiceId: string) => {

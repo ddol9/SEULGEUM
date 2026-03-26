@@ -64,6 +64,7 @@ export const QuizCard = ({
               choice={choice}
               isSelected={selectedChoiceId === choice.choiceId}
               isAnswered={feedback !== null}
+              isCorrect={feedback?.isCorrect}
               onClick={handleSelect}
             />
           ))}
@@ -148,15 +149,16 @@ interface QuizOptionProps {
   choice: ApiQuizChoice;
   isSelected: boolean;
   isAnswered: boolean;
+  isCorrect?: boolean;
   onClick: (choice: ApiQuizChoice) => void;
 }
 
-const QuizOption = ({ choice, isSelected, isAnswered, onClick }: QuizOptionProps) => {
+const QuizOption = ({ choice, isSelected, isAnswered, isCorrect, onClick }: QuizOptionProps) => {
   let style = 'bg-white border border-gray-200 text-gray-800 hover:bg-blue-50 hover:border-blue-300';
   let icon = null;
 
   if (isAnswered && isSelected) {
-    if (choice.isAnswer) {
+    if (isCorrect) {
       style = 'bg-green-50 border-green-400 text-green-800';
       icon = <CheckCircle2 size={16} className="text-green-500 shrink-0" />;
     } else {

@@ -2,11 +2,13 @@
  * EpisodePage.tsx
  * prologue / 1~3二쇱감 STORY ?먰뵾?뚮뱶 (???⑥쐞 ???+ ?좏깮吏 + 寃곌낵 ??? 泥섎━.
  */
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useGameStore } from '@/stores/useGameStore';
 import { GameLayout } from '@/components/game/common/GameLayout';
 import { DialogueViewer } from '@/components/game/common/DialogueViewer';
 import { ChoiceModal } from '@/components/game/modal/ChoiceModal';
+import type { ApiDialogue } from '@/types/game';
+import { getBgUrl, getCharUrl } from '@/utils/assetResolver';
 
 export const EpisodePage = () => {
   const {
@@ -29,6 +31,12 @@ export const EpisodePage = () => {
   const [prologueSceneIndex, setPrologueSceneIndex] = useState(0);
   // STORY 에피소드에서 현재 씬 인덱스
   const [sceneIndex, setSceneIndex] = useState(0);
+  // 현재 대사의 캐릭터 (대사 단위로 업데이트)
+  const [currentChar, setCurrentChar] = useState<{ key: string | null; emotion: string | null }>({ key: null, emotion: null });
+
+  const handleDialogueChange = useCallback((dialogue: ApiDialogue) => {
+    setCurrentChar({ key: dialogue.characterKey, emotion: dialogue.emotion });
+  }, []);
 
   // episode ?먮뒗 choice-result ?섏씠利덇? 諛붾뚮㈃ ???몃뜳??珥덇린??
   // (key prop ?쇰줈 EpisodePage 瑜??щ쭏?댄듃?섎뒗 寃껊낫??肄쒕갚 諛⑹떇???덉쟾)
@@ -57,12 +65,16 @@ export const EpisodePage = () => {
     const isLastPrologueScene = prologueSceneIndex >= prologueScenes.length - 1;
 
     return (
-      <GameLayout asset={currentPrologueScene.backgroundKey ? { background: currentPrologueScene.backgroundKey } : undefined}>
+      <GameLayout asset={{
+        background: getBgUrl(currentPrologueScene.backgroundKey, currentPrologueScene.backgroundSubKey),
+        character: getCharUrl(currentChar.key, currentChar.emotion),
+      }}>
         <div className="absolute bottom-0 left-0 right-0">
           <DialogueViewer
             key={`prologue-scene-${prologueSceneIndex}`}
             dialogues={currentPrologueScene.dialogues}
             onComplete={handlePrologueSceneComplete}
+            onDialogueChange={handleDialogueChange}
             completeLabel={isLastPrologueScene ? '게임 시작!' : '다음'}
             completeVariant={isLastPrologueScene ? 'complete' : 'default'}
           />
@@ -75,11 +87,12 @@ export const EpisodePage = () => {
   if (subPhase === 'choice-result') {
     if (!choiceResult) return null;
     return (
-      <GameLayout>
+      <GameLayout asset={{ character: getCharUrl(currentChar.key, currentChar.emotion) }}>
         <div className="absolute bottom-0 left-0 right-0">
           <DialogueViewer
             dialogues={choiceResult.resultDialogues}
             onComplete={completeChoiceResult}
+            onDialogueChange={handleDialogueChange}
             completeLabel="주차 완료!"
             completeVariant="complete"
           />
@@ -114,7 +127,10 @@ export const EpisodePage = () => {
   const backgroundKey = currentScene?.backgroundKey;
 
   return (
-    <GameLayout asset={backgroundKey ? { background: backgroundKey } : undefined}>
+    <GameLayout asset={{
+      background: backgroundKey ? getBgUrl(backgroundKey) : '',
+      character: getCharUrl(currentChar.key, currentChar.emotion),
+    }}>
       {/* ?????*/}
       {subPhase === 'episode' && currentScene && (
         <div className="absolute bottom-0 left-0 right-0">
@@ -122,6 +138,7 @@ export const EpisodePage = () => {
             key={`scene-${sceneIndex}`}
             dialogues={currentScene.dialogues}
             onComplete={handleSceneComplete}
+            onDialogueChange={handleDialogueChange}
             completeLabel={sceneIndex < scenes.length - 1 ? '다음' : '선택하기'}
             completeVariant={sceneIndex < scenes.length - 1 ? 'default' : 'choice'}
           />
