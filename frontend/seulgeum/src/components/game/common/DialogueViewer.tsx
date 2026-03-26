@@ -57,6 +57,9 @@ export const DialogueViewer = ({
   // 진행 표시 (현재 / 전체)
   const progress = `${visibleIndex + 1} / ${dialogues.length}`;
 
+  // 대화가 없으면 렌더링하지 않음
+  if (!currentLine) return null;
+
   return (
     /* 전체 클릭 시 다음으로 */
     <div
