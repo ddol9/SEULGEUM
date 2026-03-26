@@ -38,13 +38,14 @@ import com.ssafy.fintech.domain.quiz.repository.QuizChoiceRepository;
 import com.ssafy.fintech.domain.quiz.repository.QuizQuestionRepository;
 import com.ssafy.fintech.domain.report.dto.queue.ReportInputPayload;
 import com.ssafy.fintech.domain.report.dto.response.ReportAcceptedResponse;
+import com.ssafy.fintech.domain.report.dto.response.ReportDetailResponse;
 import com.ssafy.fintech.domain.report.entity.DiagnosisReport;
 import com.ssafy.fintech.domain.report.entity.enums.EndingGrade;
 import com.ssafy.fintech.domain.report.repository.DiagnosisReportRepository;
 import com.ssafy.fintech.domain.report.repository.ReportRedisRepository;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("ReportServiceImpl - 보고서 생성 요청")
+@DisplayName("ReportServiceImpl")
 class ReportServiceImplTest {
 
 	@Mock
@@ -73,11 +74,13 @@ class ReportServiceImplTest {
 
 	UUID memberId;
 	UUID sessionId;
+	UUID reportId;
 
 	@BeforeEach
 	void setUp() {
 		memberId = UUID.randomUUID();
 		sessionId = UUID.randomUUID();
+		reportId = UUID.randomUUID();
 	}
 
 	/* ─────────── 검증 실패 케이스 ─────────── */
@@ -390,6 +393,85 @@ class ReportServiceImplTest {
 		}
 	}
 
+	@Nested
+	@DisplayName("보고서 상세 조회")
+	class GetReport {
+
+		@Test
+		@DisplayName("reportId로 보고서를 조회하고 소유 세션이면 상세 응답을 반환한다")
+		void getReport_byReportId() {
+			DiagnosisReport report = reportWithCompletedStatus(sessionId, reportId);
+			GameSession session = completedSession(memberId);
+			given(diagnosisReportRepository.findById(reportId)).willReturn(Optional.of(report));
+			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.of(session));
+
+			Optional<ReportDetailResponse> result = reportService.getReport(memberId, reportId);
+
+			assertThat(result).isPresent();
+			assertThat(result.get().reportId()).isEqualTo(reportId);
+			assertThat(result.get().sessionId()).isEqualTo(sessionId);
+		}
+
+		@Test
+		@DisplayName("reportId에 해당하는 보고서가 없으면 REPORT_NOT_FOUND 예외가 발생한다")
+		void getReport_reportNotFound() {
+			given(diagnosisReportRepository.findById(reportId)).willReturn(Optional.empty());
+
+			assertThatThrownBy(() -> reportService.getReport(memberId, reportId))
+				.isInstanceOf(BusinessException.class)
+				.extracting("errorCode").isEqualTo(REPORT_NOT_FOUND);
+		}
+
+		@Test
+		@DisplayName("보고서가 참조하는 세션이 없으면 SESSION_NOT_FOUND 예외가 발생한다")
+		void getReport_sessionNotFound() {
+			DiagnosisReport report = reportWithCompletedStatus(sessionId, reportId);
+			given(diagnosisReportRepository.findById(reportId)).willReturn(Optional.of(report));
+			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.empty());
+
+			assertThatThrownBy(() -> reportService.getReport(memberId, reportId))
+				.isInstanceOf(BusinessException.class)
+				.extracting("errorCode").isEqualTo(SESSION_NOT_FOUND);
+		}
+
+		@Test
+		@DisplayName("본인 세션이 아니면 SESSION_ACCESS_DENIED 예외가 발생한다")
+		void getReport_sessionAccessDenied() {
+			DiagnosisReport report = reportWithCompletedStatus(sessionId, reportId);
+			given(diagnosisReportRepository.findById(reportId)).willReturn(Optional.of(report));
+			given(gameSessionRepository.findById(sessionId))
+				.willReturn(Optional.of(completedSession(UUID.randomUUID())));
+
+			assertThatThrownBy(() -> reportService.getReport(memberId, reportId))
+				.isInstanceOf(BusinessException.class)
+				.extracting("errorCode").isEqualTo(SESSION_ACCESS_DENIED);
+		}
+
+		@Test
+		@DisplayName("피드백이 아직 없으면 Optional.empty를 반환한다")
+		void getReport_returnsEmptyWhenPending() {
+			DiagnosisReport report = reportWithoutFeedback(sessionId, reportId);
+			given(diagnosisReportRepository.findById(reportId)).willReturn(Optional.of(report));
+			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.of(completedSession(memberId)));
+
+			Optional<ReportDetailResponse> result = reportService.getReport(memberId, reportId);
+
+			assertThat(result).isEmpty();
+		}
+
+		@Test
+		@DisplayName("FAILED 상태면 REPORT_GENERATION_FAILED 예외가 발생한다")
+		void getReport_generationFailed() {
+			DiagnosisReport report = reportWithFailedStatus(sessionId, reportId);
+			given(diagnosisReportRepository.findById(reportId)).willReturn(Optional.of(report));
+			given(gameSessionRepository.findById(sessionId)).willReturn(Optional.of(completedSession(memberId)));
+
+			assertThatThrownBy(() -> reportService.getReport(memberId, reportId))
+				.isInstanceOf(BusinessException.class)
+				.extracting("errorCode").isEqualTo(REPORT_GENERATION_FAILED);
+		}
+	}
+
 	/* ─────────── 픽스처 헬퍼 ─────────── */
 
 	private GameSession inProgressSession(UUID memberId) {
@@ -455,7 +537,11 @@ class ReportServiceImplTest {
 	}
 
 	private DiagnosisReport reportWithoutFeedback(UUID sessionId) {
-		return DiagnosisReport.builder()
+		return reportWithoutFeedback(sessionId, UUID.randomUUID());
+	}
+
+	private DiagnosisReport reportWithoutFeedback(UUID sessionId, UUID reportId) {
+		DiagnosisReport report = DiagnosisReport.builder()
 			.sessionId(sessionId)
 			.endingGrade(EndingGrade.F)
 			.finalBalance(500_000)
@@ -463,9 +549,15 @@ class ReportServiceImplTest {
 			.fraudCount(0)
 			.financialBehaviorCount(0)
 			.build();
+		assignReportId(report, reportId);
+		return report;
 	}
 
 	private DiagnosisReport reportWithCompletedStatus(UUID sessionId) {
+		return reportWithCompletedStatus(sessionId, UUID.randomUUID());
+	}
+
+	private DiagnosisReport reportWithCompletedStatus(UUID sessionId, UUID reportId) {
 		DiagnosisReport report = DiagnosisReport.builder()
 			.sessionId(sessionId)
 			.endingGrade(EndingGrade.A)
@@ -474,11 +566,16 @@ class ReportServiceImplTest {
 			.fraudCount(0)
 			.financialBehaviorCount(5)
 			.build();
+		assignReportId(report, reportId);
 		report.changeFeedback("금융지식 피드백", "금융행동 피드백", "충동구매 피드백", "사기 피드백", "종합 피드백");
 		return report;
 	}
 
 	private DiagnosisReport reportWithFailedStatus(UUID sessionId) {
+		return reportWithFailedStatus(sessionId, UUID.randomUUID());
+	}
+
+	private DiagnosisReport reportWithFailedStatus(UUID sessionId, UUID reportId) {
 		DiagnosisReport report = DiagnosisReport.builder()
 			.sessionId(sessionId)
 			.endingGrade(EndingGrade.F)
@@ -487,7 +584,16 @@ class ReportServiceImplTest {
 			.fraudCount(0)
 			.financialBehaviorCount(0)
 			.build();
+		assignReportId(report, reportId);
 		report.markFailed();
 		return report;
+	}
+
+	private void assignReportId(DiagnosisReport report, UUID reportId) {
+		try {
+			java.lang.reflect.Field field = DiagnosisReport.class.getDeclaredField("id");
+			field.setAccessible(true);
+			field.set(report, reportId);
+		} catch (Exception ignored) {}
 	}
 }
