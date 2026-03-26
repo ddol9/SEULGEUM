@@ -59,6 +59,6 @@ public class ReportController implements ReportControllerDocs {
 		UUID memberId,
 		@PathVariable
 		UUID sessionId) {
-		return Response.accepted("보고서 생성 요청 완료", reportService.requestReport(memberId, sessionId));
+		return Response.accepted("보고서 생성 요청 성공", reportService.requestReport(memberId, sessionId));
 	}
 }

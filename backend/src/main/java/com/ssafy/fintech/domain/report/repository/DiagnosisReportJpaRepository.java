@@ -23,4 +23,14 @@ interface DiagnosisReportJpaRepository extends JpaRepository<DiagnosisReport, UU
 		order by r.createdAt desc
 		""")
 	List<DiagnosisReport> findAllByMemberIdAndStatusOrderByCreatedAtDesc(UUID memberId, ReportStatus status);
+
+	@Query("""
+		select r
+		from DiagnosisReport r
+		join GameSession s on s.id = r.sessionId
+		where s.memberId = :memberId
+		  and r.status != :excludedStatus
+		order by r.createdAt desc
+		""")
+	List<DiagnosisReport> findAllByMemberIdAndStatusNotOrderByCreatedAtDesc(UUID memberId, ReportStatus excludedStatus);
 }

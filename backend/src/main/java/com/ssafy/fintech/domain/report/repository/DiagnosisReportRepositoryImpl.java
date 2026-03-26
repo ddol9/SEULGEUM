@@ -36,4 +36,9 @@ public class DiagnosisReportRepositoryImpl implements DiagnosisReportRepository 
 	public List<DiagnosisReport> findAllCompletedByMemberIdOrderByCreatedAtDesc(UUID memberId) {
 		return jpaRepository.findAllByMemberIdAndStatusOrderByCreatedAtDesc(memberId, ReportStatus.COMPLETED);
 	}
+
+	@Override
+	public List<DiagnosisReport> findAllVisibleByMemberIdOrderByCreatedAtDesc(UUID memberId) {
+		return jpaRepository.findAllByMemberIdAndStatusNotOrderByCreatedAtDesc(memberId, ReportStatus.PENDING);
+	}
 }

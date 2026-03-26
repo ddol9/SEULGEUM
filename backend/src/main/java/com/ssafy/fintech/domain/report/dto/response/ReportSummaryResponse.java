@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.ssafy.fintech.domain.report.entity.DiagnosisReport;
 import com.ssafy.fintech.domain.report.entity.enums.EndingGrade;
+import com.ssafy.fintech.domain.report.entity.enums.ReportStatus;
 
 public record ReportSummaryResponse(
 	UUID reportId,
@@ -14,6 +15,7 @@ public record ReportSummaryResponse(
 	int impulseCount,
 	int fraudCount,
 	int financialBehaviorCount,
+	ReportStatus reportStatus,
 	LocalDateTime createdAt) {
 
 	public static ReportSummaryResponse from(DiagnosisReport report) {
@@ -25,6 +27,7 @@ public record ReportSummaryResponse(
 			report.getImpulseCount(),
 			report.getFraudCount(),
 			report.getFinancialBehaviorCount(),
+			report.getStatus(),
 			report.getCreatedAt());
 	}
 }

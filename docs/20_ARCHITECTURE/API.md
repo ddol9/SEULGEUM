@@ -810,9 +810,71 @@ POST /api/sessions/{sessionId}/chat
 
 ## 6. 진단 보고서
 
+### 6-0. 전체 플로우
+
+#### 보고서 생성 플로우 (게임 종료 직후)
+
+```
+[프론트]                              [백엔드]                         [AI 서버]
+   |                                     |                                |
+   |-- POST /sessions/{id}/reports ----→ |                                |
+   |                                     |-- Redis 큐에 요청 삽입          |
+   |←-- 202 Accepted -------------------|                                |
+   |                                     |←-- 큐에서 꺼내어 전달 --------→ |
+   | (로딩 화면 표시)                      |                                |
+   |                                     |←-- AI 피드백 응답 ------------- |
+   |                                     | DB에 결과 저장                  |
+   |                                     |                                |
+   | (딜레이 후 보고서 목록 버튼 노출)       |                                |
+```
+
+> 보고서 생성은 비동기 처리입니다. 202 응답은 "요청 접수"를 의미하며 생성 완료를 보장하지 않습니다.
+> 프론트에서 로딩 화면 등으로 시간을 확보한 뒤 보고서 목록 조회 버튼을 노출하는 방식으로 처리합니다.
+
+---
+
+#### 보고서 목록 조회 후 상태별 분기
+
+```
+GET /api/v1/reports
+       |
+       |-- reports[].reportStatus == "COMPLETED"
+       |       └→ 상세 조회 버튼 활성화
+       |           GET /api/v1/reports/{reportId}
+       |
+       |-- reports[].reportStatus == "FAILED_AI_ERROR"
+       |       └→ 재시도 버튼 표시
+       |           POST /api/sessions/{sessionId}/reports  ← sessionId는 목록 응답에 포함
+       |           └→ 202: 다시 로딩 화면으로 (생성 플로우 재시작)
+       |
+       |-- reports[].reportStatus == "FAILED_DATA_ERROR"
+       |       └→ 오류 메시지 표시 (재시도 불가)
+       |
+       └-- reports[].reportStatus == "FAILED"
+               └→ 오류 메시지 표시 (재시도 불가)
+```
+
+> `PENDING` 상태(AI 처리 중)는 목록에 포함되지 않습니다.
+
+---
+
+#### 보고서 상세 조회 응답 처리
+
+```
+GET /api/v1/reports/{reportId}
+       |
+       |-- 200 OK  → 피드백 데이터 렌더링
+       |
+       |-- 202 Accepted → 아직 생성 중 (목록에서 PENDING 제외로 정상 케이스에서 미발생)
+       |
+       └-- 409 REPORT_GENERATION_FAILED → 생성 실패 처리 (목록에서 이미 분기됐으므로 예외 처리용)
+```
+
+---
+
 ### 6-1. 보고서 생성
 
-게임 종료 후 호출합니다. Spring Boot가 FastAPI를 내부적으로 호출하여 AI 분석 텍스트를 생성합니다.
+게임 종료 후 호출합니다. AI 분석은 Redis 큐를 통해 비동기로 처리됩니다.
 
 ```
 POST /api/sessions/{sessionId}/reports
@@ -895,20 +957,26 @@ POST /api/sessions/{sessionId}/reports
 {
   "status": 202,
   "message": "보고서 생성 요청 성공",
-  "data": {}
+  "data": {
+    "sessionId": "2bda4962-1e23-43e5-ada0-1857a7aeecc6"
+  }
 }
 ```
 
 > 202는 요청 접수만 된 상태입니다. 보고서 생성 완료 후 6-3 API로 결과를 확인하세요.
 
+> AI 오류(`FAILED_AI_ERROR`)로 생성에 실패한 경우, 동일한 API를 재호출하면 재시도할 수 있습니다.
+> 데이터 오류(`FAILED_DATA_ERROR`) 또는 일반 오류(`FAILED`)의 경우 재시도가 불가합니다.
+
 **에러**
 
 | HTTP 상태 | 코드 | 설명 |
 | --- | --- | --- |
-| 403 | `FORBIDDEN` | 본인 세션이 아님 |
-| 409 | `REPORT_ALREADY_EXISTS` | 이미 보고서가 존재함 |
+| 403 | `SESSION_ACCESS_DENIED` | 본인 세션이 아님 |
+| 404 | `SESSION_NOT_FOUND` | 세션을 찾을 수 없음 |
+| 409 | `REPORT_ALREADY_EXISTS` | 이미 완료된 보고서가 존재함 |
 | 409 | `SESSION_NOT_COMPLETED` | 게임이 아직 완료되지 않음 |
-| 502 | `AI_SERVER_ERROR` | FastAPI 서버 호출 실패 |
+| 409 | `REPORT_GENERATION_FAILED` | 데이터 오류 또는 일반 오류로 재시도 불가 |
 
 ---
 
@@ -917,6 +985,9 @@ POST /api/sessions/{sessionId}/reports
 ```
 GET /api/v1/reports
 ```
+
+> `PENDING` 상태(생성 중)인 보고서는 목록에 포함되지 않습니다.
+> `FAILED_AI_ERROR` 상태의 보고서는 6-1 API 재호출로 재시도할 수 있습니다 (`sessionId` 활용).
 
 **응답 예시**
 
@@ -934,6 +1005,7 @@ GET /api/v1/reports
         "impulseCount": 2,
         "fraudCount": 0,
         "financialBehaviorCount": 4,
+        "reportStatus": "COMPLETED",
         "createdAt": "2025-06-30T18:00:00"
       }
     ]
@@ -947,13 +1019,23 @@ GET /api/v1/reports
 | --- | --- |
 | `reports` | 보고서 목록. 생성일 내림차순 정렬 |
 | `reports[].reportId` | 보고서 고유 ID. 상세 조회 API 호출 시 사용 |
-| `reports[].sessionId` | 해당 보고서가 속한 게임 세션 ID |
+| `reports[].sessionId` | 해당 보고서가 속한 게임 세션 ID. 재요청 시 사용 |
 | `endingGrade` | 백엔드가 별도 계산하여 저장한 최종 등급. `S`, `A`, `B`, `F` 중 하나 |
 | `finalBalance` | 게임 종료 시 최종 잔액 |
 | `impulseCount` | 백엔드가 집계하여 저장한 충동소비 선택 횟수 |
 | `fraudCount` | 백엔드가 집계하여 저장한 사기 피해 선택 횟수 |
 | `financialBehaviorCount` | 백엔드가 집계하여 저장한 올바른 금융 행동 횟수 |
+| `reportStatus` | 보고서 상태값. 아래 표 참고 |
 | `createdAt` | 보고서 생성 일시 (ISO 8601) |
+
+**`reportStatus` 값 설명**
+
+| 값 | 설명 | 프론트 처리 |
+| --- | --- | --- |
+| `COMPLETED` | 보고서 생성 완료 | 상세 조회 가능 |
+| `FAILED_AI_ERROR` | AI 오류로 생성 실패 | 재시도 버튼 표시. 6-1 API 재호출 |
+| `FAILED_DATA_ERROR` | 데이터 오류로 생성 실패 | 오류 표시만 (재시도 불가) |
+| `FAILED` | 일반 오류로 생성 실패 | 오류 표시만 (재시도 불가) |
 
 ---
 
@@ -1016,7 +1098,7 @@ GET /api/v1/reports/{reportId}
 | 403 | `SESSION_ACCESS_DENIED` | 본인 세션이 아님 |
 | 404 | `SESSION_NOT_FOUND` | 세션을 찾을 수 없음 |
 | 404 | `REPORT_NOT_FOUND` | 보고서를 찾을 수 없음 |
-| 500 | `REPORT_GENERATION_FAILED` | AI 분석 중 오류 발생 |
+| 409 | `REPORT_GENERATION_FAILED` | AI 분석 오류 또는 데이터 오류로 보고서 생성 실패 |
 
 ---
 
