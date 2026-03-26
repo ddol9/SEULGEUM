@@ -1,6 +1,7 @@
 package com.ssafy.fintech.domain.episode.service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.ssafy.fintech.domain.episode.dto.response.CachedStoryAnswerDto;
@@ -48,6 +49,24 @@ public interface EpisodeCacheService {
 	 * 해당 에피소드에 대한 선택이 Redis에 캐시되어 있는지 확인한다.
 	 */
 	boolean hasAnswer(UUID sessionId, UUID episodeId);
+
+	/**
+	 * 해당 에피소드의 캐시된 선택 데이터를 반환한다.
+	 */
+	Optional<CachedStoryAnswerDto> findAnswer(UUID sessionId, UUID episodeId);
+
+	/**
+	 * 이미 캐시된 선택을 새 선택으로 교체한다. (이탈 후 재시도 시 사용)
+	 * pending 리스트에는 추가하지 않는다 (이미 존재하므로).
+	 */
+	void overwriteCachedStoryAnswer(
+		UUID sessionId,
+		UUID episodeId,
+		UUID choiceId,
+		int balanceDelta,
+		ReportCategory reportCategory,
+		String episodeKey,
+		String description);
 
 	/**
 	 * 해당 세션의 모든 캐시된 선택 데이터를 반환한다. (Redis 삭제 없음)
