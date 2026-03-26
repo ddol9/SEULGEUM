@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuthStore } from '@/stores/useAuthStore';
 import type { SocialProvider } from '@/types/auth';
+import { GoogleIcon } from '@/assets/icons/GoogleIcon';
 
 interface Props {
   isOpen: boolean;
@@ -39,6 +40,7 @@ export const LoginModal = ({ isOpen, onClose }: Props) => {
             onClick={handleGoogleLogin}
             className="w-full bg-white border border-gray-300 text-gray-700 font-bold py-4 rounded-xl text-lg flex justify-center items-center gap-2 hover:bg-gray-50 transition-all"
           >
+            <GoogleIcon />
             구글로 계속하기
           </button>
           {import.meta.env.DEV && (
