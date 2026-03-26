@@ -25,7 +25,7 @@
 | week | flush 대상 | 잔액 계산 | Redis 삭제 |
 |------|-----------|----------|-----------|
 | 0 (퀴즈) | session_quiz_answers | `DB 잔액 + 퀴즈 보너스` | 퀴즈 캐시 |
-| 1~3 (스토리) | session_story_answers + account_book_entries | `Redis 잔액 + 고정 이벤트` | 스토리 캐시 + balance |
+| 1~3 (스토리) | session_story_answers + account_book_entries(month/week 포함) | `Redis 잔액 + 고정 이벤트` | 스토리 캐시 + balance |
 | 4 (세미나) | 없음 | 변동 없음 | 없음 |
 
 ---

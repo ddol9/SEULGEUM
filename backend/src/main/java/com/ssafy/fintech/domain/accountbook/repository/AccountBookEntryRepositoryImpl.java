@@ -1,6 +1,7 @@
 package com.ssafy.fintech.domain.accountbook.repository;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Repository;
 
@@ -17,5 +18,10 @@ public class AccountBookEntryRepositoryImpl implements AccountBookEntryRepositor
 	@Override
 	public void saveAll(List<AccountBookEntry> entries) {
 		jpaRepository.saveAll(entries);
+	}
+
+	@Override
+	public List<AccountBookEntry> findAllBySessionIdAndMonthOrderByCreatedAtAsc(UUID sessionId, int month) {
+		return jpaRepository.findAllBySessionIdAndMonthOrderByCreatedAtAsc(sessionId, month);
 	}
 }

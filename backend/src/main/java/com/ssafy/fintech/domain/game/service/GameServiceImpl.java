@@ -4,7 +4,10 @@ import static com.ssafy.fintech.common.exception.value.ErrorCode.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -175,7 +178,9 @@ public class GameServiceImpl implements GameService {
 				fixedBalanceDelta += event.getAmount();
 				accountBookEntries.add(AccountBookEntry.builder()
 					.sessionId(sessionId)
-					.episodeKey(episode.getEpisodeKey())
+					.episodeId(episode.getId())
+					.month(month)
+					.week(0)
 					.entryType(toEntryType(event.getEntryType()))
 					.title(event.getTitle())
 					.description(event.getDescription())
@@ -218,20 +223,25 @@ public class GameServiceImpl implements GameService {
 		}
 
 		List<AccountBookEntry> accountBookEntries = new ArrayList<>();
+		List<Episode> episodes = episodeRepository.findByMonthAndWeek(month, week);
+		Map<UUID, Episode> episodesById = episodes.stream()
+			.collect(Collectors.toMap(Episode::getId, Function.identity()));
 
 		for (CachedStoryAnswerDto dto : storyAnswers) {
+			Episode episode = episodesById.get(dto.episodeId());
 			accountBookEntries.add(AccountBookEntry.builder()
 				.sessionId(sessionId)
-				.episodeKey(dto.episodeKey())
+				.episodeId(dto.episodeId())
+				.month(month)
+				.week(week)
 				.entryType(AccountBookEntryType.CHOICE)
-				.title(dto.episodeKey())
+				.title(episode != null ? episode.getTitle() : "선택지 소비")
 				.description(dto.description())
 				.amount(dto.balanceDelta())
 				.build());
 		}
 
 		int fixedBalanceDelta = 0;
-		List<Episode> episodes = episodeRepository.findByMonthAndWeek(month, week);
 
 		if (!episodes.isEmpty()) {
 			List<UUID> episodeIds = episodes.stream().map(Episode::getId).toList();
@@ -239,15 +249,12 @@ public class GameServiceImpl implements GameService {
 
 			for (EpisodeFixedEvent event : fixedEvents) {
 				fixedBalanceDelta += event.getAmount();
-				String episodeKey = episodes.stream()
-					.filter(e -> e.getId().equals(event.getEpisodeId()))
-					.findFirst()
-					.map(Episode::getEpisodeKey)
-					.orElse(null);
 
 				accountBookEntries.add(AccountBookEntry.builder()
 					.sessionId(sessionId)
-					.episodeKey(episodeKey)
+					.episodeId(event.getEpisodeId())
+					.month(month)
+					.week(week)
 					.entryType(toEntryType(event.getEntryType()))
 					.title(event.getTitle())
 					.description(event.getDescription())
