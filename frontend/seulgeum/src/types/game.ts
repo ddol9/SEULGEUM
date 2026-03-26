@@ -119,16 +119,24 @@ export interface ApiSeminarResult {
 
 /** 에피소드 조회 통합 응답 (`data` 필드) */
 export type ApiEpisodeResponse =
+  | { type: 'PROLOGUE'; result: ApiPrologueResponse }
   | { type: 'STORY'; result: ApiStoryResult }
   | { type: 'QUIZ'; result: ApiQuizResult }
   | { type: 'SEMINAR'; result: ApiSeminarResult };
+
+/** 새 게임 세션 생성 응답 - prologue */
+export interface ApiPrologueResponse {
+  episodeId: string;
+  title: string;
+  scenes: ApiScene[];
+}
 
 /** 새 게임 세션 생성 응답 */
 export interface ApiCreateSessionResponse {
   sessionId: string;
   nickname: string;
   gender: Gender;
-  prologue: ApiDialogue[];
+  prologue: ApiPrologueResponse;
 }
 
 /** 선택지 선택 결과 */
@@ -160,7 +168,6 @@ export interface ApiQuizAnswerResponse {
 
 /** 세이브 포인트 응답 */
 export interface ApiSavePointResponse {
-  sessionId: string;
   savedMonth: number;
   savedWeek: number;
   /** null 이면 게임 종료 → 보고서 생성 API 호출 필요 */

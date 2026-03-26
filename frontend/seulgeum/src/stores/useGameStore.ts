@@ -170,9 +170,9 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
       set({
         sessionId: session.sessionId,
         month: 1,
-        week: 1,
+        week: 0,
         balance: 0,
-        prologueScenes: [{ sceneOrder: 0, backgroundKey: '', bgmKey: null, dialogues: session.prologue }],
+        prologueScenes: session.prologue.scenes,
         phase: 'playing',
         subPhase: 'prologue',
         currentEpisode: null,
@@ -199,11 +199,11 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
         set({ isLoading: false });
         return;
       }
-      const { sessionId, nextMonth, nextWeek } = resp.session;
+      const { sessionId, currentMonth, currentWeek } = resp.session;
       set({
         sessionId,
-        month: nextMonth,
-        week: nextWeek,
+        month: currentMonth,
+        week: currentWeek,
         balance: 0,
         phase: 'playing',
         prologueScenes: [],
@@ -218,7 +218,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
         nextWeek: null,
         isLoading: false,
       });
-      await get().loadEpisode(nextMonth, nextWeek);
+      await get().loadEpisode(currentMonth, currentWeek);
     } catch (e) {
       set({ isLoading: false, error: String(e) });
     }
@@ -231,7 +231,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     try {
       // 프롤로그 완료 시 1월 0주차로 세이브포인트 저장
       // (재접속 시 프롤로그부터 다시 시작하지 않도록)
-      const sp = await gameService.savePoint(sessionId, 1, 0);
+      const sp = await gameService.savePoint(sessionId);
       set({ balance: sp.balance, isLoading: false });
       await get().loadEpisode(sp.nextMonth ?? 1, sp.nextWeek ?? 1);
     } catch (e) {
@@ -256,7 +256,9 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     });
     try {
       const resp = await gameService.getEpisode(sessionId, month, week);
-      if (resp.type === 'STORY') {
+      if (resp.type === 'PROLOGUE') {
+        set({ prologueScenes: resp.result.scenes, subPhase: 'prologue', isLoading: false });
+      } else if (resp.type === 'STORY') {
         set({ currentEpisode: resp.result, subPhase: 'episode', isLoading: false });
       } else if (resp.type === 'QUIZ') {
         set({ currentQuiz: resp.result, subPhase: 'quiz', isLoading: false });
@@ -292,14 +294,14 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
   },
 
   completeChoiceResult: async () => {
-    const { sessionId, month, week, pendingBalance } = get();
+    const { sessionId, pendingBalance } = get();
     if (!sessionId) return;
     if (pendingBalance !== null) {
       set({ balance: pendingBalance, pendingBalance: null });
     }
     set({ isLoading: true, error: null });
     try {
-      const sp = await gameService.savePoint(sessionId, month, week);
+      const sp = await gameService.savePoint(sessionId);
       set({
         balance: sp.balance,
         nextMonth: sp.nextMonth,
@@ -349,7 +351,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     if (!sessionId) return;
     set({ isLoading: true, error: null });
     try {
-      const sp = await gameService.savePoint(sessionId, month, 0);
+      const sp = await gameService.savePoint(sessionId);
       set({ balance: sp.balance, isLoading: false });
       if (sp.nextMonth === null || sp.nextWeek === null) {
         try { await gameService.createReport(sessionId); } catch { /* no-op */ }
@@ -363,11 +365,11 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
   },
 
   completeLearning: async () => {
-    const { sessionId, month } = get();
+    const { sessionId } = get();
     if (!sessionId) return;
     set({ isLoading: true, error: null });
     try {
-      const sp = await gameService.savePoint(sessionId, month, 4);
+      const sp = await gameService.savePoint(sessionId);
       set({
         balance: sp.balance,
         nextMonth: sp.nextMonth,
