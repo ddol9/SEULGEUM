@@ -33,9 +33,16 @@ export const EpisodePage = () => {
   const [sceneIndex, setSceneIndex] = useState(0);
   // 현재 대사의 캐릭터 (대사 단위로 업데이트)
   const [currentChar, setCurrentChar] = useState<{ key: string | null; emotion: string | null }>({ key: null, emotion: null });
+  // 대사별 배경 오버라이드 (choice-result 등 backgroundKey가 대사에 직접 포함된 경우)
+  const [dialogueBg, setDialogueBg] = useState<{ key: string; subKey: string | null } | null>(null);
 
   const handleDialogueChange = useCallback((dialogue: ApiDialogue) => {
     setCurrentChar({ key: dialogue.characterKey, emotion: dialogue.emotion });
+    if (dialogue.backgroundKey) {
+      setDialogueBg({ key: dialogue.backgroundKey, subKey: dialogue.backgroundSubKey });
+    } else {
+      setDialogueBg(null);
+    }
   }, []);
 
   // episode ?먮뒗 choice-result ?섏씠利덇? 諛붾뚮㈃ ???몃뜳??珥덇린??
@@ -68,15 +75,15 @@ export const EpisodePage = () => {
     const prologueCharUrl = getCharUrl(currentChar.key, currentChar.emotion);
 
     // 에셋 디버그 로그
-    console.log('[EpisodePage] PROLOGUE scene', prologueSceneIndex, {
-      backgroundKey: currentPrologueScene.backgroundKey,
-      backgroundSubKey: currentPrologueScene.backgroundSubKey,
-      resolvedBgUrl: prologueBgUrl,
-      characterKey: currentChar.key,
-      emotion: currentChar.emotion,
-      resolvedCharUrl: prologueCharUrl,
-      scene: currentPrologueScene,
-    });
+    // console.log('[EpisodePage] PROLOGUE scene', prologueSceneIndex, {
+    //   backgroundKey: currentPrologueScene.backgroundKey,
+    //   backgroundSubKey: currentPrologueScene.backgroundSubKey,
+    //   resolvedBgUrl: prologueBgUrl,
+    //   characterKey: currentChar.key,
+    //   emotion: currentChar.emotion,
+    //   resolvedCharUrl: prologueCharUrl,
+    //   scene: currentPrologueScene,
+    // });
 
     return (
       <GameLayout asset={{
@@ -100,8 +107,9 @@ export const EpisodePage = () => {
   // ?? 2. 寃곌낵 ?????????????????????????????????????????????
   if (subPhase === 'choice-result') {
     if (!choiceResult) return null;
+    const resultBgUrl = dialogueBg ? getBgUrl(dialogueBg.key, dialogueBg.subKey) : '';
     return (
-      <GameLayout asset={{ character: getCharUrl(currentChar.key, currentChar.emotion) }}>
+      <GameLayout asset={{ background: resultBgUrl, character: getCharUrl(currentChar.key, currentChar.emotion) }}>
         <div className="absolute bottom-0 left-0 right-0">
           <DialogueViewer
             dialogues={choiceResult.resultDialogues}
@@ -144,15 +152,15 @@ export const EpisodePage = () => {
   const charUrl = getCharUrl(currentChar.key, currentChar.emotion);
 
   // 에셋 디버그 로그
-  console.log('[EpisodePage] STORY scene', sceneIndex, {
-    backgroundKey,
-    backgroundSubKey,
-    resolvedBgUrl: bgUrl,
-    characterKey: currentChar.key,
-    emotion: currentChar.emotion,
-    resolvedCharUrl: charUrl,
-    scene: currentScene,
-  });
+  // console.log('[EpisodePage] STORY scene', sceneIndex, {
+  //   backgroundKey,
+  //   backgroundSubKey,
+  //   resolvedBgUrl: bgUrl,
+  //   characterKey: currentChar.key,
+  //   emotion: currentChar.emotion,
+  //   resolvedCharUrl: charUrl,
+  //   scene: currentScene,
+  // });
 
   return (
     <GameLayout asset={{

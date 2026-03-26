@@ -44,37 +44,11 @@ export const GameLayout = ({
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
       {/* 게임 뷰포트: 16:9 비율 고정 */}
       <div className="relative w-full max-w-5xl" style={{ aspectRatio: '16/9' }}>
-        <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-2xl bg-sky-50">
+        <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-2xl bg-sky-50 flex flex-col">
 
-          {/* ─── 배경 이미지 (없으면 그라데이션) ─── */}
-          <div className="absolute inset-0">
-            {asset?.background && !bgError ? (
-              <img
-                key={asset.background}
-                src={asset.background}
-                alt="배경"
-                className="w-full h-full object-cover"
-                onError={() => { console.warn('[GameLayout] 배경 로드 실패:', asset.background); setBgError(true); }}
-              />
-            ) : (
-              <div className="w-full h-full bg-linear-to-br from-sky-100 via-blue-50 to-indigo-100" />
-            )}
-          </div>
-
-          {/* ─── 캐릭터 (배경 위, 대화창 뒤) ─── */}
-          {asset?.character && !charError && (
-            <img
-              key={asset.character}
-              src={asset.character}
-              alt="캐릭터"
-              className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[78%] object-contain object-bottom z-10"
-              onError={() => { console.warn('[GameLayout] 캐릭터 로드 실패:', asset.character); setCharError(true); }}
-            />
-          )}
-
-          {/* ─── 상단 헤더 ─── */}
+          {/* ─── 상단 헤더 (배경 밖, 독립 영역) ─── */}
           {!hideHeader && (
-            <header className="absolute top-0 left-0 right-0 z-40 flex items-center justify-between px-4 py-3 bg-white/80 backdrop-blur-sm border-b border-white/60 shadow-sm">
+            <header className="flex-none flex items-center justify-between px-4 py-3 bg-white/90 backdrop-blur-sm border-b border-white/60 shadow-sm z-40">
               <button
                 onClick={resetGame}
                 className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors text-gray-600 text-xs font-medium"
@@ -89,30 +63,60 @@ export const GameLayout = ({
             </header>
           )}
 
-          {/* ─── 사이드 버튼 ─── */}
-          {!hideSideButtons && (
-            <aside className="absolute top-1/2 -translate-y-1/2 right-3 z-40 flex flex-col gap-2">
-              <SideButton
-                icon={<MessageSquare size={18} />}
-                label="채팅"
-                onClick={() => setCounselingOpen(true)}
-              />
-              <SideButton
-                icon={<Book size={18} />}
-                label="가계부"
-                onClick={() => setLedgerOpen(true)}
-              />
-            </aside>
-          )}
+          {/* ─── 배경 + 콘텐츠 영역 ─── */}
+          <div className="relative flex-1 overflow-hidden">
 
-          {/* ─── 메인 콘텐츠 ─── */}
-          <main className="absolute inset-0 z-30">
-            {children}
-          </main>
+            {/* ─── 배경 이미지 (없으면 그라데이션) ─── */}
+            <div className="absolute inset-0">
+              {asset?.background && !bgError ? (
+                <img
+                  key={asset.background}
+                  src={asset.background}
+                  alt="배경"
+                  className="w-full h-full object-cover"
+                  onError={() => { /* console.warn('[GameLayout] 배경 로드 실패:', asset.background); */ setBgError(true); }}
+                />
+              ) : (
+                <div className="w-full h-full bg-linear-to-br from-sky-100 via-blue-50 to-indigo-100" />
+              )}
+            </div>
 
-          {/* ─── 모달 레이어 ─── */}
-          {ledgerOpen && <LedgerModal onClose={() => setLedgerOpen(false)} />}
-          {counselingOpen && <CounselingModal onClose={() => setCounselingOpen(false)} />}
+            {/* ─── 캐릭터 (배경 위, 대화창 뒤) ─── */}
+            {asset?.character && !charError && (
+              <img
+                key={asset.character}
+                src={asset.character}
+                alt="캐릭터"
+                className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[78%] object-contain object-bottom z-10"
+                onError={() => { /* console.warn('[GameLayout] 캐릭터 로드 실패:', asset.character); */ setCharError(true); }}
+              />
+            )}
+
+            {/* ─── 사이드 버튼 ─── */}
+            {!hideSideButtons && (
+              <aside className="absolute top-1/2 -translate-y-1/2 right-3 z-40 flex flex-col gap-2">
+                <SideButton
+                  icon={<MessageSquare size={18} />}
+                  label="채팅"
+                  onClick={() => setCounselingOpen(true)}
+                />
+                <SideButton
+                  icon={<Book size={18} />}
+                  label="가계부"
+                  onClick={() => setLedgerOpen(true)}
+                />
+              </aside>
+            )}
+
+            {/* ─── 메인 콘텐츠 ─── */}
+            <main className="absolute inset-0 z-30">
+              {children}
+            </main>
+
+            {/* ─── 모달 레이어 ─── */}
+            {ledgerOpen && <LedgerModal onClose={() => setLedgerOpen(false)} />}
+            {counselingOpen && <CounselingModal onClose={() => setCounselingOpen(false)} />}
+          </div>
         </div>
       </div>
     </div>

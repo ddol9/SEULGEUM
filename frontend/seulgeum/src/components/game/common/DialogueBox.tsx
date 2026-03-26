@@ -35,7 +35,7 @@ export const DialogueBox = ({ line }: DialogueBoxProps) => {
   if (speaker === 'SYSTEM') {
     return (
       <div className="px-8 py-4 bg-black/60 backdrop-blur-sm border-t border-white/10">
-        <p className="text-white/90 text-sm leading-relaxed italic text-center">{talk}</p>
+        <p className="text-white/70 text-sm leading-relaxed italic text-center">{talk}</p>
       </div>
     );
   }
@@ -44,7 +44,7 @@ export const DialogueBox = ({ line }: DialogueBoxProps) => {
   const badgeClass = SPEAKER_COLOR[speaker] ?? 'bg-indigo-500 text-white';
 
   return (
-    <div className="px-5 py-4 bg-white/95 backdrop-blur-sm border-t border-gray-200 shadow-lg">
+    <div className="px-5 py-4 bg-white/95 backdrop-blur-sm shadow-sm">
       <span className={`inline-block text-xs font-bold px-3 py-0.5 rounded-full mb-2 ${badgeClass}`}>
         {label}
       </span>
