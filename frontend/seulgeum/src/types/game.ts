@@ -175,3 +175,29 @@ export interface ApiSavePointResponse {
   nextWeek: number | null;
   balance: number;
 }
+
+// ──────────────────────────────────────────────────────────
+// 가계부
+// ──────────────────────────────────────────────────────────
+
+/** 가계부 항목 유형 */
+export type AccountEntryType = 'INCOME' | 'FIXED_EXPENSE' | 'CHOICE' | 'ADJUSTMENT';
+
+/** 가계부 항목 */
+export interface ApiAccountEntry {
+  entryId: string;
+  entryType: AccountEntryType;
+  title: string;
+  description: string | null;
+  amount: number;
+  occurredAt: string;
+}
+
+/** 월별 가계부 조회 응답 */
+export interface ApiAccountBookResponse {
+  month: number;
+  currentBalance: number;
+  totalIncome: number;
+  totalExpense: number;
+  entries: ApiAccountEntry[];
+}

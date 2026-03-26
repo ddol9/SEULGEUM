@@ -96,7 +96,7 @@ interface GameActions {
   completeChoiceResult: () => Promise<void>;
 
   // ?? ?댁쫰 ??
-  submitQuizAnswer: (questionId: string, choiceId: string) => Promise<ApiQuizSingleAnswerResponse | null>;
+  submitQuizAnswer: (questionId: string, choiceId: string, isFirstAttempt?: boolean) => Promise<ApiQuizSingleAnswerResponse | null>;
   finalizeQuiz: () => void;
   advanceFromQuizResult: () => Promise<void>;
 
@@ -314,7 +314,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
     }
   },
 
-  submitQuizAnswer: async (questionId: string, choiceId: string) => {
+  submitQuizAnswer: async (questionId: string, choiceId: string, isFirstAttempt = true) => {
     const { sessionId, currentQuiz } = get();
     if (!sessionId || !currentQuiz) return null;
     try {
@@ -324,7 +324,8 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
         questionId,
         choiceId,
       );
-      if (result.isCorrect) {
+      // 첫 시도에 맞힌 경우에만 보너스 카운트
+      if (result.isCorrect && isFirstAttempt) {
         set((state) => ({ quizCorrectCount: state.quizCorrectCount + 1 }));
       }
       return result;

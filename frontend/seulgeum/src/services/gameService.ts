@@ -14,6 +14,7 @@ import type {
   ApiChoiceResult,
   ApiQuizSingleAnswerResponse,
   ApiSavePointResponse,
+  ApiAccountBookResponse,
   Gender,
 } from '@/types/game';
 
@@ -166,4 +167,22 @@ export async function savePoint(
  */
 export async function createReport(sessionId: string): Promise<void> {
   await apiFetch<null>(`/sessions/${sessionId}/reports`, { method: 'POST' });
+}
+
+// ──────────────────────────────────────────────────────────
+// 8. 가계부
+// ──────────────────────────────────────────────────────────
+
+/**
+ * 8-1. 월별 가계부 조회
+ * GET /sessions/{sessionId}/account-book?month={month}
+ * 에피소드 진행 중 언제든지 조회 가능.
+ */
+export async function getAccountBook(
+  sessionId: string,
+  month: number,
+): Promise<ApiAccountBookResponse> {
+  return apiFetch<ApiAccountBookResponse>(
+    `/sessions/${sessionId}/account-book?month=${month}`,
+  );
 }

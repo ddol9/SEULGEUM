@@ -7,7 +7,7 @@ import { CheckCircle2, XCircle, ChevronRight } from 'lucide-react';
 
 interface QuizCardProps {
   question: ApiQuizQuestion;
-  onAnswer: (choiceId: string) => Promise<{ isCorrect: boolean; description: string }>;
+  onAnswer: (choiceId: string, isFirstAttempt: boolean) => Promise<{ isCorrect: boolean; description: string }>;
   onNext: () => void;
   questionNumber: number;
   totalQuestions: number;
@@ -23,14 +23,22 @@ export const QuizCard = ({
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; description: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // 한 번이라도 틀린 적 있으면 true → 이후 정답도 보너스 미지급
+  const [hasWrongAttempt, setHasWrongAttempt] = useState(false);
 
   const handleSelect = async (choice: ApiQuizChoice) => {
     if (feedback || isSubmitting) return;
     setSelectedChoiceId(choice.choiceId);
     setIsSubmitting(true);
-    const result = await onAnswer(choice.choiceId);
+    const result = await onAnswer(choice.choiceId, !hasWrongAttempt);
     setFeedback(result);
+    if (!result.isCorrect) setHasWrongAttempt(true);
     setIsSubmitting(false);
+  };
+
+  const handleRetry = () => {
+    setFeedback(null);
+    setSelectedChoiceId(null);
   };
 
   return (
@@ -79,9 +87,9 @@ export const QuizCard = ({
                 <p className={`text-xl font-black ${feedback.isCorrect ? 'text-green-700' : 'text-red-700'}`}>
                   {feedback.isCorrect ? '정답입니다!' : '틀렸습니다!'}
                 </p>
-                {feedback.isCorrect && (
+                {feedback.isCorrect && !hasWrongAttempt && (
                   <p className="text-xs text-green-600 font-semibold mt-1">
-                    💰 처음 맞힌 문제 +5만원 보너스 지급!
+                    💰 첫 시도에 맞힌 문제는 +5만원 보너스 지급!
                   </p>
                 )}
               </div>
@@ -92,13 +100,22 @@ export const QuizCard = ({
                 <p className="text-gray-700 text-sm leading-relaxed">{feedback.description}</p>
               </div>
 
-              <button
-                onClick={onNext}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-seulgeum-blue hover:bg-blue-600 text-white font-bold text-sm transition-all shadow-sm"
-              >
-                {questionNumber < totalQuestions ? '다음 문제' : '결과 보기'}
-                <ChevronRight size={16} />
-              </button>
+              {feedback.isCorrect ? (
+                <button
+                  onClick={onNext}
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-seulgeum-blue hover:bg-blue-600 text-white font-bold text-sm transition-all shadow-sm"
+                >
+                  {questionNumber < totalQuestions ? '다음 문제' : '결과 보기'}
+                  <ChevronRight size={16} />
+                </button>
+              ) : (
+                <button
+                  onClick={handleRetry}
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm transition-all shadow-sm"
+                >
+                  다시 시도
+                </button>
+              )}
             </div>
           </div>
         )}
