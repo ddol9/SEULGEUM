@@ -20,7 +20,7 @@ export const NameStep = ({ onNext }: NameStepProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-blue-500 to-blue-600 flex flex-col items-center justify-center px-6">
+    <div className="min-h-screen bg-linear-to-b from-sky-200 to-blue-300 flex flex-col items-center justify-center px-6">
       <SetupStepIndicator currentStep={1} />
 
       <div className="w-full max-w-xs bg-white rounded-3xl shadow-2xl px-7 py-8 animate-in fade-in slide-in-from-bottom-3 duration-400">
