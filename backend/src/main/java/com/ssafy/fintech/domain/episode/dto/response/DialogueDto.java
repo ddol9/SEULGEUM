@@ -6,39 +6,46 @@ import com.ssafy.fintech.domain.episode.entity.enums.SpeakerType;
 
 public record DialogueDto(
 	Integer dialogueOrder,
-	SpeakerType speaker,
+	String speaker,
 	String talk,
 	String characterKey,
 	String emotion,
 	String sfxKey) {
 
-	public static DialogueDto from(ChoiceResultDialogue choiceResultDialogue) {
-		return new DialogueDto(
-			choiceResultDialogue.getOrderIndex(),
-			choiceResultDialogue.getSpeaker(),
-			choiceResultDialogue.getTalk(),
-			choiceResultDialogue.getCharacterKey(),
-			choiceResultDialogue.getEmotion(),
-			choiceResultDialogue.getSfxKey());
-	}
-
-	public static DialogueDto from(Dialogue dialogue) {
+	public static DialogueDto from(Dialogue dialogue, String nickname) {
 		return new DialogueDto(
 			dialogue.getOrderIndex(),
-			dialogue.getSpeaker(),
-			dialogue.getTalk(),
-			dialogue.getCharacterKey(),
-			dialogue.getEmotion(),
-			dialogue.getSfxKey());
-	}
-
-	public static DialogueDto fromWithNickname(Dialogue dialogue, String nickname) {
-		return new DialogueDto(
-			dialogue.getOrderIndex(),
-			dialogue.getSpeaker(),
+			resolveDisplaySpeaker(dialogue.getSpeaker(), dialogue.getCharacterKey(), nickname),
 			dialogue.getTalk().replace("{nickname}", nickname),
 			dialogue.getCharacterKey(),
 			dialogue.getEmotion(),
 			dialogue.getSfxKey());
+	}
+
+	public static DialogueDto from(ChoiceResultDialogue dialogue, String nickname) {
+		return new DialogueDto(
+			dialogue.getOrderIndex(),
+			resolveDisplaySpeaker(dialogue.getSpeaker(), dialogue.getCharacterKey(), nickname),
+			dialogue.getTalk().replace("{nickname}", nickname),
+			dialogue.getCharacterKey(),
+			dialogue.getEmotion(),
+			dialogue.getSfxKey());
+	}
+
+	private static String resolveDisplaySpeaker(SpeakerType speaker, String characterKey, String nickname) {
+		if (speaker == null)
+			return "???";
+		return switch (speaker) {
+			case ME -> nickname;
+			case MOM -> "엄마";
+			case PARTNER -> "girl_friend".equals(characterKey) ? "여자친구" : "남자친구";
+			case NPC -> switch (characterKey != null ? characterKey : "") {
+				case "coworker" -> "동료";
+				case "alumnus" -> "동창";
+				case "acquaintance" -> "지인";
+				default -> "???";
+			};
+			default -> "???";
+		};
 	}
 }

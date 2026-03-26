@@ -361,7 +361,7 @@ POST /api/v1/sessions
         {
           "sceneOrder": 1,
           "backgroundKey": "office_day",
-          "bgmKey": "bgm_intro",
+          "backgroundSubKey": null,
           "dialogues": [
             {
               "dialogueOrder": 1,
@@ -392,7 +392,6 @@ POST /api/v1/sessions
 | `prologue.scenes` | 게임 시작 시 순서대로 재생할 프롤로그 씬 목록 |
 | `prologue.scenes[].sceneOrder` | 씬 순서 |
 | `prologue.scenes[].backgroundKey` | 배경 이미지 에셋 키 |
-| `prologue.scenes[].bgmKey` | BGM 에셋 키. 없으면 `null` |
 | `prologue.scenes[].dialogues[].speaker` | 대사를 말하는 화자. `ME`, `MOM`, `FRIEND`, `PARTNER`, `NPC`, `SYSTEM` |
 | `prologue.scenes[].dialogues[].talk` | 화면에 표시할 대사 텍스트 |
 | `prologue.scenes[].dialogues[].characterKey` | 캐릭터 이미지 에셋 키. `SYSTEM` 화자이거나 없으면 `null` |
@@ -447,7 +446,7 @@ GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
         {
           "sceneOrder": 1,
           "backgroundKey": "office_day",
-          "bgmKey": "bgm_intro",
+          "backgroundSubKey": null,
           "dialogues": [
             {
               "dialogueOrder": 1,
@@ -467,6 +466,27 @@ GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
 
 > `talk` 필드의 `{nickname}` 플레이스홀더는 세션 닉네임으로 치환되어 반환됩니다. 선택지(choices)는 없습니다.
 
+**응답 필드 설명 — PROLOGUE**
+
+| 필드 | 설명 |
+| --- | --- |
+| `type` | 에피소드 유형. `PROLOGUE` |
+| `result.episodeId` | 에피소드 고유 ID |
+| `result.title` | 프롤로그 제목 |
+| `result.scenes` | 순서대로 재생할 씬 목록 |
+| `result.scenes[].sceneOrder` | 씬 재생 순서. 오름차순으로 재생 |
+| `result.scenes[].backgroundKey` | 씬 배경 이미지 에셋 키 |
+| `result.scenes[].backgroundSubKey` | 씬 배경 이미지 에셋 서브 키. 없으면 `null` |
+| `result.scenes[].dialogues` | 씬 내 순서대로 출력할 대사 목록 |
+| `result.scenes[].dialogues[].dialogueOrder` | 씬 내 대사 출력 순서. 오름차순으로 재생 |
+| `result.scenes[].dialogues[].speaker` | 화자. `ME`, `MOM`, `FRIEND`, `PARTNER`, `NPC`, `SYSTEM` 중 하나 |
+| `result.scenes[].dialogues[].talk` | 화면에 표시할 대사 텍스트. `{nickname}` 포함 시 세션 닉네임으로 치환됨 |
+| `result.scenes[].dialogues[].characterKey` | 대사 재생 시 표시할 캐릭터 이미지 에셋 키. 없으면 `null` |
+| `result.scenes[].dialogues[].emotion` | 캐릭터 표정 에셋 키. `characterKey`가 `null`이면 함께 `null` |
+| `result.scenes[].dialogues[].sfxKey` | 대사 재생 시 함께 출력할 효과음 에셋 키. 없으면 `null` |
+
+---
+
 **응답 예시 — STORY**
 
 ```json
@@ -482,7 +502,7 @@ GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
         {
           "sceneOrder": 1,
           "backgroundKey": "home_morning",
-          "bgmKey": "bgm_home_morning",
+          "backgroundSubKey": null,
           "dialogues": [
             {
               "dialogueOrder": 1,
@@ -512,6 +532,31 @@ GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
 }
 ```
 
+**응답 필드 설명 — STORY**
+
+| 필드 | 설명 |
+| --- | --- |
+| `type` | 에피소드 유형. `STORY` |
+| `result.episodeId` | 에피소드 고유 ID. 선택지 선택 API 호출 시 사용 |
+| `result.title` | 에피소드 제목 |
+| `result.scenes` | 선택지 화면 전까지 순서대로 재생할 씬 목록 |
+| `result.scenes[].sceneOrder` | 씬 재생 순서. 오름차순으로 재생 |
+| `result.scenes[].backgroundKey` | 씬 배경 이미지 에셋 키 |
+| `result.scenes[].backgroundSubKey` | 씬 보조 배경 이미지 에셋 키. 없으면 `null` |
+| `result.scenes[].dialogues` | 씬 내 순서대로 출력할 대사 목록 |
+| `result.scenes[].dialogues[].dialogueOrder` | 씬 내 대사 출력 순서. 오름차순으로 재생 |
+| `result.scenes[].dialogues[].speaker` | 화자. `ME`, `MOM`, `FRIEND`, `PARTNER`, `NPC`, `SYSTEM` 중 하나 |
+| `result.scenes[].dialogues[].talk` | 화면에 표시할 대사 텍스트 |
+| `result.scenes[].dialogues[].characterKey` | 대사 재생 시 표시할 캐릭터 이미지 에셋 키. 없으면 `null` |
+| `result.scenes[].dialogues[].emotion` | 캐릭터 표정 에셋 키. `characterKey`가 `null`이면 함께 `null` |
+| `result.scenes[].dialogues[].sfxKey` | 대사 재생 시 함께 출력할 효과음 에셋 키. 없으면 `null` |
+| `result.choices` | 사용자에게 제시할 선택지 목록. 항상 2개(A/B) |
+| `result.choices[].choiceId` | 선택지 고유 ID. 선택지 선택 API의 `choiceId`로 사용 |
+| `result.choices[].displayCost` | 선택지에 표시할 비용 텍스트 (예: `30만원 소비`, `0원`) |
+| `result.choices[].description` | 선택지 설명 텍스트 |
+
+---
+
 **응답 예시 — QUIZ**
 
 ```json
@@ -539,7 +584,24 @@ GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
 }
 ```
 
-**응답 예시 — SEMINAR**
+**응답 필드 설명 — QUIZ**
+
+| 필드 | 설명 |
+| --- | --- |
+| `type` | 에피소드 유형. `QUIZ` |
+| `result.episodeId` | 에피소드 고유 ID |
+| `result.title` | 퀴즈 에피소드 제목 |
+| `result.questions` | 퀴즈 문항 목록. 항상 5개 |
+| `result.questions[].questionId` | 문항 고유 ID. 퀴즈 답안 저장 API의 `questionId`로 사용 |
+| `result.questions[].questionOrder` | 문항 출력 순서 (1~5) |
+| `result.questions[].questionText` | 문항 텍스트 |
+| `result.questions[].choices` | 보기 목록 |
+| `result.questions[].choices[].choiceId` | 보기 고유 ID. 퀴즈 답안 저장 API의 `choiceId`로 사용 |
+| `result.questions[].choices[].choiceText` | 보기 텍스트 |
+
+---
+
+**응답 예시 — SEMINAR (세미나 데이터는 추후 수정될 예정)**
 
 ```json
 {
@@ -549,13 +611,56 @@ GET /api/sessions/{sessionId}/episodes?month={month}&week={week}
     "type": "SEMINAR",
     "result": {
       "episodeId": "ep-uuid",
-      "seminarTitle": "스미싱이란 무엇인가요?",
-      "summary": "문자 메시지를 이용한 사기 수법을 알아봅니다.",
-      "content": "스미싱은 문자 메시지(SMS)와 피싱(Phishing)의 합성어로..."
+      "seminarTitle": "1월 학습 (돈이 무엇인지 알아보기)",
+      "summary": "돈의 기본 개념과 필요성 알아보기",
+      "sections": [
+        {
+          "id": "section-uuid",
+          "displayOrder": 1,
+          "title": "돈은 무엇일까?",
+          "summary": null,
+          "slidePoints": [
+            {
+              "id": "point-uuid",
+              "displayOrder": 1,
+              "header": "돈은 물건을 살 때 쓰는 것",
+              "description": null,
+              "slideItems": [
+                { "id": "item-uuid-1", "displayOrder": 1, "content": "돈으로 물건을 살 수 있어요" },
+                { "id": "item-uuid-2", "displayOrder": 2, "content": "돈이 없으면 물건을 사기 어려워요" },
+                { "id": "item-uuid-3", "displayOrder": 3, "content": "우리는 매일 돈을 사용해요" }
+              ]
+            }
+          ]
+        }
+      ]
     }
   }
 }
 ```
+
+**응답 필드 설명 — SEMINAR**
+
+| 필드 | 설명 |
+| --- | --- |
+| `type` | 에피소드 유형. `SEMINAR` |
+| `result.episodeId` | 에피소드 고유 ID |
+| `result.seminarTitle` | 강의 제목 |
+| `result.summary` | 강의 요약 텍스트. 없으면 `null` |
+| `result.sections` | 강의 섹션 목록 |
+| `result.sections[].id` | 섹션 고유 ID |
+| `result.sections[].displayOrder` | 섹션 표시 순서 |
+| `result.sections[].title` | 섹션 제목 |
+| `result.sections[].summary` | 섹션 요약. 없으면 `null` |
+| `result.sections[].slidePoints` | 슬라이드 포인트 목록 |
+| `result.sections[].slidePoints[].id` | 슬라이드 포인트 고유 ID |
+| `result.sections[].slidePoints[].displayOrder` | 슬라이드 포인트 표시 순서 |
+| `result.sections[].slidePoints[].header` | 슬라이드 제목 |
+| `result.sections[].slidePoints[].description` | 슬라이드 부제목. 없으면 `null` |
+| `result.sections[].slidePoints[].slideItems` | 슬라이드 항목 목록 |
+| `result.sections[].slidePoints[].slideItems[].id` | 항목 고유 ID |
+| `result.sections[].slidePoints[].slideItems[].displayOrder` | 항목 표시 순서 |
+| `result.sections[].slidePoints[].slideItems[].content` | 항목 내용 텍스트 |
 
 **에러**
 
@@ -810,71 +915,9 @@ POST /api/sessions/{sessionId}/chat
 
 ## 6. 진단 보고서
 
-### 6-0. 전체 플로우
-
-#### 보고서 생성 플로우 (게임 종료 직후)
-
-```
-[프론트]                              [백엔드]                         [AI 서버]
-   |                                     |                                |
-   |-- POST /sessions/{id}/reports ----→ |                                |
-   |                                     |-- Redis 큐에 요청 삽입          |
-   |←-- 202 Accepted -------------------|                                |
-   |                                     |←-- 큐에서 꺼내어 전달 --------→ |
-   | (로딩 화면 표시)                      |                                |
-   |                                     |←-- AI 피드백 응답 ------------- |
-   |                                     | DB에 결과 저장                  |
-   |                                     |                                |
-   | (딜레이 후 보고서 목록 버튼 노출)       |                                |
-```
-
-> 보고서 생성은 비동기 처리입니다. 202 응답은 "요청 접수"를 의미하며 생성 완료를 보장하지 않습니다.
-> 프론트에서 로딩 화면 등으로 시간을 확보한 뒤 보고서 목록 조회 버튼을 노출하는 방식으로 처리합니다.
-
----
-
-#### 보고서 목록 조회 후 상태별 분기
-
-```
-GET /api/v1/reports
-       |
-       |-- reports[].reportStatus == "COMPLETED"
-       |       └→ 상세 조회 버튼 활성화
-       |           GET /api/v1/reports/{reportId}
-       |
-       |-- reports[].reportStatus == "FAILED_AI_ERROR"
-       |       └→ 재시도 버튼 표시
-       |           POST /api/sessions/{sessionId}/reports  ← sessionId는 목록 응답에 포함
-       |           └→ 202: 다시 로딩 화면으로 (생성 플로우 재시작)
-       |
-       |-- reports[].reportStatus == "FAILED_DATA_ERROR"
-       |       └→ 오류 메시지 표시 (재시도 불가)
-       |
-       └-- reports[].reportStatus == "FAILED"
-               └→ 오류 메시지 표시 (재시도 불가)
-```
-
-> `PENDING` 상태(AI 처리 중)는 목록에 포함되지 않습니다.
-
----
-
-#### 보고서 상세 조회 응답 처리
-
-```
-GET /api/v1/reports/{reportId}
-       |
-       |-- 200 OK  → 피드백 데이터 렌더링
-       |
-       |-- 202 Accepted → 아직 생성 중 (목록에서 PENDING 제외로 정상 케이스에서 미발생)
-       |
-       └-- 409 REPORT_GENERATION_FAILED → 생성 실패 처리 (목록에서 이미 분기됐으므로 예외 처리용)
-```
-
----
-
 ### 6-1. 보고서 생성
 
-게임 종료 후 호출합니다. AI 분석은 Redis 큐를 통해 비동기로 처리됩니다.
+게임 종료 후 호출합니다. Spring Boot가 FastAPI를 내부적으로 호출하여 AI 분석 텍스트를 생성합니다.
 
 ```
 POST /api/sessions/{sessionId}/reports
@@ -957,26 +1000,20 @@ POST /api/sessions/{sessionId}/reports
 {
   "status": 202,
   "message": "보고서 생성 요청 성공",
-  "data": {
-    "sessionId": "2bda4962-1e23-43e5-ada0-1857a7aeecc6"
-  }
+  "data": {}
 }
 ```
 
 > 202는 요청 접수만 된 상태입니다. 보고서 생성 완료 후 6-3 API로 결과를 확인하세요.
 
-> AI 오류(`FAILED_AI_ERROR`)로 생성에 실패한 경우, 동일한 API를 재호출하면 재시도할 수 있습니다.
-> 데이터 오류(`FAILED_DATA_ERROR`) 또는 일반 오류(`FAILED`)의 경우 재시도가 불가합니다.
-
 **에러**
 
 | HTTP 상태 | 코드 | 설명 |
 | --- | --- | --- |
-| 403 | `SESSION_ACCESS_DENIED` | 본인 세션이 아님 |
-| 404 | `SESSION_NOT_FOUND` | 세션을 찾을 수 없음 |
-| 409 | `REPORT_ALREADY_EXISTS` | 이미 완료된 보고서가 존재함 |
+| 403 | `FORBIDDEN` | 본인 세션이 아님 |
+| 409 | `REPORT_ALREADY_EXISTS` | 이미 보고서가 존재함 |
 | 409 | `SESSION_NOT_COMPLETED` | 게임이 아직 완료되지 않음 |
-| 409 | `REPORT_GENERATION_FAILED` | 데이터 오류 또는 일반 오류로 재시도 불가 |
+| 502 | `AI_SERVER_ERROR` | FastAPI 서버 호출 실패 |
 
 ---
 
@@ -985,9 +1022,6 @@ POST /api/sessions/{sessionId}/reports
 ```
 GET /api/v1/reports
 ```
-
-> `PENDING` 상태(생성 중)인 보고서는 목록에 포함되지 않습니다.
-> `FAILED_AI_ERROR` 상태의 보고서는 6-1 API 재호출로 재시도할 수 있습니다 (`sessionId` 활용).
 
 **응답 예시**
 
@@ -1005,7 +1039,6 @@ GET /api/v1/reports
         "impulseCount": 2,
         "fraudCount": 0,
         "financialBehaviorCount": 4,
-        "reportStatus": "COMPLETED",
         "createdAt": "2025-06-30T18:00:00"
       }
     ]
@@ -1019,23 +1052,13 @@ GET /api/v1/reports
 | --- | --- |
 | `reports` | 보고서 목록. 생성일 내림차순 정렬 |
 | `reports[].reportId` | 보고서 고유 ID. 상세 조회 API 호출 시 사용 |
-| `reports[].sessionId` | 해당 보고서가 속한 게임 세션 ID. 재요청 시 사용 |
+| `reports[].sessionId` | 해당 보고서가 속한 게임 세션 ID |
 | `endingGrade` | 백엔드가 별도 계산하여 저장한 최종 등급. `S`, `A`, `B`, `F` 중 하나 |
 | `finalBalance` | 게임 종료 시 최종 잔액 |
 | `impulseCount` | 백엔드가 집계하여 저장한 충동소비 선택 횟수 |
 | `fraudCount` | 백엔드가 집계하여 저장한 사기 피해 선택 횟수 |
 | `financialBehaviorCount` | 백엔드가 집계하여 저장한 올바른 금융 행동 횟수 |
-| `reportStatus` | 보고서 상태값. 아래 표 참고 |
 | `createdAt` | 보고서 생성 일시 (ISO 8601) |
-
-**`reportStatus` 값 설명**
-
-| 값 | 설명 | 프론트 처리 |
-| --- | --- | --- |
-| `COMPLETED` | 보고서 생성 완료 | 상세 조회 가능 |
-| `FAILED_AI_ERROR` | AI 오류로 생성 실패 | 재시도 버튼 표시. 6-1 API 재호출 |
-| `FAILED_DATA_ERROR` | 데이터 오류로 생성 실패 | 오류 표시만 (재시도 불가) |
-| `FAILED` | 일반 오류로 생성 실패 | 오류 표시만 (재시도 불가) |
 
 ---
 
@@ -1098,7 +1121,7 @@ GET /api/v1/reports/{reportId}
 | 403 | `SESSION_ACCESS_DENIED` | 본인 세션이 아님 |
 | 404 | `SESSION_NOT_FOUND` | 세션을 찾을 수 없음 |
 | 404 | `REPORT_NOT_FOUND` | 보고서를 찾을 수 없음 |
-| 409 | `REPORT_GENERATION_FAILED` | AI 분석 오류 또는 데이터 오류로 보고서 생성 실패 |
+| 500 | `REPORT_GENERATION_FAILED` | AI 분석 중 오류 발생 |
 
 ---
 

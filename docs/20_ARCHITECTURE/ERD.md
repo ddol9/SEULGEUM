@@ -28,11 +28,11 @@
 |------|------|------|
 | `id` | BINARY(16) PK | UUID |
 | `member_id` | BINARY(16) FK | members.id |
-| `nickname` | VARCHAR(100) NULL | 게임 내 닉네임 |
+| `nickname` | VARCHAR(100) | 게임 내 닉네임 |
 | `gender` | ENUM | `MAN`, `WOMAN` |
 | `status` | ENUM | `IN_PROGRESS`, `COMPLETED`, `ABANDONED` |
 | `current_month` | TINYINT | 현재 월 (1~6), default 1 |
-| `current_week` | TINYINT | 현재 주차 (0~4), default 1 |
+| `current_week` | TINYINT | 현재 주차 (0~4), default 0 |
 | `balance` | INT | 잔액 단일 진실 공급원, default 500000 |
 | `created_at` | DATETIME | |
 | `updated_at` | DATETIME | |
@@ -49,7 +49,7 @@
 | `episode_month` | TINYINT | 1~6 |
 | `episode_week` | TINYINT | 0~4 |
 | `title` | VARCHAR(100) | |
-| `episode_type` | ENUM | `QUIZ`, `STORY`, `SEMINAR` |
+| `episode_type` | ENUM | `PROLOGUE`, `STORY`, `QUIZ`, `SEMINAR` |
 | `created_at` | DATETIME | |
 | `updated_at` | DATETIME | |
 
@@ -65,6 +65,7 @@
 | `scene_key` | VARCHAR(100) | 예: `scene-1` |
 | `scene_order` | TINYINT | 재생 순서 ≥ 1 |
 | `background_key` | VARCHAR(100) | 배경 이미지 에셋 키 |
+| `background_sub_key` | VARCHAR(100) NULL | 보조 배경 이미지 에셋 키 |
 | `bgm_key` | VARCHAR(100) NULL | BGM 에셋 키 |
 | `created_at` | DATETIME | |
 | `updated_at` | DATETIME | |
@@ -148,7 +149,7 @@
 |------|------|------|
 | `id` | BINARY(16) PK | UUID |
 | `session_id` | BINARY(16) FK | game_sessions.id |
-| `episode_id` | BINARY(16) NULL | episodes.id 참조용 |
+| `episode_id` | BINARY(16) FK | episodes.id |
 | `month` | TINYINT | 가계부 항목이 기록된 월 (1~6) |
 | `week` | TINYINT | 가계부 항목이 기록된 주차 (0~4) |
 | `entry_type` | ENUM | `CHOICE`, `FIXED_EXPENSE`, `INCOME`, `ADJUSTMENT` |
@@ -220,7 +221,49 @@
 | `episode_id` | BINARY(16) PK, FK | episodes.id |
 | `seminar_title` | VARCHAR(100) | |
 | `summary` | VARCHAR(255) NULL | |
-| `content` | TEXT | |
+| `created_at` | DATETIME | |
+| `updated_at` | DATETIME | |
+
+---
+
+### seminar_sections
+세미나 섹션 (세미나 1개 → N개 섹션)
+
+| 컬럼 | 타입 | 설명 |
+|------|------|------|
+| `id` | BINARY(16) PK | UUID |
+| `episode_id` | BINARY(16) FK | seminars.episode_id |
+| `display_order` | TINYINT | 섹션 표시 순서 ≥ 1 |
+| `title` | VARCHAR(100) | |
+| `created_at` | DATETIME | |
+| `updated_at` | DATETIME | |
+
+---
+
+### seminar_slide_points
+세미나 슬라이드 포인트 (섹션 1개 → N개 슬라이드 포인트)
+
+| 컬럼 | 타입 | 설명 |
+|------|------|------|
+| `id` | BINARY(16) PK | UUID |
+| `section_id` | BINARY(16) FK | seminar_sections.id |
+| `display_order` | TINYINT | 포인트 표시 순서 ≥ 1 |
+| `header` | VARCHAR(255) | 슬라이드 제목 |
+| `description` | VARCHAR(255) NULL | 슬라이드 부제목 |
+| `created_at` | DATETIME | |
+| `updated_at` | DATETIME | |
+
+---
+
+### seminar_slide_items
+세미나 슬라이드 항목 (슬라이드 포인트 1개 → N개 항목)
+
+| 컬럼 | 타입 | 설명 |
+|------|------|------|
+| `id` | BINARY(16) PK | UUID |
+| `slide_point_id` | BINARY(16) FK | seminar_slide_points.id |
+| `display_order` | TINYINT | 항목 표시 순서 ≥ 1 |
+| `content` | VARCHAR(255) | 항목 내용 |
 | `created_at` | DATETIME | |
 | `updated_at` | DATETIME | |
 
@@ -243,11 +286,13 @@
 | `fin_impulse_feedback` | TEXT NULL | AI 생성 충동소비 피드백 |
 | `fin_cheat_feedback` | TEXT NULL | AI 생성 금융사기 대응 피드백 |
 | `fin_all_feedback` | TEXT NULL | AI 생성 종합 피드백 |
+| `status` | ENUM | `PENDING`, `COMPLETED`, `FAILED`, `FAILED_AI_ERROR`, `FAILED_DATA_ERROR` |
 | `created_at` | DATETIME | |
 | `updated_at` | DATETIME | |
 
 > `ending_grade`는 FastAPI 응답값이 아니라 `final_balance` 기준 백엔드 계산 결과를 저장합니다.
 > `impulse_count`, `fraud_count`, `financial_behavior_count`도 FastAPI 응답값이 아니라 백엔드 집계 결과를 저장합니다.
+> `status`: `PENDING`=AI 처리 중, `COMPLETED`=완료, `FAILED_AI_ERROR`=AI 오류(재요청 가능), `FAILED_DATA_ERROR`=데이터 오류(재요청 불가), `FAILED`=레거시
 
 ---
 
@@ -268,4 +313,7 @@ episodes (1) ──── (N) episode_fixed_events
 episodes (1) ──── (N) quiz_questions
 quiz_questions (1) ──── (N) quiz_choices
 episodes (1) ──── (1) seminars
+seminars (1) ──── (N) seminar_sections
+seminar_sections (1) ──── (N) seminar_slide_points
+seminar_slide_points (1) ──── (N) seminar_slide_items
 ```

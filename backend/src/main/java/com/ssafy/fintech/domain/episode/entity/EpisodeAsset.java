@@ -52,8 +52,8 @@ public class EpisodeAsset extends BaseEntity {
 	@Column(name = "background_key", nullable = false, length = 100)
 	private String backgroundKey;
 
-	@Column(name = "bgm_key", length = 100)
-	private String bgmKey;
+	@Column(name = "background_sub_key", length = 100)
+	private String backgroundSubKey;
 
 	@Builder
 	private EpisodeAsset(
@@ -61,12 +61,12 @@ public class EpisodeAsset extends BaseEntity {
 		String sceneKey,
 		int sceneOrder,
 		String backgroundKey,
-		String bgmKey) {
+		String backgroundSubKey) {
 		this.episodeId = Objects.requireNonNull(episodeId, "episodeId must not be null");
 		this.sceneKey = requireText(sceneKey, "sceneKey");
 		this.sceneOrder = validateSceneOrder(sceneOrder);
 		this.backgroundKey = requireText(backgroundKey, "backgroundKey");
-		this.bgmKey = normalizeOptionalText(bgmKey);
+		this.backgroundSubKey = normalizeOptionalText(backgroundSubKey);
 	}
 
 	private static int validateSceneOrder(int sceneOrder) {

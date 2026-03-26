@@ -47,7 +47,6 @@ import com.ssafy.fintech.domain.episode.dto.response.SeminarEpisodeResult;
 import com.ssafy.fintech.domain.episode.dto.response.StoryChoiceDto;
 import com.ssafy.fintech.domain.episode.dto.response.StoryEpisodeResult;
 import com.ssafy.fintech.domain.episode.entity.enums.EpisodeType;
-import com.ssafy.fintech.domain.episode.entity.enums.SpeakerType;
 import com.ssafy.fintech.domain.episode.service.EpisodeService;
 
 @SpringBootTest(properties = "spring.profiles.active=test")
@@ -179,8 +178,8 @@ class EpisodeControllerTest {
 		@WithMockMember
 		@DisplayName("PROLOGUE 타입 응답 시 200과 scenes 반환")
 		void getEpisode_prologue_success() throws Exception {
-			SceneDto scene = new SceneDto(1, "office_day", "bgm_intro",
-				List.of(new DialogueDto(1, SpeakerType.ME, "안녕하세요, 저는 김싸피예요.", "me_default", "neutral", null)));
+			SceneDto scene = new SceneDto(1, "office_day", null,
+				List.of(new DialogueDto(1, "김싸피", "안녕하세요, 저는 김싸피예요.", "me_default", "neutral", null)));
 			PrologueEpisodeResult result = new PrologueEpisodeResult(UUID.randomUUID(), "금융 생활을 시작하는 나",
 				List.of(scene));
 			EpisodeResponse response = new EpisodeResponse(EpisodeType.PROLOGUE, result);
@@ -287,7 +286,7 @@ class EpisodeControllerTest {
 		void chooseStory_success() throws Exception {
 			ChoiceResultResponse response = new ChoiceResultResponse(
 				-300_000, 200_000,
-				List.of(new DialogueDto(1, SpeakerType.ME, "30만원이 사라졌어.", "me_default", "sad",
+				List.of(new DialogueDto(1, "김싸피", "30만원이 사라졌어.", "me_default", "sad",
 					"sfx_money_out")));
 
 			given(episodeService.chooseStory(any(), eq(sessionId), eq(episodeId), any()))

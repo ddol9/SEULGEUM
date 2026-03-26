@@ -315,11 +315,7 @@ public class GameServiceImpl implements GameService {
 	}
 
 	private SceneDto toPrologueScene(EpisodeAsset episodeAsset, String nickname) {
-		List<Dialogue> dialogues = dialogueRepository
-			.findByEpisodeAssetIdOrderByOrderIndex(episodeAsset.getId())
-			.stream()
-			.toList();
-
+		List<Dialogue> dialogues = dialogueRepository.findByEpisodeAssetIdOrderByOrderIndex(episodeAsset.getId());
 		return SceneDto.ofPrologue(episodeAsset, dialogues, nickname);
 	}
 

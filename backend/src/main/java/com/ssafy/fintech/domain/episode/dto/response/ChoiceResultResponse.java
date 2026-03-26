@@ -11,11 +11,12 @@ public record ChoiceResultResponse(
 	public static ChoiceResultResponse of(
 		Integer balanceDelta,
 		Integer balanceAfter,
-		List<ChoiceResultDialogue> dialogues) {
+		List<ChoiceResultDialogue> dialogues,
+		String nickname) {
 
 		return new ChoiceResultResponse(
 			balanceDelta,
 			balanceAfter,
-			dialogues.stream().map(DialogueDto::from).toList());
+			dialogues.stream().map(d -> DialogueDto.from(d, nickname)).toList());
 	}
 }
