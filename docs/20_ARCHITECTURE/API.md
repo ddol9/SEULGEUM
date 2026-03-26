@@ -297,7 +297,8 @@ GET /api/v1/sessions
       "currentMonth": 3,
       "currentWeek": 2,
       "nextMonth": 3,
-      "nextWeek": 3
+      "nextWeek": 3,
+      "balance": 500000
     }
   }
 }
@@ -317,6 +318,7 @@ GET /api/v1/sessions
 | `session.currentWeek` | 현재 진행 중인 주차 (0~4). 이어하기 진입 시 에피소드 조회 API의 `week` 파라미터로 사용 |
 | `session.nextMonth` | 현재 세션 진행 위치 이후 다음으로 이동할 월 |
 | `session.nextWeek` | 현재 세션 진행 위치 이후 다음으로 이동할 주차 |
+| `session.balance` | 현재 세션의 잔액 |
 
 ---
 

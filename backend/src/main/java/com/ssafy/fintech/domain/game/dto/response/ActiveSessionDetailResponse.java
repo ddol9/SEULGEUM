@@ -11,7 +11,8 @@ public record ActiveSessionDetailResponse(
 	int currentMonth,
 	int currentWeek,
 	Integer nextMonth,
-	Integer nextWeek) {
+	Integer nextWeek,
+	int balance) {
 
 	public static ActiveSessionDetailResponse of(
 		GameSession gameSession,
@@ -23,6 +24,7 @@ public record ActiveSessionDetailResponse(
 			gameSession.getCurrentMonth(),
 			gameSession.getCurrentWeek(),
 			nextMonth,
-			nextWeek);
+			nextWeek,
+			gameSession.getBalance());
 	}
 }
