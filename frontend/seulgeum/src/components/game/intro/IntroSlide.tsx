@@ -58,9 +58,9 @@ export const IntroSlide = ({
   return (
     <div className="min-h-screen bg-linear-to-b from-[#1B2847] to-[#1e3461] flex flex-col items-center justify-center px-6 py-12">
       {/* 상단 진행 바 */}
-      <div className="w-full max-w-xs mb-8">
+      {/* <div className="w-full max-w-xs mb-8">
         <ProgressBar current={slideIndex + 1} total={totalSlides} />
-      </div>
+      </div> */}
 
       {/* 내용 카드 – 인지 부하 감소를 위해 여백을 충분히 확보 */}
       <article
