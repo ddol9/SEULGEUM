@@ -32,7 +32,7 @@ export const DialogueBox = ({ line }: DialogueBoxProps) => {
   // 내레이터: 반투명 검정 배경의 중앙 텍스트
   if (speaker === '내레이터') {
     return (
-      <div className="px-8 py-5 pr-32 bg-black/50 backdrop-blur-sm border-t border-white/10">
+      <div className="px-8 pt-5 pb-8 pr-32 bg-black/50 backdrop-blur-sm border-t border-white/10">
         <p className="text-white/90 text-lg leading-relaxed italic text-center">{talk}</p>
       </div>
     );
@@ -41,7 +41,7 @@ export const DialogueBox = ({ line }: DialogueBoxProps) => {
   const badgeClass = getSpeakerColor(speaker, nickname);
 
   return (
-    <div className="px-5 py-4 pr-32 bg-black/55 backdrop-blur-sm border-t border-white/10">
+    <div className="px-5 pt-4 pb-8 pr-32 bg-black/55 backdrop-blur-sm border-t border-white/10">
       <span className={`inline-block text-base font-bold px-3.5 py-1 rounded-full mb-2 ${badgeClass}`}>
         {speaker}
       </span>

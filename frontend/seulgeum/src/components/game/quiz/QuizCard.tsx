@@ -50,8 +50,8 @@ export const QuizCard = ({
 
       <div className="p-4 space-y-3">
         {/* 질문 */}
-        <div className="bg-blue-50 rounded-xl p-3">
-          <p className="text-gray-900 font-bold text-sm leading-relaxed text-center">
+        <div className="bg-blue-50 rounded-xl p-4">
+          <p className="text-gray-900 font-bold text-lg leading-relaxed text-center">
             {question.questionText}
           </p>
         </div>
@@ -131,7 +131,7 @@ export const QuizCard = ({
 
 const QuizProgress = ({ current, total }: { current: number; total: number }) => (
   <div className="flex items-center justify-between">
-    <span className="text-gray-500 text-xs font-medium">진행 상황 ({current}/{total})</span>
+    <span className="text-gray-500 text-sm font-medium">진행 상황 ({current}/{total})</span>
     <div className="flex gap-1.5">
       {Array.from({ length: total }).map((_, i) => (
         <div
@@ -173,7 +173,7 @@ const QuizOption = ({ choice, isSelected, isAnswered, isCorrect, onClick }: Quiz
     <button
       onClick={() => onClick(choice)}
       disabled={isAnswered}
-      className={`w-full text-left p-3.5 rounded-xl border text-sm font-medium flex items-center gap-3 transition-all disabled:cursor-default active:scale-[0.99] ${style}`}
+      className={`w-full text-left p-4 rounded-xl border text-base font-medium flex items-center gap-3 transition-all disabled:cursor-default active:scale-[0.99] ${style}`}
     >
       <span className="flex-1">{choice.choiceText}</span>
       {icon}

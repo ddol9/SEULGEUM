@@ -54,12 +54,12 @@ export const LearningPage = () => {
         <div className="max-w-2xl mx-auto space-y-6">
           {/* 헤더 */}
           <div>
-            <span className="inline-block bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">
+            <span className="inline-block bg-blue-100 text-blue-700 text-sm font-bold px-3 py-1 rounded-full">
               {displayMonth}월 4주차 학습
             </span>
-            <h2 className="text-gray-900 text-2xl font-black mt-3">{currentSeminar.seminarTitle}</h2>
+            <h2 className="text-gray-900 text-3xl font-black mt-3">{currentSeminar.seminarTitle}</h2>
             {currentSeminar.summary && (
-              <p className="text-gray-500 text-sm mt-2 leading-relaxed">{currentSeminar.summary}</p>
+              <p className="text-gray-500 text-base mt-2 leading-relaxed">{currentSeminar.summary}</p>
             )}
           </div>
 
@@ -70,9 +70,9 @@ export const LearningPage = () => {
               .sort((a, b) => a.displayOrder - b.displayOrder)
               .map((section) => (
                 <div key={section.id} className="bg-white rounded-2xl px-5 py-5 shadow-sm border border-gray-100">
-                  <h3 className="text-gray-900 font-bold text-base mb-3">{section.title}</h3>
+                  <h3 className="text-seulgeum-blue font-bold text-xl mb-3 pl-3 border-l-4 border-seulgeum-blue">{section.title}</h3>
                   {section.summary && (
-                    <p className="text-gray-500 text-xs mb-3">{section.summary}</p>
+                    <p className="text-gray-500 text-sm mb-3">{section.summary}</p>
                   )}
                   <div className="space-y-3">
                     {section.slidePoints
@@ -80,16 +80,16 @@ export const LearningPage = () => {
                       .sort((a, b) => a.displayOrder - b.displayOrder)
                       .map((point) => (
                         <div key={point.id}>
-                          <p className="text-gray-800 font-semibold text-sm mb-1">{point.header}</p>
+                          <p className="text-gray-600 font-semibold text-sm mb-3 bg-gray-50 px-2 py-0.5 rounded-md inline-block">{point.header}</p>
                           {point.description && (
-                            <p className="text-gray-500 text-xs mb-1">{point.description}</p>
+                            <p className="text-gray-500 text-sm mb-1">{point.description}</p>
                           )}
                           <ul className="space-y-1">
                             {point.slideItems
                               .slice()
                               .sort((a, b) => a.displayOrder - b.displayOrder)
                               .map((item) => (
-                                <li key={item.id} className="text-gray-700 text-sm leading-relaxed flex gap-2">
+                                <li key={item.id} className="text-gray-700 text-base leading-relaxed flex gap-2">
                                   <span className="text-seulgeum-blue mt-0.5 shrink-0">•</span>
                                   <span>{item.content}</span>
                                 </li>
