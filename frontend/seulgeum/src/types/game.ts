@@ -42,6 +42,7 @@ export interface ApiSessionInfo {
   currentWeek: number;
   nextMonth: number;
   nextWeek: number;
+  balance: number;
 }
 
 /**
