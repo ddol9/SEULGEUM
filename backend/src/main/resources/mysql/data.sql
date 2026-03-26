@@ -930,6 +930,7 @@ INSERT INTO episode_fixed_events (id, episode_id, entry_type, title, description
 (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m1w, 'INCOME',        '월급',    '여섯 번째 월급',        1800000,  1, NOW(), NOW()),
 (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m3w, 'FIXED_EXPENSE', '월세',    '이번 달 월세',          -500000,  1, NOW(), NOW()),
 (UNHEX(REPLACE(UUID(), '-', '')), @ep_6m3w, 'FIXED_EXPENSE', '생활비',  '이번 달 생활비',        -700000,  2, NOW(), NOW()),
+(UNHEX(REPLACE(UUID(), '-', '')), @ep_6m3w, 'ADJUSTMENT',    '노트북 구매','목표 달성! 노트북 구매', -800000, 3, NOW(), NOW());
 
 -- ============================================================
 -- 7. 퀴즈 에피소드 episodes (6개 — 2월~6월 퀴즈, episode_week=0)
