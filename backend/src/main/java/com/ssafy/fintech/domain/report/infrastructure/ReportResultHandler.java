@@ -49,7 +49,9 @@ public class ReportResultHandler {
 				return;
 			}
 
-			if (report.getStatus() == ReportStatus.FAILED) {
+			if (report.getStatus() == ReportStatus.FAILED
+				|| report.getStatus() == ReportStatus.FAILED_AI_ERROR
+				|| report.getStatus() == ReportStatus.FAILED_DATA_ERROR) {
 				log.warn("[ReportResultHandler] FAILED 상태 보고서에 SUCCESS 메시지 수신 - 무시. sessionId={}", sessionId);
 				reportRedisRepository.removePending(sessionId);
 				return;
@@ -57,11 +59,11 @@ public class ReportResultHandler {
 
 			validateSuccessPayload(payload);
 			report.changeFeedback(
-				payload.finKnowFeedback(),
-				payload.finActFeedback(),
-				payload.finImpulseFeedback(),
-				payload.finCheatFeedback(),
-				payload.finAllFeedback());
+				payload.feedback().FinKnow(),
+				payload.feedback().FinAct(),
+				payload.feedback().FinImpulse(),
+				payload.feedback().FinCheat(),
+				payload.feedback().FinAll());
 
 			reportRedisRepository.removePending(sessionId);
 			log.info("[ReportResultHandler] 보고서 feedback 저장 완료. sessionId={}", sessionId);
@@ -73,24 +75,36 @@ public class ReportResultHandler {
 	@Transactional
 	public void markFailedBySessionId(UUID sessionId) {
 		diagnosisReportRepository.findBySessionId(sessionId)
-			.ifPresent(DiagnosisReport::markFailed);
-		log.error("[ReportResultHandler] 타임아웃 최대 재시도 초과로 FAILED 전이. sessionId={}", sessionId);
+			.ifPresent(DiagnosisReport::markFailedAiError);
+		log.error("[ReportResultHandler] 타임아웃 최대 재시도 초과로 FAILED_AI_ERROR 전이. sessionId={}", sessionId);
 	}
 
 	@Transactional
 	public void handleFailed(String message) {
 		try {
 			ReportFailedPayload payload = objectMapper.readValue(message, ReportFailedPayload.class);
+			if (payload.sessionId() == null) {
+				log.warn("[ReportResultHandler] FAILED 메시지에 sessionId 없음. message={}", message);
+				return;
+			}
 			UUID sessionId = UUID.fromString(payload.sessionId());
-			int retryCount = payload.retryCount();
+			int retryCount = reportRedisRepository.getPendingRetryCount(sessionId);
 
-			log.warn("[ReportResultHandler] AI 보고서 생성 실패. sessionId={}, errorCode={}, retryCount={}",
-				sessionId, payload.errorCode(), retryCount);
+			log.warn("[ReportResultHandler] AI 보고서 생성 실패. sessionId={}, errors={}, retryCount={}",
+				sessionId, payload.errors(), retryCount);
+
+			if ("DATA_ERROR".equals(payload.errorType())) {
+				log.error("[ReportResultHandler] 데이터 오류로 즉시 FAILED. sessionId={}", sessionId);
+				diagnosisReportRepository.findBySessionId(sessionId)
+					.ifPresent(DiagnosisReport::markFailedDataError);
+				reportRedisRepository.removePending(sessionId);
+				return;
+			}
 
 			if (retryCount >= MAX_RETRY_COUNT) {
 				log.error("[ReportResultHandler] 최대 재시도 초과. sessionId={}", sessionId);
 				diagnosisReportRepository.findBySessionId(sessionId)
-					.ifPresent(DiagnosisReport::markFailed);
+					.ifPresent(DiagnosisReport::markFailedAiError);
 				reportRedisRepository.removePending(sessionId);
 				return;
 			}
@@ -108,12 +122,8 @@ public class ReportResultHandler {
 				original.sessionId(),
 				newRetryCount,
 				original.finalBalance(),
-				original.endingGrade(),
-				original.impulseCount(),
-				original.fraudCount(),
-				original.financialBehaviorCount(),
 				original.storyChoices(),
-				original.quizResults());
+				original.quizSummary());
 
 			String retryJson = objectMapper.writeValueAsString(retryPayload);
 			reportRedisRepository.updatePendingPayload(sessionId, retryJson, newRetryCount);
@@ -125,11 +135,12 @@ public class ReportResultHandler {
 	}
 
 	private void validateSuccessPayload(ReportSuccessPayload payload) {
-		if (!hasText(payload.finKnowFeedback())
-			|| !hasText(payload.finActFeedback())
-			|| !hasText(payload.finImpulseFeedback())
-			|| !hasText(payload.finCheatFeedback())
-			|| !hasText(payload.finAllFeedback())) {
+		if (payload.feedback() == null
+			|| !hasText(payload.feedback().FinKnow())
+			|| !hasText(payload.feedback().FinAct())
+			|| !hasText(payload.feedback().FinImpulse())
+			|| !hasText(payload.feedback().FinCheat())
+			|| !hasText(payload.feedback().FinAll())) {
 			throw new IllegalArgumentException("report success payload contains blank feedback");
 		}
 	}

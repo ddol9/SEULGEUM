@@ -17,7 +17,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.fintech.common.exception.BusinessException;
 import com.ssafy.fintech.domain.episode.entity.Episode;
 import com.ssafy.fintech.domain.episode.entity.StoryChoiceOption;
-import com.ssafy.fintech.domain.episode.entity.enums.ReportCategory;
 import com.ssafy.fintech.domain.episode.repository.EpisodeRepository;
 import com.ssafy.fintech.domain.episode.repository.StoryChoiceOptionRepository;
 import com.ssafy.fintech.domain.game.entity.GameSession;
@@ -31,6 +30,7 @@ import com.ssafy.fintech.domain.quiz.entity.QuizChoice;
 import com.ssafy.fintech.domain.quiz.entity.QuizQuestion;
 import com.ssafy.fintech.domain.quiz.repository.QuizChoiceRepository;
 import com.ssafy.fintech.domain.quiz.repository.QuizQuestionRepository;
+import com.ssafy.fintech.domain.report.dto.queue.QuizSummaryPayload;
 import com.ssafy.fintech.domain.report.dto.queue.ReportInputPayload;
 import com.ssafy.fintech.domain.report.dto.queue.StoryChoicePayload;
 import com.ssafy.fintech.domain.report.dto.queue.WrongQuestionPayload;
@@ -84,8 +84,17 @@ public class ReportServiceImpl implements ReportService {
 			if (report.getStatus() == ReportStatus.COMPLETED) {
 				throw new BusinessException(REPORT_ALREADY_EXISTS);
 			}
-			if (report.getStatus() == ReportStatus.FAILED) {
+			if (report.getStatus() == ReportStatus.FAILED
+				|| report.getStatus() == ReportStatus.FAILED_DATA_ERROR) {
 				throw new BusinessException(REPORT_GENERATION_FAILED);
+			}
+			if (report.getStatus() == ReportStatus.FAILED_AI_ERROR) {
+				report.resetToPending();
+				ReportInputPayload payload = buildInputPayload(sessionId, session, 0);
+				String payloadJson = toJson(payload);
+				reportRedisRepository.markPending(sessionId, payloadJson);
+				reportRedisRepository.pushToInputQueue(payloadJson);
+				return ReportAcceptedResponse.of(sessionId);
 			}
 			return ReportAcceptedResponse.of(sessionId); // PENDING → 처리 중 202
 		}
@@ -96,13 +105,21 @@ public class ReportServiceImpl implements ReportService {
 
 		ReportInputPayload payload = buildInputPayload(sessionId, session, 0);
 
+		int impulseCount = (int)payload.storyChoices().stream()
+			.filter(c -> "IMPULSE".equals(c.reportCategory())).count();
+		int fraudCount = (int)payload.storyChoices().stream()
+			.filter(c -> "FRAUD".equals(c.reportCategory())).count();
+		int financialBehaviorCount = (int)payload.storyChoices().stream()
+			.filter(c -> "FINANCIAL".equals(c.reportCategory())).count();
+		EndingGrade endingGrade = calculateEndingGrade(payload.finalBalance());
+
 		DiagnosisReport report = DiagnosisReport.builder()
 			.sessionId(sessionId)
-			.endingGrade(EndingGrade.valueOf(payload.endingGrade()))
+			.endingGrade(endingGrade)
 			.finalBalance(payload.finalBalance())
-			.impulseCount(payload.impulseCount())
-			.fraudCount(payload.fraudCount())
-			.financialBehaviorCount(payload.financialBehaviorCount())
+			.impulseCount(impulseCount)
+			.fraudCount(fraudCount)
+			.financialBehaviorCount(financialBehaviorCount)
 			.build();
 		diagnosisReportRepository.save(report);
 
@@ -160,7 +177,6 @@ public class ReportServiceImpl implements ReportService {
 
 	private ReportInputPayload buildInputPayload(UUID sessionId, GameSession session, int retryCount) {
 		int finalBalance = session.getBalance();
-		EndingGrade endingGrade = calculateEndingGrade(finalBalance);
 
 		List<SessionStoryAnswer> storyAnswers = sessionStoryAnswerRepository.findAllBySessionId(sessionId);
 
@@ -175,25 +191,6 @@ public class ReportServiceImpl implements ReportService {
 			.stream()
 			.collect(Collectors.toMap(Episode::getId, Function.identity()));
 
-		int impulseCount = 0;
-		int fraudCount = 0;
-		int financialBehaviorCount = 0;
-
-		for (SessionStoryAnswer answer : storyAnswers) {
-			StoryChoiceOption choice = choiceMap.get(answer.getChoiceId());
-			if (choice == null) {
-				continue;
-			}
-			ReportCategory category = choice.getReportCategory();
-			if (category == ReportCategory.IMPULSE) {
-				impulseCount++;
-			} else if (category == ReportCategory.FRAUD) {
-				fraudCount++;
-			} else if (category == ReportCategory.FINANCIAL) {
-				financialBehaviorCount++;
-			}
-		}
-
 		List<StoryChoicePayload> storyChoicePayloads = storyAnswers.stream()
 			.map(answer -> {
 				StoryChoiceOption choice = choiceMap.get(answer.getChoiceId());
@@ -202,61 +199,77 @@ public class ReportServiceImpl implements ReportService {
 					return null;
 				}
 				return new StoryChoicePayload(
-					episode.getMonth(),
-					episode.getWeek(),
 					episode.getEpisodeKey(),
 					episode.getTitle(),
+					choice.getOptionLabel().name(),
 					choice.getDescription(),
+					choice.getBalanceDelta(),
 					choice.getReportCategory().name());
 			})
 			.filter(p -> p != null)
 			.toList();
 
-		List<WrongQuestionPayload> wrongQuestionPayloads = buildWrongQuestionPayloads(sessionId);
+		QuizSummaryPayload quizSummary = buildQuizSummaryPayload(sessionId);
 
 		return new ReportInputPayload(
 			sessionId.toString(),
 			retryCount,
 			finalBalance,
-			endingGrade.name(),
-			impulseCount,
-			fraudCount,
-			financialBehaviorCount,
 			storyChoicePayloads,
-			wrongQuestionPayloads);
+			quizSummary);
 	}
 
-	private List<WrongQuestionPayload> buildWrongQuestionPayloads(UUID sessionId) {
+	private QuizSummaryPayload buildQuizSummaryPayload(UUID sessionId) {
 		List<SessionQuizAnswer> quizAnswers = sessionQuizAnswerRepository.findAllBySessionId(sessionId);
-		if (quizAnswers.isEmpty()) {
-			return List.of();
+		int totalCount = quizAnswers.size();
+		if (totalCount == 0) {
+			return new QuizSummaryPayload(0, 0, List.of());
 		}
 
 		List<UUID> choiceIds = quizAnswers.stream().map(SessionQuizAnswer::getChoiceId).toList();
-		List<QuizChoice> wrongChoices = quizChoiceRepository.findAllById(choiceIds)
+		Map<UUID, QuizChoice> choiceMap = quizChoiceRepository.findAllById(choiceIds)
 			.stream()
+			.collect(Collectors.toMap(QuizChoice::getId, Function.identity()));
+
+		int correctCount = (int)choiceIds.stream()
+			.filter(id -> {
+				QuizChoice c = choiceMap.get(id);
+				return c != null && c.isCorrect();
+			})
+			.count();
+
+		List<UUID> wrongQuestionIds = choiceMap.values().stream()
 			.filter(c -> !c.isCorrect())
+			.map(QuizChoice::getQuestionId)
+			.distinct()
 			.toList();
 
-		if (wrongChoices.isEmpty()) {
-			return List.of();
+		if (wrongQuestionIds.isEmpty()) {
+			return new QuizSummaryPayload(totalCount, correctCount, List.of());
 		}
 
-		List<UUID> questionIds = wrongChoices.stream().map(QuizChoice::getQuestionId).toList();
-		Map<UUID, QuizQuestion> questionMap = quizQuestionRepository.findAllById(questionIds)
+		Map<UUID, QuizQuestion> questionMap = quizQuestionRepository.findAllById(wrongQuestionIds)
 			.stream()
 			.collect(Collectors.toMap(QuizQuestion::getId, Function.identity()));
 
-		return wrongChoices.stream()
-			.map(choice -> {
-				QuizQuestion question = questionMap.get(choice.getQuestionId());
-				if (question == null) {
+		Map<UUID, String> correctAnswerMap = quizChoiceRepository.findByQuestionIdIn(wrongQuestionIds)
+			.stream()
+			.filter(QuizChoice::isCorrect)
+			.collect(Collectors.toMap(QuizChoice::getQuestionId, QuizChoice::getChoiceText));
+
+		List<WrongQuestionPayload> wrongQuestions = wrongQuestionIds.stream()
+			.map(qId -> {
+				QuizQuestion question = questionMap.get(qId);
+				String correctAnswer = correctAnswerMap.get(qId);
+				if (question == null || correctAnswer == null) {
 					return null;
 				}
-				return new WrongQuestionPayload(question.getQuestionText(), question.getExplanation());
+				return new WrongQuestionPayload(question.getQuestionText(), correctAnswer);
 			})
 			.filter(p -> p != null)
 			.toList();
+
+		return new QuizSummaryPayload(totalCount, correctCount, wrongQuestions);
 	}
 
 	private static EndingGrade calculateEndingGrade(int finalBalance) {

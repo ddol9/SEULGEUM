@@ -132,6 +132,7 @@ class ReportResultHandlerTest {
 		void retries_when_retryCount_below_max() throws Exception {
 			given(reportRedisRepository.getPendingPayload(sessionId))
 				.willReturn(inputPayloadJson(sessionIdStr, 1, 400_000, "B"));
+			given(reportRedisRepository.getPendingRetryCount(sessionId)).willReturn(1);
 
 			handler.handleFailed(failedPayload(sessionIdStr, 1));
 
@@ -164,10 +165,11 @@ class ReportResultHandlerTest {
 		void gives_up_when_max_retry_exceeded() throws Exception {
 			DiagnosisReport report = reportWithoutFeedback(sessionId);
 			given(diagnosisReportRepository.findBySessionId(sessionId)).willReturn(Optional.of(report));
+			given(reportRedisRepository.getPendingRetryCount(sessionId)).willReturn(3);
 
 			handler.handleFailed(failedPayload(sessionIdStr, 3));
 
-			assertThat(report.getStatus()).isEqualTo(ReportStatus.FAILED);
+			assertThat(report.getStatus()).isEqualTo(ReportStatus.FAILED_AI_ERROR);
 			then(reportRedisRepository).should(never()).pushToInputQueue(any());
 			then(reportRedisRepository).should().removePending(sessionId);
 		}
@@ -197,7 +199,7 @@ class ReportResultHandlerTest {
 
 			handler.markFailedBySessionId(sessionId);
 
-			assertThat(report.getStatus()).isEqualTo(ReportStatus.FAILED);
+			assertThat(report.getStatus()).isEqualTo(ReportStatus.FAILED_AI_ERROR);
 		}
 
 		@Test
@@ -215,18 +217,20 @@ class ReportResultHandlerTest {
 		return """
 			{
 			  "sessionId": "%s",
-			  "finKnowFeedback": "금융지식 피드백",
-			  "finActFeedback": "금융행동 피드백",
-			  "finImpulseFeedback": "충동구매 피드백",
-			  "finCheatFeedback": "보이스피싱 피드백",
-			  "finAllFeedback": "종합 피드백"
+			  "feedback": {
+			    "FinKnow": "금융지식 피드백",
+			    "FinAct": "금융행동 피드백",
+			    "FinImpulse": "충동구매 피드백",
+			    "FinCheat": "보이스피싱 피드백",
+			    "FinAll": "종합 피드백"
+			  }
 			}""".formatted(sessionId);
 	}
 
 	private String failedPayload(String sessionId, int retryCount) {
 		return """
-			{"sessionId": "%s", "errorCode": "AI_PROCESSING_ERROR", "retryCount": %d}
-			""".formatted(sessionId, retryCount);
+			{"sessionId": "%s", "errorType": "AI_ERROR", "errors": []}
+			""".formatted(sessionId);
 	}
 
 	private String inputPayloadJson(String sessionId, int retryCount, int balance, String grade) {
@@ -235,13 +239,9 @@ class ReportResultHandlerTest {
 			  "sessionId": "%s",
 			  "retryCount": %d,
 			  "finalBalance": %d,
-			  "endingGrade": "%s",
-			  "impulseCount": 0,
-			  "fraudCount": 0,
-			  "financialBehaviorCount": 0,
 			  "storyChoices": [],
-			  "quizResults": []
-			}""".formatted(sessionId, retryCount, balance, grade);
+			  "quizSummary": {"totalCount": 0, "correctCount": 0, "wrongQuestions": []}
+			}""".formatted(sessionId, retryCount, balance);
 	}
 
 	private DiagnosisReport reportWithoutFeedback(UUID sessionId) {

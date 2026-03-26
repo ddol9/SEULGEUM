@@ -57,12 +57,8 @@ public class ReportTimeoutScheduler {
 					original.sessionId(),
 					newRetryCount,
 					original.finalBalance(),
-					original.endingGrade(),
-					original.impulseCount(),
-					original.fraudCount(),
-					original.financialBehaviorCount(),
 					original.storyChoices(),
-					original.quizResults());
+					original.quizSummary());
 
 				String retryJson = objectMapper.writeValueAsString(retryPayload);
 				reportRedisRepository.updatePendingPayload(sessionId, retryJson, newRetryCount);
