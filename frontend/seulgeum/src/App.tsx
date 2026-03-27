@@ -70,7 +70,7 @@ const GameRoute = () => {
     if (phase !== 'ended') return;
     setMinDelayDone(false);
     setShowResult(false);
-    const timer = setTimeout(() => setMinDelayDone(true), 5000);
+    const timer = setTimeout(() => setMinDelayDone(true), 8000);
     return () => clearTimeout(timer);
   }, [phase]);
 
@@ -99,7 +99,7 @@ const GameRoute = () => {
               최근 7회 플레이 기록과 함께 비교해 보세요.
             </p>
             <button
-              onClick={() => { navigate('/report'); resetGame(); }}
+              onClick={() => navigate('/report')}
               className="w-full mt-2 bg-seulgeum-blue text-white font-bold py-3 rounded-2xl hover:bg-blue-500 transition-all"
             >
               내 리포트 보러가기 →
