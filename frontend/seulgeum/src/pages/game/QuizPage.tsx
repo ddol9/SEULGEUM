@@ -136,6 +136,7 @@ export const QuizPage = () => {
           <p className="text-xs text-amber-600 font-semibold mt-1.5">💡 첫 시도에 맞히면 문제당 +1만원 보너스!</p>
         </div>
 
+        <div className="flex-1 overflow-hidden px-6 pb-3">
           {currentQuestion ? (
             <QuizCard
               key={questionIndex}
