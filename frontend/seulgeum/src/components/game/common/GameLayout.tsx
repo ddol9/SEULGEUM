@@ -25,7 +25,7 @@ export const GameLayout = ({
   hideHeader = false,
   hideSideButtons = false,
 }: GameLayoutProps) => {
-  const { month, week, balance, resetGame } = useGameStore();
+  const { month, week, balance, resetGame, sessionId } = useGameStore();
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [counselingOpen, setCounselingOpen] = useState(false);
   const [bgError, setBgError] = useState(false);
@@ -133,7 +133,7 @@ export const GameLayout = ({
 
             {/* ─── 모달 레이어 ─── */}
             {ledgerOpen && <LedgerModal onClose={() => setLedgerOpen(false)} />}
-            {counselingOpen && <CounselingModal onClose={() => setCounselingOpen(false)} />}
+            {counselingOpen && <CounselingModal onClose={() => setCounselingOpen(false)} gameSessionId={sessionId ?? undefined} />}
           </div>
         </div>
       </div>
