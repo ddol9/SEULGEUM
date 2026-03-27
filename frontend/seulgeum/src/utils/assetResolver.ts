@@ -12,7 +12,7 @@
  *         {emotion}.png     ← emotion (없으면 default.png)
  */
 
-/** .jpg로 저장된 배경 파일 목록 (key/subKey 형태) */
+/** .jpg로 저장된 배경 에셋 키 목록 (나머지는 .png) */
 const JPG_BG_SET = new Set<string>([
   'concert/concert_poster',
   'concert/concert_hall',
@@ -21,6 +21,10 @@ const JPG_BG_SET = new Set<string>([
   'department_store/shoes_closeup',
   'department_store/bag_closeup',
   'department_store/jewelry_closeup',
+  'department_store/female_outfit_400k_closeup',
+  'department_store/male_outfit_400k_closeup',
+  'department_store/female_outfit_150k_closeup',
+  'department_store/male_outfit_150k_closeup',
   'room/wedding_invitation_closeup',
   'wedding/default',
   'living_room/carnation',
@@ -28,9 +32,9 @@ const JPG_BG_SET = new Set<string>([
 
 export function getBgUrl(key: string, subKey?: string | null): string {
   const sub = subKey ?? 'default';
-  const id = `${key}/${sub}`;
-  const ext = JPG_BG_SET.has(id) ? 'jpg' : 'png';
-  return `/assets/backgrounds/${id}.${ext}`;
+  const assetKey = `${key}/${sub}`;
+  const ext = JPG_BG_SET.has(assetKey) ? 'jpg' : 'png';
+  return `/assets/backgrounds/${assetKey}.${ext}`;
 }
 
 export function getCharUrl(key: string | null | undefined, emotion?: string | null): string {
