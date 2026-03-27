@@ -70,6 +70,10 @@ const persistMessages = (id: number, msgs: Message[]) => {
   }
 };
 
+export const clearAllChatHistory = () => {
+  COUNSELORS.forEach((c) => localStorage.removeItem(STORAGE_KEY(c.id)));
+};
+
 // ──────────────────────────────────────────────────────────
 // 메인 컴포넌트
 // ──────────────────────────────────────────────────────────
@@ -86,8 +90,12 @@ export const CounselingModal = ({ onClose }: CounselingModalProps) => {
     Object.fromEntries(
       COUNSELORS.map((c) => {
         const saved = loadSavedMessages(c.id);
+        if (saved.length > 0) {
+          // 이전 대화가 있으면 greeting 없이 이전 대화만 표시
+          return [c.id, saved];
+        }
         const greeting = { id: 0, from: 'counselor' as const, text: c.greeting };
-        return [c.id, [...saved, greeting]];
+        return [c.id, [greeting]];
       })
     )
   );
@@ -176,10 +184,27 @@ const ChatScreen = ({ counselor, messages, prevCount, onMessagesChange, onBack }
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setInput(e.target.value);
+    const ta = textareaRef.current;
+    if (ta) {
+      ta.style.height = 'auto';
+      ta.style.height = `${ta.scrollHeight}px`;
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
 
   const sendMessage = async () => {
     const trimmed = input.trim();
@@ -188,6 +213,9 @@ const ChatScreen = ({ counselor, messages, prevCount, onMessagesChange, onBack }
     const userMsg: Message = { id: Date.now(), from: 'user', text: trimmed };
     setInput('');
     setIsLoading(true);
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+    }
 
     onMessagesChange([...messages, userMsg]);
 
@@ -239,14 +267,14 @@ const ChatScreen = ({ counselor, messages, prevCount, onMessagesChange, onBack }
       </div>
 
       {/* 메시지 목록 */}
-      <div className="flex-1 overflow-y-auto px-4 py-3">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-3">
         {/* 이전 세션 메시지 */}
         {prevCount > 0 && (
           <div className="space-y-3 opacity-40 mb-3">
             {messages.slice(0, prevCount).map((msg) => (
               <div
                 key={msg.id}
-                className={`flex gap-2 ${msg.from === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
+                className={`flex gap-2 min-w-0 ${msg.from === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
               >
                 {msg.from === 'counselor' && (
                   <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-base shrink-0 self-end">
@@ -254,7 +282,7 @@ const ChatScreen = ({ counselor, messages, prevCount, onMessagesChange, onBack }
                   </div>
                 )}
                 <div
-                  className={`max-w-[75%] px-3 py-2 rounded-2xl text-sm leading-relaxed ${
+                  className={`max-w-[75%] min-w-0 wrap-break-word px-3 py-2 rounded-2xl text-sm leading-relaxed ${
                     msg.from === 'user'
                       ? 'bg-seulgeum-blue text-white rounded-br-sm'
                       : 'bg-gray-100 text-gray-800 rounded-bl-sm'
@@ -281,7 +309,7 @@ const ChatScreen = ({ counselor, messages, prevCount, onMessagesChange, onBack }
           {messages.slice(prevCount).map((msg) => (
             <div
               key={msg.id}
-              className={`flex gap-2 ${msg.from === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
+              className={`flex gap-2 min-w-0 ${msg.from === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
             >
               {msg.from === 'counselor' && (
                 <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-base shrink-0 self-end">
@@ -289,7 +317,7 @@ const ChatScreen = ({ counselor, messages, prevCount, onMessagesChange, onBack }
                 </div>
               )}
               <div
-                className={`max-w-[75%] px-3 py-2 rounded-2xl text-sm leading-relaxed ${
+                className={`max-w-[75%] min-w-0 wrap-break-word px-3 py-2 rounded-2xl text-sm leading-relaxed ${
                   msg.from === 'user'
                     ? 'bg-seulgeum-blue text-white rounded-br-sm'
                     : 'bg-gray-100 text-gray-800 rounded-bl-sm'
@@ -304,15 +332,16 @@ const ChatScreen = ({ counselor, messages, prevCount, onMessagesChange, onBack }
       </div>
 
       {/* 입력 */}
-      <div className="px-4 py-3 border-t border-gray-100 flex gap-2">
-        <input
-          type="text"
+      <div className="px-4 py-3 border-t border-gray-100 flex gap-2 items-end">
+        <textarea
+          ref={textareaRef}
+          rows={1}
           value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+          onChange={handleInput}
+          onKeyDown={handleKeyDown}
           placeholder={isLoading ? '상대방이 입력 중입니다...' : '메시지를 입력하세요...'}
           disabled={isLoading}
-          className="flex-1 bg-gray-50 border border-gray-200 rounded-full px-4 py-2 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-blue-400 disabled:opacity-60"
+          className="flex-1 min-w-0 resize-none overflow-hidden bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2 text-sm text-gray-900 placeholder-gray-400 outline-none focus:border-blue-400 disabled:opacity-60 leading-relaxed"
         />
         <button
           onClick={sendMessage}

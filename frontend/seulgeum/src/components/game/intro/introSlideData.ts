@@ -136,8 +136,7 @@ export function getSlides(name: string): SlideData[] {
       iconBg: 'bg-green-500',
       title: '시작',
       lines: [
-        { kind: 'simple', text: '자.' },
-        { kind: 'simple', text: '돈 모으기 게임을 시작합니다.' },
+        { kind: 'simple', text: '지금부터 돈 모으기 게임을 시작합니다.' },
       ],
       buttonText: '게임 시작!',
       buttonVariant: 'success',
