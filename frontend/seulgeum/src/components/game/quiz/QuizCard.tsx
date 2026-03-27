@@ -90,7 +90,7 @@ export const QuizCard = ({
                 </p>
                 {feedback.isCorrect && !hasWrongAttempt && (
                   <p className="text-xs text-green-600 font-semibold mt-1">
-                    💰 첫 시도에 맞힌 문제는 +5만원 보너스 지급!
+                    💰 첫 시도에 맞힌 문제는 +1만원 보너스 지급!
                   </p>
                 )}
               </div>

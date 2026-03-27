@@ -10,6 +10,7 @@ export const Home = () => {
   const { isLoggedIn, hasActiveSession, setHasActiveSession } = useAuthStore();
   const startIntro = useGameStore((s) => s.startIntro);
   const resumeGame = useGameStore((s) => s.resumeGame);
+  const resetGame = useGameStore((s) => s.resetGame);
   const navigate = useNavigate();
   const location = useLocation();
   const { openLogin } = useOutletContext<OutletCtx>();
@@ -35,7 +36,7 @@ export const Home = () => {
       .catch(() => {/* 실패 시 기존 상태 유지 */});
   }, [isLoggedIn, setHasActiveSession]);
 
-  const handleNewGame = () => { startIntro(); navigate('/intro'); };
+  const handleNewGame = () => { resetGame(); startIntro(); navigate('/intro'); };
   const handleResumeGame = async () => { await resumeGame(); navigate('/game'); };
 
   return (
