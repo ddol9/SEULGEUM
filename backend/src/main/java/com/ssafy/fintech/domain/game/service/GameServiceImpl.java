@@ -60,7 +60,7 @@ public class GameServiceImpl implements GameService {
 	private static final int LAST_WEEK = 4;
 	private static final int PROLOGUE_MONTH = 1;
 	private static final int PROLOGUE_WEEK = 0;
-	private static final int QUIZ_BONUS_PER_CORRECT = 50_000;
+	private static final int QUIZ_BONUS_PER_CORRECT = 10_000;
 
 	private final GameSessionRepository gameSessionRepository;
 	private final MemberRepository memberRepository;

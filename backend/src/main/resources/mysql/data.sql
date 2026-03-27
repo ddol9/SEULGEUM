@@ -275,10 +275,10 @@ SET @a_2m2w_3 = (SELECT id FROM episode_assets WHERE episode_id = @ep_2m2w AND s
 INSERT INTO dialogues (id, episode_asset_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
   (UNHEX(REPLACE(UUID(), '-', '')), @a_2m2w_1, 1, 'ME', '오늘 회식 너무 좋았다! 음식도 많이 먹고, 너무 재미있었어.', NULL, NULL, 'after_work_drinks_vibe', NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @a_2m2w_1, 2, 'NPC', '오늘 회식 너무 즐겁네요! 다른 술집 가서 더 마시고 갈까요?', 'coworker', 'default', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_2m2w_1, 3, 'NPC', '근처에 아는 곳 있어요! 얼른 가요! OO씨도 같이 갈거죠?', 'coworker', 'default', NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_2m2w_1, 3, 'NPC', '근처에 아는 곳 있어요! 얼른 가요! {nickname}씨도 같이 갈거죠?', 'coworker', 'default', NULL, NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @a_2m2w_2, 1, 'ME', '2차 가면 돈을 더 써야 되는데..', NULL, NULL, NULL, NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @a_2m2w_2, 2, 'ME', '그리고 시간이 너무 늦어서 지금 집에 안 가면 택시 타고 가야 해', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_2m2w_3, 1, 'NPC', 'OO씨? 같이 갈 거예요?', 'coworker', 'default', NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_2m2w_3, 1, 'NPC', '{nickname}씨? 같이 갈 거예요?', 'coworker', 'default', NULL, NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @a_2m2w_3, 2, 'ME', '재미있어서 더 놀고 싶지만, 택시 타면 택시비가 많이 나올텐데..', NULL, NULL, NULL, NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @a_2m2w_3, 3, 'ME', '어떻게 할까?', NULL, NULL, NULL, NOW(), NOW());
 
@@ -875,9 +875,9 @@ SET @a_6m3w_3 = (SELECT id FROM episode_assets WHERE episode_id = @ep_6m3w AND s
 INSERT INTO dialogues (id, episode_asset_id, order_index, speaker, talk, character_key, emotion, sfx_key, created_at, updated_at) VALUES
   (UNHEX(REPLACE(UUID(), '-', '')), @a_6m3w_1, 1, 'ME', '어?', NULL, NULL, NULL, NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @a_6m3w_1, 2, 'ME', '엄마에게 메시지가 왔다.', NULL, NULL, NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_6m3w_2, 1, 'NPC', '아들. 엄마 휴대폰 액정이 깨졌어..ㅠㅠ', 'anonymous', 'default', 'smishing_scam_text_alert', NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_6m3w_2, 2, 'NPC', '지금 휴대폰이 잘 안돼….수리비가 필요한데..', 'anonymous', 'default', NULL, NOW(), NOW()),
-  (UNHEX(REPLACE(UUID(), '-', '')), @a_6m3w_2, 3, 'NPC', '바로 50만 원만 보내 줄래? 금방 돌려줄게', 'anonymous', 'default', NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_6m3w_2, 1, 'NPC', '아들. 엄마 휴대폰 액정이 깨졌어..ㅠㅠ', 'mom', 'uncomfortable', 'smishing_scam_text_alert', NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_6m3w_2, 2, 'NPC', '지금 휴대폰이 잘 안돼….수리비가 필요한데..', 'mom', 'uncomfortable', NULL, NOW(), NOW()),
+  (UNHEX(REPLACE(UUID(), '-', '')), @a_6m3w_2, 3, 'NPC', '바로 50만 원만 보내 줄래? 금방 돌려줄게', 'mom', 'uncomfortable', NULL, NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @a_6m3w_3, 1, 'ME', '엄마 휴대폰이 고장났다고?', NULL, NULL, NULL, NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @a_6m3w_3, 2, 'ME', '50만 원이면 큰 돈인데…노트북 사려면 돈 모아야 하는데…..',NULL, NULL, NULL, NOW(), NOW()),
   (UNHEX(REPLACE(UUID(), '-', '')), @a_6m3w_3, 3, 'ME', '어떻게 해야 할까…? 근데 엄마가 원래 이런 말투였나…?', NULL, NULL, NULL, NOW(), NOW());
