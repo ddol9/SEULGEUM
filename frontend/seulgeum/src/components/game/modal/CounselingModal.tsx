@@ -9,6 +9,7 @@ import { Modal } from './Modal';
 
 interface CounselingModalProps {
   onClose: () => void;
+  gameSessionId?: string;
 }
 
 // ──────────────────────────────────────────────────────────
@@ -77,7 +78,7 @@ export const clearAllChatHistory = () => {
 // ──────────────────────────────────────────────────────────
 // 메인 컴포넌트
 // ──────────────────────────────────────────────────────────
-export const CounselingModal = ({ onClose }: CounselingModalProps) => {
+export const CounselingModal = ({ onClose, gameSessionId }: CounselingModalProps) => {
   const [selectedCounselor, setSelectedCounselor] = useState<Counselor | null>(null);
 
   // 이전 세션에서 복원한 메시지 수 (상담사별)
@@ -125,6 +126,7 @@ export const CounselingModal = ({ onClose }: CounselingModalProps) => {
           prevCount={prevCountMap[selectedCounselor.id]}
           onMessagesChange={(msgs) => updateHistory(selectedCounselor.id, msgs)}
           onBack={() => setSelectedCounselor(null)}
+          gameSessionId={gameSessionId}
         />
       ) : (
         <CounselorList
@@ -176,11 +178,12 @@ interface ChatScreenProps {
   prevCount: number;
   onMessagesChange: (msgs: Message[]) => void;
   onBack: () => void;
+  gameSessionId?: string;
 }
 
 const AI_API_BASE = 'https://controllably-copacetic-johan.ngrok-free.dev';
 
-const ChatScreen = ({ counselor, messages, prevCount, onMessagesChange, onBack }: ChatScreenProps) => {
+const ChatScreen = ({ counselor, messages, prevCount, onMessagesChange, onBack, gameSessionId }: ChatScreenProps) => {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -231,7 +234,7 @@ const ChatScreen = ({ counselor, messages, prevCount, onMessagesChange, onBack }
           'Content-Type': 'application/json',
           'ngrok-skip-browser-warning': 'true',
         },
-        body: JSON.stringify({ message: trimmed, history, relation: counselor.relation }),
+        body: JSON.stringify({ message: trimmed, history, relation: counselor.relation, ...(gameSessionId ? { gameSessionId } : {}) }),
       });
 
       if (!res.ok) throw new Error('API error');
