@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useGameStore } from '@/stores/useGameStore';
 import { getActiveSession } from '@/services/gameService';
+import { clearAllChatHistory } from '@/components/game/modal/CounselingModal';
 
 type OutletCtx = { openLogin: () => void };
 
@@ -36,7 +37,7 @@ export const Home = () => {
       .catch(() => {/* 실패 시 기존 상태 유지 */});
   }, [isLoggedIn, setHasActiveSession]);
 
-  const handleNewGame = () => { resetGame(); startIntro(); navigate('/intro'); };
+  const handleNewGame = () => { clearAllChatHistory(); resetGame(); startIntro(); navigate('/intro'); };
   const handleResumeGame = async () => { await resumeGame(); navigate('/game'); };
 
   return (

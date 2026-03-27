@@ -72,7 +72,7 @@ export const WeekCompletePage = () => {
                       <p className="text-sm font-semibold text-green-700">월급 입금</p>
                     </div>
                     <p className="text-base font-black text-green-600">
-                      +{new Intl.NumberFormat('ko-KR').format(SALARY_AMOUNT)}만 원
+                      +{new Intl.NumberFormat('ko-KR').format(SALARY_AMOUNT)}원
                     </p>
                   </div>
                 )}
@@ -102,7 +102,7 @@ export const WeekCompletePage = () => {
                       </p>
                     </div>
                     <p className={`text-base font-black ${displayDelta < 0 ? 'text-red-600' : 'text-blue-600'}`}>
-                      {displayDelta < 0 ? '-' : '+'}{new Intl.NumberFormat('ko-KR').format(Math.abs(displayDelta))}만 원
+                      {displayDelta < 0 ? '-' : '+'}{new Intl.NumberFormat('ko-KR').format(Math.abs(displayDelta))}원
                     </p>
                   </div>
                 )}

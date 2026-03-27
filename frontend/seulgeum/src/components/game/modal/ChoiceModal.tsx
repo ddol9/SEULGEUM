@@ -13,7 +13,7 @@ interface ChoiceModalProps {
 
 export const ChoiceModal = ({ choices, onSelect, disabled = false }: ChoiceModalProps) => {
   return (
-    <Modal title="어떻게 할까요?" onClose={() => {}} size="md">
+    <Modal title="어떻게 할까요?" onClose={() => {}} size="md" showCloseButton={false}>
       <div className="p-4 space-y-3">
         {choices.map((choice, index) => (
           <button
