@@ -344,7 +344,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => ({
 
   finalizeQuiz: () => {
     const { quizCorrectCount, balance } = get();
-    const bonusAmount = quizCorrectCount * 50000;
+    const bonusAmount = quizCorrectCount * 10000;
     set({
       quizSummary: {
         correctCount: quizCorrectCount,
