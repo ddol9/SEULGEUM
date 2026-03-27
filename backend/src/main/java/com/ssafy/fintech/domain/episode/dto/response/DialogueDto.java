@@ -49,6 +49,7 @@ public record DialogueDto(
 				case "coworker" -> "동료";
 				case "alumnus" -> "동창";
 				case "acquaintance" -> "지인";
+				case "mom" -> "엄마(?)";
 				default -> "???";
 			};
 			default -> "???";
